@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>My Music Seraphiym</title>
 <style>
 :root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
@@ -704,7 +704,11 @@ if(typeof module!=='undefined'&&module.exports){module.exports={slyStyles:slySty
      stays full width) and never covering anything written. */
   var host=f;
   if(f.parentNode&&f.parentNode.tagName==='LABEL')host=f.parentNode;
-  else if(f.parentNode&&f.parentNode.classList&&(f.parentNode.classList.contains('row')||f.parentNode.classList.contains('tt-row')))host=f.parentNode;
+  else if(f.parentNode&&f.parentNode.classList&&(f.parentNode.classList.contains('row')||f.parentNode.classList.contains('tt-row')||f.parentNode.classList.contains('bryar-search')||f.parentNode.classList.contains('bryar-window-input')||f.parentNode.classList.contains('browser-searchbar')||f.parentNode.classList.contains('search-pill')))host=f.parentNode;
+  /* 2026-12-11 root-cause fix: .bryar-search / .bryar-window-input were not
+     in this list, so the Copy/Paste/shelf row was inserted INSIDE the flex
+     Ask-Bryar pill, squeezed into a tall wrapped column — the giant oval
+     input that pushed Ask off the screen. The row now lands under the pill. */
   if(host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);
   f.addEventListener('focus',function(){lastField=f;});
   row.addEventListener('click',function(e){
@@ -1812,7 +1816,7 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=14';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=16';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
@@ -2259,7 +2263,7 @@ document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldTog
 function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=14';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=16';};
 document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -3561,7 +3565,7 @@ main{padding-bottom:calc(20px + var(--uni-bar))!important}
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": false, "name": "My Music Seraphiym", "version": "1.5", "v": 15};
+window.UNI={"app": "main", "admin": false, "name": "My Music Seraphiym", "version": "1.6", "v": 16};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -4199,6 +4203,881 @@ if(U.app==='main'){
 })();
 /* ===== UNIFIED-SHELL v1 END ===== */
 
+</script>
+<style>
+/* ===== 2026-12-11 (1.6) overlap fix, My Music home =====
+   The stationary workflow dock lives in Seraphiym Studio (studio.html).
+   Here the feed is a full-screen room with the tap-to-vanish tabs, so
+   this page keeps ONE bottom nav (#uniBar, fixed, safe-area) and every
+   scroller ends above its MEASURED height — nothing written under it.
+   #tabBar and #ttBottom stay hidden: no second bar, no floaters. */
+:root{--uni-bar-h:74px}
+body main{padding-bottom:calc(var(--uni-bar-h) + 16px)!important;
+ scroll-padding-bottom:calc(var(--uni-bar-h) + 16px)}
+body #ttApp{padding-bottom:var(--uni-bar-h);box-sizing:border-box}
+body.tt-open #ttApp.tt-tabs-hidden{padding-bottom:env(safe-area-inset-bottom)}
+body #uniScreen{bottom:var(--uni-bar-h)}
+#uniBar button{min-width:0;line-height:1.15}
+body #slyToast{bottom:calc(var(--uni-bar-h) + 10px)!important}
+body #slyShelf{padding-bottom:calc(var(--uni-bar-h) + 14px)}
+/* Bryar bar: in-flow, wraps, typing line a normal 48px — never an oval */
+#bryarBar .row{flex-wrap:wrap}
+#bryarBarInput{flex:1 1 160px;min-width:0;height:48px;max-height:48px}
+#bryarBarAsk{min-height:48px;flex:0 0 auto}
+.bryar-window-input{flex-wrap:wrap}
+input,select,textarea{min-width:0;max-width:100%}
+button{overflow-wrap:break-word}
+.tt-top{flex-wrap:wrap;row-gap:6px}
+.tt-menu{left:10px;right:10px;width:auto;max-width:360px;margin-left:auto;
+ max-height:min(70dvh,calc(100dvh - var(--uni-bar-h) - 70px));overflow-y:auto;z-index:30}
+.tt-feed{scroll-padding-bottom:16px}
+.tt-screen{scroll-padding-bottom:16px}
+.row{flex-wrap:wrap}
+.layerRow{flex-wrap:wrap}
+</style>
+<script>
+/* Measured bottom-bar height (large phone text grows the bar; the padding
+   follows the real bar, on resize, rotation and keyboard). */
+(function(){
+ var bar=document.getElementById('uniBar'); if(!bar)return;
+ function measure(){ var h=bar.getBoundingClientRect().height;
+   if(h>0)document.documentElement.style.setProperty('--uni-bar-h',Math.ceil(h)+'px'); }
+ window.addEventListener('resize',measure);
+ window.addEventListener('orientationchange',function(){setTimeout(measure,80);});
+ if(window.visualViewport)visualViewport.addEventListener('resize',measure);
+ if(window.ResizeObserver)new ResizeObserver(measure).observe(bar);
+ measure(); setTimeout(measure,250);
+})();
+</script>
+
+<style>
+/* 2026-12-11: title centered top, controls beside it (feed door right,
+   Bryar bar under it with mic + speaker); nothing overlaps at 360px. */
+header{text-align:center;padding:10px 14px 6px}
+header h1{overflow-wrap:anywhere}
+#bryarBar .row{gap:7px}
+
+/* voice typing + audible Bryar */
+#dockMic{flex:0 0 auto;min-width:46px;min-height:46px;border-radius:999px;font-size:19px;padding:6px 10px}
+#dockSpeaker{flex:0 0 auto;white-space:nowrap;min-height:38px;border-radius:999px;padding:7px 11px;font-weight:850}
+.dock-voice-status{font-size:12.5px;color:var(--accent2,#7dd7ff);margin:4px 4px 0;min-height:0}
+.dock-voice-status:empty{display:none}
+#dockVoiceBox{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px}
+#dockVoiceBox label{display:flex;gap:10px;align-items:center;margin:8px 0}
+#dockVoiceBox input[type=range]{flex:1 1 100px;min-width:0;height:34px;padding:0}
+.dock-voice-note{font-size:12.5px;line-height:1.45;margin:4px 0}
+.dock-voice-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.dock-voice-row button{min-height:44px}
+#dockVoiceDetails summary{min-height:36px;padding:7px 2px;font-weight:800;cursor:pointer}
+
+</style>
+
+<script>
+/* ===== BRYAR AUDIBLE + VOICE TYPING 1.6 (the ruling, 2026-12-11) =====
+   Mic in the typing line: the phone's own speech recognizer (native
+   AndroidVoice bridge, token-gated) puts words into the field you were
+   last typing in, or Ask Bryar. Browser speech recognition is the
+   fallback; if neither exists the app says so plainly.
+   Bryar speaks his answers out loud — ON by default because audible was asked for
+   for audible, one tap on the speaker turns him off, and the choice is
+   remembered. Plain truth on the label: speech is this phone's device
+   voice; the sampled voice pack is singing timbre only. Markdown, links,
+   code and anything key-shaped are stripped before speaking. */
+(function(){
+ var KEY='seraphiym_bryar_voice_v1';
+ var v={on:true,rate:1,pitch:1};
+ try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
+   if(s)v={on:s.on!==false,rate:Number(s.rate)||1,pitch:Number(s.pitch)||1};}catch(e){}
+ function saveV(){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+ function tok(){return window.__seraphiymBridgeToken||'';}
+ function el(id){return document.getElementById(id);}
+ var studio=!!el('controlCenter');
+ var askInput=studio?el('bryarInput'):el('bryarBarInput');
+ var status=document.createElement('p'); status.id='dockVoiceStatus'; status.className='dock-voice-status';
+ status.setAttribute('role','status');
+ function say(t){status.textContent=t;}
+ /* ---- what Bryar may say out loud ---- */
+ function speakable(t){
+   t=String(t||'');
+   t=t.replace(/\n*Biblical conscience view:[\s\S]*$/,''); /* boilerplate stays on screen, not read out every time */
+   t=t.replace(/```[\s\S]*?```/g,' Code is on the screen. ');
+   t=t.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1');
+   t=t.replace(/https?:\/\/\S+/g,' a link on the screen ');
+   t=t.replace(/AIza[0-9A-Za-z_-]{8,}/g,' ').replace(/sk-[0-9A-Za-z_-]{8,}/g,' ')
+      .replace(/\b[0-9A-Za-z_-]{32,}\b/g,' ')
+      .replace(/([?&]key=)[^&\s"']+/gi,' ');
+   t=t.replace(/^#{1,6}\s*/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1')
+      .replace(/\*([^*]+)\*/g,'$1').replace(/`([^`]+)`/g,'$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+      .replace(/^\s*[-•]\s+/gm,'').replace(/[|_~>]{1,}/g,' ');
+   return t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ }
+ function stopSpeaking(){
+   if(window.AndroidVoice&&tok()){try{AndroidVoice.stopSpeaking(tok());}catch(e){}}
+   if(window.speechSynthesis)try{speechSynthesis.cancel();}catch(e){}
+ }
+ function speak(text,force){
+   var words=speakable(text);
+   if(!words||(!v.on&&!force))return false;
+   if(window.AndroidVoice&&tok()){
+     try{var r=AndroidVoice.speak(tok(),words,v.rate,v.pitch);
+       if(r==='speaking'||r==='starting')return true;}catch(e){}
+   }
+   if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+     try{speechSynthesis.cancel();
+       var u=new SpeechSynthesisUtterance(words.slice(0,3000));
+       u.rate=v.rate; u.pitch=v.pitch; speechSynthesis.speak(u); return true;}catch(e){}
+   }
+   say('No speech voice on this device — Bryar\'s answer is on the screen.');
+   return false;
+ }
+ window.bryarSpeak=speak; window.bryarStopSpeaking=stopSpeaking;
+ function isStatusSpam(t){ t=String(t||'').trim();
+   return !t||/^Bryar is (processing|asking)/.test(t)||t.length<3; }
+ /* ---- wire the real reply paths ---- */
+ if(studio&&typeof window.setReply==='function'){
+   var oldSet=window.setReply;
+   window.setReply=function(text){ oldSet(text);
+     if(!isStatusSpam(text))speak(text); };
+ }
+ if(!studio&&typeof window.bryarSay==='function'){
+   var oldSay=window.bryarSay;
+   window.bryarSay=function(t){ oldSay(t);
+     if(!isStatusSpam(t))speak(t); };
+ }
+ /* ---- voice typing ---- */
+ var lastField=null;
+ document.addEventListener('focusin',function(e){
+   var t=e.target;
+   if(t&&/INPUT|TEXTAREA/.test(t.tagName)&&t.type!=='password'&&t.type!=='range'
+      &&t.type!=='file'&&t.type!=='checkbox')lastField=t; });
+ function targetField(){
+   if(lastField&&document.contains(lastField)&&lastField.offsetParent!==null)return lastField;
+   return askInput; }
+ function fieldName(f){
+   if(!f)return 'Ask Bryar';
+   if(f===askInput)return 'Ask Bryar';
+   return f.getAttribute('placeholder')||f.id||'the field you were in'; }
+ function insertWords(words){
+   var f=targetField(); if(!f)return;
+   var cur=f.value||'';
+   var at=(typeof f.selectionStart==='number')?f.selectionStart:cur.length;
+   var before=cur.slice(0,at), after=cur.slice(at);
+   var glue=(before&&!/\s$/.test(before))?' ':'';
+   f.value=before+glue+words+(after&&!/^\s/.test(after)?' ':'')+after;
+   f.dispatchEvent(new Event('input',{bubbles:true}));
+   f.dispatchEvent(new Event('change',{bubbles:true}));
+   f.focus();
+   say('Heard you — words are in '+fieldName(f)+'. Check them, then send or keep typing.');
+ }
+ window.__voiceTypingDone=function(text,error){
+   if(text)insertWords(text); else say(error||'No words heard.'); };
+ function startVoiceTyping(){
+   say('Listening… speak now. Words go into '+fieldName(targetField())+'.');
+   if(window.AndroidVoice&&tok()){
+     try{var r=AndroidVoice.startVoiceTyping(tok());
+       if(r==='listening')return;
+       if(r!=='unavailable'){say('Voice typing could not start ('+r+').');return;}
+     }catch(e){}
+   }
+   var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(Rec){
+     try{var rec=new Rec(); rec.lang=navigator.language||'en-US';
+       rec.interimResults=false; rec.maxAlternatives=1;
+       rec.onresult=function(e){var w=e.results&&e.results[0]&&e.results[0][0];
+         if(w&&w.transcript)window.__voiceTypingDone(w.transcript.trim()); /* one path: commands first, then dictation */
+         else say('Bryar did not catch any words. Tap the mic and speak again.');};
+       rec.onerror=function(e){say('Voice typing stopped: '+((e&&e.error)||'no microphone')+
+         '. Check the microphone permission, or type instead.');};
+       rec.start(); return;
+     }catch(e){}
+   }
+   say('Voice typing is not available on this device — no speech recognizer found. Typing still works.');
+ }
+ /* ---- controls: mic, speaker toggle, stop, rate/pitch ---- */
+ var mic=document.createElement('button'); mic.id='dockMic'; mic.type='button';
+ mic.textContent='🎙'; mic.setAttribute('aria-label','Voice typing — speak instead of typing');
+ mic.title='Voice typing';
+ mic.addEventListener('click',startVoiceTyping);
+ var spk=document.createElement('button'); spk.id='dockSpeaker'; spk.type='button';
+ function paintSpk(){ spk.textContent=v.on?'🔊 Bryar':'🔇 Bryar';
+   spk.setAttribute('aria-pressed',v.on?'true':'false');
+   spk.title=v.on?'Bryar speaks his answers — tap to turn his voice off'
+                 :'Bryar is silent — tap to hear his answers'; }
+ spk.addEventListener('click',function(){ v.on=!v.on; saveV(); paintSpk();
+   if(!v.on){stopSpeaking(); say('Bryar\'s voice is off. Answers stay on the screen.');}
+   else {say('Bryar will speak his answers in this phone\'s device voice.');
+     speak('Bryar here. I will speak my answers.',true);} });
+ paintSpk();
+ var voiceBox=document.createElement('div'); voiceBox.id='dockVoiceBox';
+ voiceBox.innerHTML='<b>Bryar\'s speaking voice</b>'
+  +'<p class="dock-voice-note">Device voice for speech — this phone\'s own text-to-speech. '
+  +'The sampled voice pack is singing timbre only, not this speaking voice. '
+  +'Answers are spoken by default; the speaker button turns Bryar off, and your choice is remembered.</p>'
+  +'<label>Speed <input id="dockRate" type="range" min="0.7" max="1.4" step="0.05"></label>'
+  +'<label>Pitch <input id="dockPitch" type="range" min="0.7" max="1.3" step="0.05"></label>'
+  +'<div class="dock-voice-row"><button type="button" id="dockHear">Hear Bryar</button>'
+  +'<button type="button" id="dockStopVoice">■ Stop voice</button></div>';
+ function wireVoiceBox(){
+   var r=el('dockRate'),pi=el('dockPitch');
+   if(r){r.value=v.rate; r.addEventListener('input',function(){v.rate=Number(r.value);saveV();});}
+   if(pi){pi.value=v.pitch; pi.addEventListener('input',function(){v.pitch=Number(pi.value);saveV();});}
+   var h=el('dockHear'); if(h)h.addEventListener('click',function(){
+     speak('Bryar here, in the studio with you. Ask me for the next step, and I will say it plainly.',true);});
+   var st=el('dockStopVoice'); if(st)st.addEventListener('click',function(){
+     stopSpeaking(); say('Voice stopped.');});
+ }
+ if(studio){
+   var ask=el('bryarAsk'); if(ask)ask.before(mic);
+   var handle=document.querySelector('#controlCenter .control-handle');
+   var tog=el('controlToggle'); if(handle&&tog)tog.before(spk);
+   var q=el('bryarQuick'); if(q)q.after(status); else if(el('bryarBar'))el('bryarBar').appendChild(status);
+   var media=el('playerDock'); if(media)media.appendChild(voiceBox);
+   /* Stop in the media controls also stops Bryar talking */
+   var stop=el('playerStop'); if(stop)stop.addEventListener('click',stopSpeaking);
+ }else{
+   var askB=el('bryarBarAsk'); if(askB){askB.before(mic); askB.after(spk);}
+   var bb=el('bryarBar');
+   if(bb){ bb.appendChild(status);
+     var det=document.createElement('details'); det.id='dockVoiceDetails';
+     var sum=document.createElement('summary'); sum.textContent='Bryar\'s voice — speed, pitch, stop';
+     det.appendChild(sum); det.appendChild(voiceBox); bb.appendChild(det); }
+ }
+ wireVoiceBox();
+})();
+</script>
+<style>
+/* ===== 2026-12-11 STEP WORKFLOWS + BRYAR VOICE NAVIGATION + AI/MANUAL =====
+   The ruling: "simplify it make it so tabs navigate to next step in
+   task and briar voice navigates" · "manual tab controls should be a
+   option / Ai mode, tabs hide, manual mode, tabs appear".
+   Simple front, nothing removed: Directory and every station stay exactly
+   as built in Manual mode. Tasks live where their real engines live —
+   Song and Video in My Music (singing, the band, clips, the real feed),
+   Book in Seraphiym Studio (Ebooks) — and a door on the other page carries
+   you over with your sheet and your place remembered, never a copy. */
+#stepBar{flex:0 0 auto;margin:6px 10px 2px;padding:8px 10px;border:1px solid var(--line,#352f5c);
+ border-radius:18px;background:rgba(17,14,38,.98);color:var(--cream,#f5efe0)}
+#stepBar .step-doors{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#stepBar .step-doors b{flex:1 1 100%;font-size:15px}
+#stepBar .step-door{flex:1 1 92px;min-height:52px;border-radius:14px;font-size:17px;font-weight:900}
+#stepBar .step-continue{flex:1 1 100%;min-height:48px;border-radius:14px;font-size:15.5px;font-weight:850}
+#stepBar .step-top{display:flex;gap:8px;align-items:center}
+#stepBar .step-where{flex:1 1 auto;min-width:0;font-size:17px;font-weight:950;overflow-wrap:anywhere}
+#stepBar .step-exit{flex:0 0 auto;min-height:40px;border-radius:999px;padding:6px 13px;font-weight:850}
+#stepBar .step-hint{font-size:13.5px;color:var(--muted,#b9b1d6);margin:3px 2px 0;overflow-wrap:anywhere}
+#stepBar .step-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:7px 1px 3px;
+ -webkit-overflow-scrolling:touch;scrollbar-width:none}
+#stepBar .step-tabs::-webkit-scrollbar{display:none}
+#stepBar .step-tabs button{flex:0 0 auto;white-space:nowrap;min-height:46px;padding:8px 15px;
+ border-radius:999px;font-size:16px;font-weight:850}
+#stepBar .step-tabs button.on{background:var(--accent,#e6b94f);color:#17112f;border-color:transparent}
+#stepBar .step-tabs button .step-check{color:#8df0b2;font-weight:950}
+#stepBar .step-tabs button.on .step-check{color:#14532d}
+.step-nav-row{display:flex;gap:8px;margin:6px 0 2px}
+.step-nav-row button{flex:1 1 0;min-width:0;min-height:54px;border-radius:14px;font-size:18px;font-weight:950}
+.step-nav-row button:disabled{opacity:.38}
+#stepNextBtn{background:var(--accent,#e6b94f);color:#17112f;border:0}
+#stepConfirm{border:2px solid var(--accent,#e6b94f);border-radius:14px;padding:10px;margin-top:8px}
+#stepConfirm p{margin:0 0 8px;font-size:16px;font-weight:850;overflow-wrap:anywhere}
+#stepConfirm .row{display:flex;gap:8px;flex-wrap:wrap}
+#stepConfirm button{flex:1 1 130px;min-height:52px;border-radius:12px;font-size:16.5px;font-weight:950}
+.step-flash{outline:3px solid var(--accent,#e6b94f)!important;outline-offset:3px;
+ transition:outline-color .3s}
+/* --- AI mode (Studio): tabs hide, Bryar + steps + dock stay. The mode
+   toggle is in the dock handle and is NEVER hidden by either mode. --- */
+#modeToggle{flex:0 0 auto;white-space:nowrap;min-height:40px;border-radius:999px;
+ padding:7px 13px;font-weight:950;font-size:14px;border:2px solid var(--accent,#e6b94f)}
+body.ai-mode .top-tabs-row,body.ai-mode #navBar .top-side,
+body.ai-mode #controlCenter #uniBar,body.ai-mode #topTabsPanel{display:none!important}
+/* Directory doors hide with the tabs (sheet closed, its button gone) —
+   saying "open directory" still opens the real sheet on purpose. */
+body.ai-mode .top-main{grid-template-columns:minmax(0,1fr)}
+body.ai-mode #topTitle{max-width:100%}
+</style>
+<script>
+/* ===== STEP WORKFLOWS + VOICE NAVIGATION + AI/MANUAL MODE (2026-12-11) =====
+   One module, both pages. It only routes to the REAL stations and presses
+   the REAL buttons — no engine, storage key or handler is replaced.
+   A check mark is earned from detectable state only (words in the field,
+   a voice actually picked, the engine itself reporting it sang, clips
+   loaded, a book on the shelf) and goes stale when the work changes. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id);}
+var studio=!!el('controlCenter');
+var V=(window.UNI&&window.UNI.v)||16;
+
+/*PARSER+MAPS START — pure data and parser, unit-tested as shipped*/
+var STEP_TASKS={
+ song:{label:'Song',page:'main',icon:'♪',steps:[
+  {id:'words',label:'Words',tab:'Song',field:'songLyrics',
+   hint:'Your title is right above the lyrics. Write, paste, or tap the mic and speak the lines.'},
+  {id:'style',label:'Style',tab:'Song',field:'songStyle',
+   hint:'This song\u2019s own sound, in your words — or leave it blank and Bryar builds from the band.'},
+  {id:'voice',label:'Voice',tab:'Song',field:'songVoiceSel',
+   hint:'Pick who sings. Test Bryar\u2019s voice is right there if you want to hear it first.'},
+  {id:'make',label:'Make',tab:'Song',field:'renderSongBtn',
+   hint:'One tap — or say "make the song" — and the band and voice make the whole song on this phone.'},
+  {id:'listen',label:'Listen',tab:'Song',field:'songStatus',
+   hint:'The song plays as it is made. Sing it again, stop it, or export the WAV to keep the file.'},
+  {id:'picture',label:'Picture/Video',tab:'Picture',field:'picFile',altTab:'Video',altField:'clipFiles',
+   hint:'A picture for the song, here — or clips and photos in Video. Optional, never a wall.'},
+  {id:'post',label:'Post',tab:'Song',field:'uniRow-song-songStatus',
+   hint:'Post to Feed makes the finished song and opens it on the feed, filled in. Publish is your tap.'}]},
+ video:{label:'Video',page:'main',icon:'▣',steps:[
+  {id:'clips',label:'Clips',tab:'Video',field:'clipFiles',
+   hint:'Add video clips or photos, then set their order and trim.'},
+  {id:'title',label:'Title',tab:'Video',field:'titleText',
+   hint:'The title that shows on the video.'},
+  {id:'music',label:'Music',tab:'Video',field:'musicFile',
+   hint:'A music file, your instrumental, or a voiceover under the video — check the box for the one you want.'},
+  {id:'watch',label:'Watch',tab:'Video',field:'playVideoBtn',
+   hint:'Play it through and see it before you keep it.'},
+  {id:'export',label:'Export',tab:'Video',field:'exportBtn',
+   hint:'Export runs in real time — keep this screen open and the file lands in Downloads.'},
+  {id:'post',label:'Post',tab:'Video',field:'uniRow-video-videoStatus',
+   hint:'Post to Feed exports the video and opens it on the feed, filled in. Publish is your tap.'}]},
+ book:{label:'Book',page:'studio',icon:'▤',steps:[
+  {id:'title',label:'Title',tab:'ebooks',field:'docTitle',ebook:'edit',
+   hint:'The book\u2019s title and author, in the document editor.'},
+  {id:'words',label:'Words',tab:'ebooks',field:'docText',ebook:'edit',
+   hint:'Write or paste the whole book here. The mic can take dictation into this field.'},
+  {id:'shape',label:'Shape',tab:'ebooks',field:'docFont',ebook:'edit',
+   hint:'Font, alignment, page theme and size — the Tools side of the editor.'},
+  {id:'save',label:'Save',tab:'ebooks',field:'addDocumentAsEbookTools',ebook:'edit',
+   hint:'Add as ebook puts it on your shelf on this phone.'},
+  {id:'read',label:'Read',tab:'ebooks',field:'readerPage',ebook:'read',
+   hint:'Read it like a book, page by page.'},
+  {id:'export',label:'Export',tab:'ebooks',field:'exportEpub',ebook:'read',
+   hint:'Export EPUB, or TXT and HTML in the editor tools. Plain truth: a book has no feed-post door in this build, so no Post step is pretended.'}]}
+};
+var STEP_ALIASES={lyrics:'words',word:'words','the words':'words',sing:'make',
+ hear:'listen',picture:'picture',video:'picture','picture video':'picture',photo:'picture',
+ publish:'post',clip:'clips',clips:'clips',photos:'clips',sound:'music',
+ play:'watch',preview:'watch',font:'shape',format:'shape',shelf:'save',page:'read'};
+function stepNorm(t){
+ t=String(t||'').toLowerCase().replace(/[\u2019']/g,"'")
+  .replace(/[.!?,;:"()]/g,' ').replace(/\s+/g,' ').trim();
+ t=t.replace(/^(hey |ok |okay )?(bryar|briar|brier|bryer)\b ?/,'')
+    .replace(/^please /,'').replace(/ please$/,'').trim();
+ return t;
+}
+function stepParse(raw,ctx){
+ ctx=ctx||{}; var t=stepNorm(raw); if(!t)return null;
+ var steps=(ctx.task&&STEP_TASKS[ctx.task])?STEP_TASKS[ctx.task].steps:[];
+ /* a waiting confirmation hears yes/no first — and ONLY then */
+ if(ctx.pending){
+  if(/^(yes|yeah|yep|yes post it|post it yes|yes do it|do it|confirm|confirmed|go ahead)$/.test(t))
+   return {action:'confirm-yes'};
+  if(/^(no|nope|not yet|cancel|stop|never mind|nevermind)$/.test(t))
+   return {action:'confirm-no'};
+ }
+ if(/^(ai|a i) mode$|^hide( the)? tabs$|^tabs hide$|^hide tabs$/.test(t))return {action:'mode',mode:'ai'};
+ if(/^manual( mode)?$|^show( the)? tabs$|^tabs appear$|^show tabs$/.test(t))return {action:'mode',mode:'manual'};
+ if(/^(next|next step|go next|go to( the)? next( step)?|forward|keep going|continue)$/.test(t))
+  return {action:'next'};
+ if(/^(back|go back|previous|previous step|back up|go to( the)? previous( step)?|step back)$/.test(t))
+  return {action:'back'};
+ if(/^(where am i|where are we|what step( am i on)?|what'?s next|what is next)$/.test(t))
+  return {action:'where'};
+ if(/^(what can i say|what can you hear|voice commands|commands|show commands|list commands)$/.test(t))
+  return {action:'cansay'};
+ if(/^(exit|leave( the)? task|close( the)? steps|done with (this|the task)|quit the task)$/.test(t))
+  return {action:'exit'};
+ var m=t.match(/^(start|begin|new|make me|i want to make|let'?s make)( a| the| my)? (song|video|book|ebook)$/);
+ if(m&&!/^make me/.test(t))return {action:'start',task:m[3]==='ebook'?'book':m[3]};
+ if(/^(make|create) a (song|video|book|ebook)$/.test(t))
+  return {action:'start',task:t.split(' ').pop()==='ebook'?'book':t.split(' ').pop()};
+ if(/^(start|begin) (a )?(song|video|book)$/.test(t))
+  return {action:'start',task:t.split(' ').pop()};
+ if(/^(post it|post this|post the (song|video)|post it to the feed|post to the feed|publish it|publish this|put it on the feed)$/.test(t))
+  return {action:'post'};               /* NEVER posts by itself — asks first */
+ if(/^(sing it|sing my song|sing the song|sing)$/.test(t))return {action:'sing'};
+ if(/^(make it|make the song|make my song|make the video|make the book|build it|create it)$/.test(t))
+  return {action:'make'};
+ if(/^(play|play it|play the (song|video|music))$/.test(t))return {action:'play'};
+ if(/^(pause|pause it|hold on)$/.test(t))return {action:'pause'};
+ if(/^(stop|stop it|stop the (music|song|video|voice))$/.test(t))return {action:'stop'};
+ var nums={one:1,two:2,three:3,four:4,five:5,six:6,seven:7};
+ m=t.match(/^(go to |step |open )?step (\d|one|two|three|four|five|six|seven)$/);
+ if(m){var n=nums[m[2]]||Number(m[2]);
+  if(steps.length&&n>=1&&n<=steps.length)return {action:'step',index:n-1};
+  return {action:'unknown',heard:t};}
+ m=t.match(/^(go to|open|show|take me to|back to)( the)? (.+)$/);
+ if(m){
+  var w=m[3].replace(/ step$/,'').trim();
+  var hubs={feed:'feed',home:'feed',create:'create',library:'library',profile:'profile',
+   directory:'directory',bryar:'bryar',briar:'bryar'};
+  /* a step of the task in hand wins over a station with the same name */
+  for(var i=0;i<steps.length;i++){
+   if(steps[i].id===w||steps[i].label.toLowerCase()===w||STEP_ALIASES[w]===steps[i].id)
+    return {action:'step',index:i};}
+  if(hubs[w])return {action:'open',where:hubs[w]};
+  var stations=['song','video','picture','book','ebooks','voice','beat','instrumental',
+   'visuals','multi','settings','browser','share','shortcuts','explore','studio'];
+  if(stations.indexOf(w)>=0)return {action:'station',where:w};
+  /* "go to the moon" gets a plain answer; "back to the river" and
+     "open your heart" are lyrics, and dictation keeps them */
+  return (m[1]==='go to'||m[1]==='take me to')?{action:'unknown',heard:t}:null;
+ }
+ if(/^(directory|feed|library|profile|create)$/.test(t))return {action:'open',where:t};
+ if(/^(go to|take me)\b/.test(t))return {action:'unknown',heard:t};
+ return null;   /* not a command: dictation / Bryar, untouched */
+}
+/*PARSER+MAPS END*/
+window.__stepParse=stepParse; window.__stepTasks=STEP_TASKS;
+
+/* ---------- remembered place + honestly-observed done state ---------- */
+var KEY='seraphiym_step_workflow_v1', MODE_KEY='seraphiym_nav_mode_v1';
+var S={task:null,step:0,active:false,resume:false,done:{},picked:{}};
+try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(s0&&STEP_TASKS[s0.task]||(s0&&!s0.task))S=Object.assign(S,s0);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function hash(t){t=String(t||'');var h=5381;
+ for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h);}
+function val(id){var e=el(id);return e?String(e.value||'').trim():'';}
+function songSig(){return hash(val('songLyrics')+'|'+(el('songVoiceSel')?el('songVoiceSel').value:''));}
+function videoSig(){var c=(typeof clips!=='undefined'&&clips)?clips.map(function(x){return x.name;}).join('|'):'';
+ return hash(c+'|'+val('titleText'));}
+function bookSig(){return hash(val('docTitle')+'|'+val('docText').length+'|'+val('docText').slice(0,200));}
+
+function checkOf(task,id){
+ try{
+  if(task==='song'){
+   if(id==='words')return !!val('songLyrics');
+   if(id==='style')return !!val('songStyle');
+   if(id==='voice')return !!S.picked.voice;   /* picked by hand — a default earns nothing */
+   if(id==='make')return S.done.songMade===songSig()&&!!val('songLyrics');
+   if(id==='listen')return S.done.songHeard===songSig()&&!!val('songLyrics');
+   if(id==='picture')return (typeof picImg!=='undefined'&&!!picImg)||
+     (typeof clips!=='undefined'&&clips.length>0);
+   if(id==='post')return S.done.songPosted===songSig();
+  }
+  if(task==='video'){
+   var n=(typeof clips!=='undefined')?clips.length:0;
+   if(id==='clips')return n>0;
+   if(id==='title')return !!val('titleText');
+   if(id==='music')return (typeof musicURL!=='undefined'&&!!musicURL)||
+     ['useInstrumental','useVoiceover','useMusicFile'].some(function(x){return el(x)&&el(x).checked;});
+   if(id==='watch')return n>0&&S.done.videoWatched===videoSig();
+   if(id==='export')return n>0&&S.done.videoExported===videoSig();
+   if(id==='post')return S.done.videoPosted===videoSig();
+  }
+  if(task==='book'){
+   if(id==='title')return !!val('docTitle');
+   if(id==='words')return !!val('docText');
+   if(id==='shape')return !!S.picked.shape;
+   if(id==='save'){var list=JSON.parse(localStorage.getItem('seraphiym_ebooks')||'[]');
+    return !!val('docText')&&list.some(function(b){
+     return b.title===(val('docTitle')||val('ebookTitle'))&&String(b.text||'').trim()===val('docText');});}
+   if(id==='read'){var r=el('readerMeta');
+    return !!(r&&val('docTitle')&&r.textContent.indexOf(val('docTitle'))===0);}
+   if(id==='export')return S.done.bookExported===bookSig()&&!!val('docText');
+  }
+ }catch(e){}
+ return false;
+}
+/* the engines report their own work; we only listen to their status lines */
+function watchStatus(id,fn){var e=el(id);if(!e||!window.MutationObserver)return;
+ new MutationObserver(function(){fn(e.textContent||'');paintChecks();})
+  .observe(e,{childList:true,characterData:true,subtree:true});}
+if(!studio){
+ watchStatus('songStatus',function(t){
+  if(/^Singing take/.test(t)){S.done.songMade=songSig();S.done.songHeard=songSig();save();}
+  if(/^Song finished/.test(t)){S.done.songMade=songSig();S.done.songHeard=songSig();save();}
+  if(/^Song WAV exported/.test(t)){S.done.songMade=songSig();save();}});
+ var exporting=false;
+ watchStatus('videoStatus',function(t){
+  if(/^Playing/.test(t)){S.done.videoWatched=videoSig();save();}
+  if(/^Exporting/.test(t))exporting=true;
+  if(exporting&&/^(Done\.|Saved to your Downloads|Downloaded:)/.test(t)){
+   S.done.videoExported=videoSig();exporting=false;save();}});
+ watchStatus('ttStatus',function(t){
+  if(/^Published to the feed/.test(t)){
+   if(S.task==='song')S.done.songPosted=songSig();
+   if(S.task==='video')S.done.videoPosted=videoSig();save();}});
+}else{
+ watchStatus('ebookStatus',function(t){
+  if(/^EPUB exported/.test(t)){S.done.bookExported=bookSig();save();}});
+}
+['songVoiceSel','singVoice'].forEach(function(id){var e=el(id);
+ if(e)e.addEventListener('change',function(){S.picked.voice=e.value;save();paintChecks();});});
+['docFont','docAlign','docTheme','docSize','docLine'].forEach(function(id){var e=el(id);
+ if(e)e.addEventListener('change',function(){S.picked.shape=true;save();paintChecks();});});
+
+/* ---------- speaking (the 1.6 voice, its toggle respected) ---------- */
+function announce(t,speak){
+ var st=el('dockVoiceStatus'); if(st)st.textContent=t;
+ var h=el('stepSay'); if(h)h.textContent=t;
+ if(speak!==false&&typeof window.bryarSpeak==='function')window.bryarSpeak(t);
+}
+
+/* ---------- the step bar ---------- */
+var bar=document.createElement('section'); bar.id='stepBar';
+bar.setAttribute('aria-label','Task steps');
+if(studio){var mn=document.querySelector('main'); if(mn)mn.before(bar); else document.body.appendChild(bar);}
+else{var bb=el('bryarBar'); if(bb)bb.after(bar); else document.body.appendChild(bar);}
+var navRow=document.createElement('div'); navRow.className='step-nav-row'; navRow.id='stepNavRow';
+navRow.innerHTML='<button type="button" id="stepBackBtn">‹ Back</button>'+
+ '<button type="button" id="stepNextBtn">Next ›</button>';
+if(studio){ /* big Back/Next in the dock, first thing in the Workflow layer */
+ var layer=el('layer-bryar'); if(layer)layer.insertBefore(navRow,layer.firstChild); else bar.appendChild(navRow);
+}else bar.appendChild(navRow);   /* My Music has no dock by the 1.6 design — the bar carries them */
+
+var pending=null;   /* {kind:'carry'|'publish',task,at} — never survives a minute */
+function mine(){return S.task&&STEP_TASKS[S.task].page===(studio?'studio':'main');}
+function stepsOf(){return STEP_TASKS[S.task].steps;}
+function whereLine(){
+ var st=stepsOf(),i=Math.min(S.step,st.length-1);
+ return 'Step '+(i+1)+' of '+st.length+' — '+st[i].label;
+}
+function render(){
+ bar.querySelectorAll('.step-doors,.step-top,.step-tabs,.step-hint,#stepConfirm,#stepAlt')
+  .forEach(function(n){n.remove();});
+ if(!S.active||!mine()){
+  navRow.style.display='none';
+  var d=document.createElement('div'); d.className='step-doors';
+  d.innerHTML='<b>What are we making?</b>';
+  if(S.task){var c=document.createElement('button'); c.className='step-continue'; c.type='button';
+   c.textContent='Continue your '+STEP_TASKS[S.task].label+' — '+whereLine()+
+    (mine()?'':' (in '+(STEP_TASKS[S.task].page==='studio'?'Seraphiym Studio':'My Music')+')');
+   c.addEventListener('click',function(){startTask(S.task,S.step);}); d.appendChild(c);}
+  Object.keys(STEP_TASKS).forEach(function(k){
+   var b=document.createElement('button'); b.className='step-door'; b.type='button';
+   b.dataset.task=k; b.textContent=STEP_TASKS[k].icon+' '+STEP_TASKS[k].label;
+   b.addEventListener('click',function(){startTask(k,0);}); d.appendChild(b);});
+  var p=document.createElement('p'); p.className='step-hint'; p.id='stepSay';
+  p.textContent='Step by step, one thing at a time — or tap the mic and say "start a song". '+
+   (studio?'Every station is still here: 🎛 Manual brings all the tabs back.':'Create and the feed keep every station.');
+  bar.insertBefore(d,bar.firstChild); bar.appendChild(p); return;
+ }
+ navRow.style.display='';
+ var st=stepsOf(),i=Math.min(S.step,st.length-1); S.step=i;
+ var top=document.createElement('div'); top.className='step-top';
+ top.innerHTML='<span class="step-where"></span>';
+ top.querySelector('.step-where').textContent=
+  STEP_TASKS[S.task].icon+' '+STEP_TASKS[S.task].label+' · '+whereLine();
+ var x=document.createElement('button'); x.className='step-exit'; x.type='button';
+ x.textContent='✕ Leave'; x.setAttribute('aria-label','Leave the task — your place is remembered');
+ x.addEventListener('click',exitTask); top.appendChild(x);
+ var tabs=document.createElement('div'); tabs.className='step-tabs'; tabs.id='stepTabs';
+ st.forEach(function(step,n){
+  var b=document.createElement('button'); b.type='button'; b.dataset.step=n;
+  if(n===i)b.className='on';
+  b.addEventListener('click',function(){goStep(n,true);}); tabs.appendChild(b);});
+ var hint=document.createElement('p'); hint.className='step-hint'; hint.id='stepSay';
+ hint.textContent=st[i].hint;
+ bar.insertBefore(hint,bar.firstChild); bar.insertBefore(tabs,bar.firstChild);
+ bar.insertBefore(top,bar.firstChild);
+ if(st[i].altTab){var alt=document.createElement('button'); alt.type='button';
+  alt.className='step-exit'; alt.id='stepAlt';
+  alt.textContent='▣ Video instead'; alt.style.marginTop='6px';
+  alt.addEventListener('click',function(){openStationTab(st[i].altTab);flash(st[i].altField);
+   announce('Video — clips and photos for the song. Your place in the steps has not moved.');});
+  bar.appendChild(alt);}
+ if(!studio)bar.appendChild(navRow);
+ if(pending)renderConfirm();
+ paintChecks(true);
+ el('stepBackBtn').disabled=(i===0);
+ var nb=el('stepNextBtn');
+ nb.disabled=(i>=st.length-1);
+ nb.textContent=i>=st.length-1?'Last step':'Next: '+st[i+1].label+' ›';
+ var on=tabs.querySelector('button.on');
+ if(on)setTimeout(function(){try{on.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}},30);
+}
+var lastPaint='';
+function paintChecks(force){
+ if(!S.active||!mine())return;
+ var tabs=el('stepTabs'); if(!tabs)return;
+ var st=stepsOf(),sig=st.map(function(x){return checkOf(S.task,x.id)?'1':'0';}).join('');
+ if(!force&&sig===lastPaint)return; lastPaint=sig;
+ tabs.querySelectorAll('button').forEach(function(b,n){
+  b.innerHTML=(sig[n]==='1'?'<span class="step-check">✓</span> ':'')+(n+1)+' '+st[n].label;});
+}
+setInterval(function(){paintChecks();},1400);
+document.addEventListener('input',function(){paintChecks();});
+document.addEventListener('change',function(){paintChecks();});
+
+function flash(id){
+ var e=el(id); if(!e)return;
+ setTimeout(function(){
+  try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){e.scrollIntoView();}
+  e.classList.add('step-flash');
+  setTimeout(function(){e.classList.remove('step-flash');},2600);
+ },90);
+}
+function openStationTab(tab){
+ if(studio){if(typeof window.uniGo==='function')window.uniGo(tab);}
+ else{if(typeof window.uniGo==='function')window.uniGo(tab);}
+}
+function goStep(n,speak){
+ if(!mine())return;
+ var st=stepsOf(); S.step=Math.max(0,Math.min(n,st.length-1)); S.active=true; save();
+ var step=st[S.step];
+ openStationTab(step.tab);
+ if(step.ebook&&typeof setEbookMode==='function')setEbookMode(step.ebook);
+ render(); flash(step.field);
+ if(speak)announce(whereLine()+'. '+step.hint+
+  (S.step<st.length-1?' Next is '+st[S.step+1].label+'.':' That is the last step.'));
+}
+function carrySheet(){
+ try{ if(typeof window.uniSaveSheet==='function')window.uniSaveSheet(); }catch(e){}
+}
+function startTask(task,step){
+ S.task=task; S.step=step||0; S.active=true;
+ if(STEP_TASKS[task].page!==(studio?'studio':'main')){
+  S.resume=true; save(); carrySheet();
+  location.href=(studio?'index.html':'studio.html')+'?v='+V+'#steps'; return;
+ }
+ save(); goStep(S.step,true);
+}
+function exitTask(){
+ S.active=false; pending=null; save(); render();
+ announce('Task put down, place remembered. Say "start a song", "start a video" or "start a book" whenever you are ready.');
+}
+el('stepBackBtn').addEventListener('click',function(){goStep(S.step-1,true);});
+el('stepNextBtn').addEventListener('click',function(){goStep(S.step+1,true);});
+
+/* ---------- post: asked, never assumed ---------- */
+function renderConfirm(){
+ var old=el('stepConfirm'); if(old)old.remove();
+ if(!pending)return;
+ var d=document.createElement('div'); d.id='stepConfirm';
+ var what=pending.kind==='publish'
+  ?'Publish this to the feed now, for everyone to see?'
+  :'Make the finished '+STEP_TASKS[pending.task].label.toLowerCase()+
+   ' and open it on the feed, filled in? Publish itself stays your tap.';
+ d.innerHTML='<p></p><div class="row"><button type="button" id="stepYes">Yes</button>'+
+  '<button type="button" id="stepNo">Not yet</button></div>';
+ d.querySelector('p').textContent=what+' Say "yes", or tap.';
+ bar.appendChild(d);
+ el('stepYes').addEventListener('click',confirmYes);
+ el('stepNo').addEventListener('click',confirmNo);
+ try{d.scrollIntoView({block:'nearest'});}catch(e){}
+}
+function requestPost(){
+ if(studio||!S.task||S.task==='book'){
+  announce(S.task==='book'
+   ?'Plain truth: a book has no feed-post door in this build. Export the EPUB and it is yours to send anywhere.'
+   :'Start a song or a video first, then "post it" carries the finished work to the feed.');
+  return;
+ }
+ if(!mine()){startTask(S.task,S.step);return;}
+ if(typeof ttPendingMedia!=='undefined'&&ttPendingMedia&&el('tt-create')&&
+    el('tt-create').classList.contains('active')){
+  pending={kind:'publish',task:S.task,at:Date.now()}; renderConfirm();
+  announce('The post is filled in and waiting. Publish it to the feed now? Say yes, or tap Yes.'); return;
+ }
+ if(S.task==='song'&&!val('songLyrics')){goStep(0,false);
+  announce('No words yet — nothing to post. '+whereLine()+'.');return;}
+ if(S.task==='video'&&!(typeof clips!=='undefined'&&clips.length)){goStep(0,false);
+  announce('No clips yet — nothing to post. '+whereLine()+'.');return;}
+ goStep(stepsOf().length-1,false);
+ pending={kind:'carry',task:S.task,at:Date.now()}; renderConfirm();
+ announce('Ready when you are. Shall I make the finished '+STEP_TASKS[S.task].label.toLowerCase()+
+  ' and open it on the feed, filled in? Say yes, or tap Yes. Nothing posts on one word.');
+}
+function confirmYes(){
+ if(!pending)return; var p=pending; pending=null; renderConfirm();
+ if(p.kind==='publish'){var b=el('ttPublish'); if(b)b.click();
+  announce('Publishing to the feed.'); return;}
+ var row=el(p.task==='song'?'uniRow-song-songStatus':'uniRow-video-videoStatus');
+ var btn=row&&row.querySelector('.uni-post');
+ if(!btn){announce('The Post to Feed button is not on this screen — open the '+
+   STEP_TASKS[p.task].label+' station and it is under the status line.');return;}
+ announce('Making it and carrying it to the feed. When it opens filled in, Publish is your tap — or say "post it" again and I will ask before publishing.');
+ btn.click();
+}
+function confirmNo(){ pending=null; renderConfirm();
+ announce('Not posted. Nothing left this phone.'); }
+
+/* ---------- AI / Manual mode ---------- */
+var mode='ai';                       /* first run: AI, per the ruling's order */
+try{var mm=localStorage.getItem(MODE_KEY); if(mm==='ai'||mm==='manual')mode=mm;}catch(e){}
+var modeBtn=null;
+function applyMode(speak){
+ try{localStorage.setItem(MODE_KEY,mode);}catch(e){}
+ if(studio){
+  document.body.classList.toggle('ai-mode',mode==='ai');
+  if(mode==='ai')document.body.classList.remove('directory-open','top-tabs-open');
+  if(modeBtn){
+   modeBtn.textContent=mode==='ai'?'🤖 AI':'🎛 Manual';
+   modeBtn.setAttribute('aria-pressed',mode==='ai'?'true':'false');
+   modeBtn.title=mode==='ai'
+    ?'AI mode: tabs hidden, Bryar and the steps lead. Tap for Manual — every tab back.'
+    :'Manual mode: every tab and control as built. Tap for AI — tabs hide.';}
+ }
+ if(speak)announce(studio
+  ?(mode==='ai'?'AI mode. Tabs are hidden — Bryar, your steps and the dock lead. Say "manual mode" any time and every tab comes back.'
+               :'Manual mode. Every tab and control is back, exactly as built.')
+  :('My Music keeps its one bottom bar in both modes, so the full-screen feed can never trap you. '+
+    (mode==='ai'?'AI':'Manual')+' mode is remembered and Studio will open that way.'));
+}
+if(studio){
+ modeBtn=document.createElement('button'); modeBtn.id='modeToggle'; modeBtn.type='button';
+ modeBtn.setAttribute('aria-label','AI mode or Manual mode — tabs hide or appear');
+ var handle=document.querySelector('#controlCenter .control-handle');
+ if(handle)handle.insertBefore(modeBtn,handle.firstChild);
+ modeBtn.addEventListener('click',function(){
+  mode=(mode==='ai')?'manual':'ai'; applyMode(true);});
+}
+applyMode(false);
+
+/* ---------- the command executor (spoken and typed, one path) ---------- */
+var CAN_SAY='You can say: next, back, go to a step by name or number, make the song, sing it, '+
+ 'play, pause, stop, start a song, start a video, start a book, open the feed, open create, '+
+ 'open library, open profile, open directory, manual mode, AI mode, where am I, and post it — '+
+ 'posting always asks you first. Anything else you speak is dictation into the field you were in.';
+function openHub(where){
+ if(where==='feed'){
+  if(studio){carrySheet();location.href='index.html?v='+V;}
+  else if(typeof window.uniFeed==='function')window.uniFeed('home');
+  return 'The feed.';}
+ if(where==='directory'){
+  if(studio){document.body.classList.add('directory-open');
+   return 'The Directory — every window, one tap.';}
+  if(typeof window.uniCreateHub==='function')window.uniCreateHub();
+  return 'Create — every station in one place. The Directory sheet itself lives in Studio.';}
+ if(where==='bryar'){openStationTab(studio?'bryar':'Bryar');return 'Bryar, right here.';}
+ var fn={create:'uniCreateHub',library:'uniLibraryHub',profile:'uniProfileHub'}[where];
+ if(fn&&typeof window[fn]==='function')window[fn]();
+ return where.charAt(0).toUpperCase()+where.slice(1)+'.';
+}
+function openStation(w){
+ var main={song:'Song',video:'Video',picture:'Picture',voice:'Voice',beat:'Instrumental',
+  instrumental:'Instrumental',browser:'Browser',share:'Share'};
+ var stud={song:'song',video:'video',picture:'picture',beat:'studio',visuals:'visuals',
+  multi:'multi',ebooks:'ebooks',book:'ebooks',settings:'settings',shortcuts:'shortcuts',
+  explore:'explore',studio:'studio'};
+ if(w==='book'||w==='ebooks'){ if(!studio){startTask('book',S.task==='book'?S.step:0);return null;}
+  openStationTab('ebooks'); return 'Ebooks.';}
+ if(studio&&stud[w]){openStationTab(stud[w]);return w.charAt(0).toUpperCase()+w.slice(1)+'.';}
+ if(!studio&&main[w]){openStationTab(main[w]);return main[w]+'.';}
+ if(studio){carrySheet();location.href='index.html?v='+V+'#'+(main[w]||'');return null;}
+ location.href='studio.html?v='+V+'#'+(stud[w]||'home'); return null;
+}
+function doMake(){
+ if(!S.task||!mine()){
+  if(!studio&&val('songLyrics')){startTask('song',3);return doMake();}
+  announce('Start a song, a video or a book first — then "make it" presses the real button.');return;}
+ if(S.task==='song'){
+  if(!val('songLyrics')){goStep(0,false);announce('No words yet. '+whereLine()+' — the song starts there.');return;}
+  goStep(3,false); var b=el('renderSongBtn');
+  announce('Making the song — band and voice, whole song, on this phone.',false);
+  if(b)b.click(); return;}
+ if(S.task==='video'){
+  if(!(typeof clips!=='undefined'&&clips.length)){goStep(0,false);
+   announce('No clips yet. '+whereLine()+'.');return;}
+  goStep(4,false); announce('Exporting the video in real time — keep this screen open.',false);
+  var e=el('exportBtn'); if(e)e.click(); return;}
+ goStep(3,false);
+ announce('A book is made by saving it to the shelf — Add as ebook is lit up for your tap.');
+}
+function doPlay(){
+ if(studio){var p=el('playerPlay'); if(p)p.click();
+  announce('Playing from the dock — playlist, video or beat, as the Media tab is set.',false); return;}
+ if(S.task==='video'&&mine()){goStep(3,false);var v=el('playVideoBtn'); if(v)v.click(); return;}
+ var a=el('songPreview');
+ if(a&&a.src&&a.paused&&!val('songLyrics')){a.play();announce('Playing the loaded song file.',false);return;}
+ doMake();
+}
+function doPause(){
+ if(studio){var p=el('dockPause'); if(p)p.click();
+  var st=el('playerStatus'); announce(st?st.textContent:'Paused.',false); return;}
+ var hit=false;
+ document.querySelectorAll('audio,video').forEach(function(m){
+  if(!m.paused){m.pause();hit=true;}});
+ if(hit){announce('Paused. Say play to go on.');return;}
+ announce((typeof singGain!=='undefined'&&singGain)
+  ?'Plain truth: the live band and singing have no playhead to pause. Say stop, and sing it again when you are ready.'
+  :'Nothing with a playhead is playing.');
+}
+function doStop(){
+ if(typeof window.bryarStopSpeaking==='function')window.bryarStopSpeaking();
+ if(studio){var p=el('playerStop'); if(p)p.click(); announce('Stopped.',false); return;}
+ document.querySelectorAll('audio,video').forEach(function(m){try{m.pause();}catch(e){}});
+ var b=el(S.task==='video'?'stopVideoBtn':'songStopBtn'); if(b)b.click();
+ announce('Stopped.',false);
+}
+function handleCommand(text){
+ if(pending&&Date.now()-pending.at>60000){pending=null;renderConfirm();}
+ var c=stepParse(text,{task:(S.active&&mine())?S.task:null,pending:!!pending});
+ if(!c)return false;                       /* dictation / Bryar, untouched */
+ if(pending&&c.action!=='confirm-yes'&&c.action!=='confirm-no'){
+  pending=null;renderConfirm();}          /* any other command drops a waiting post */
+ if(c.action==='unknown'){
+  announce('I heard "'+c.heard+'" and I do not have that door. '+CAN_SAY); return true;}
+ if(c.action==='confirm-yes'){confirmYes();return true;}
+ if(c.action==='confirm-no'){confirmNo();return true;}
+ if(c.action==='mode'){mode=c.mode;applyMode(true);return true;}
+ if(c.action==='cansay'){announce(CAN_SAY);return true;}
+ if(c.action==='where'){
+  announce(S.active&&mine()
+   ?('You are in your '+STEP_TASKS[S.task].label+'. '+whereLine()+'. '+stepsOf()[S.step].hint+
+     (S.step<stepsOf().length-1?' Next is '+stepsOf()[S.step+1].label+'.':''))
+   :'No task in hand. Say "start a song", "start a video" or "start a book" — or "open the feed".');
+  return true;}
+ if(c.action==='start'){startTask(c.task,0);return true;}
+ if(c.action==='exit'){exitTask();return true;}
+ if(c.action==='open'){var r=openHub(c.where); if(r)announce(r); return true;}
+ if(c.action==='station'){var r2=openStation(c.where); if(r2)announce(r2); return true;}
+ if(c.action==='post'){requestPost();return true;}
+ if(c.action==='sing'){
+  if(studio){S.task='song';S.step=3;S.active=true;S.resume=true;save();carrySheet();
+   location.href='index.html?v='+V+'#steps';return true;}
+  if(S.task!=='song'||!S.active){S.task='song';S.active=true;}
+  doMake(); return true;}
+ if(c.action==='make'){doMake();return true;}
+ if(c.action==='play'){doPlay();return true;}
+ if(c.action==='pause'){doPause();return true;}
+ if(c.action==='stop'){doStop();return true;}
+ if(c.action==='next'||c.action==='back'||c.action==='step'){
+  if(!S.active||!mine()){
+   announce(S.task?('Your '+STEP_TASKS[S.task].label+' is remembered — tap Continue, or say "start a '+
+     STEP_TASKS[S.task].label.toLowerCase()+'".')
+    :'No task in hand yet. Say "start a song", "start a video" or "start a book".');
+   return true;}
+  if(c.action==='next'){
+   if(S.step>=stepsOf().length-1){announce(whereLine()+' — that is the last step. Say "post it", or "back".');return true;}
+   goStep(S.step+1,true);}
+  else if(c.action==='back'){
+   if(S.step<=0){announce(whereLine()+' — the first step. Say "next" when the words are in.');return true;}
+   goStep(S.step-1,true);}
+  else goStep(c.index,true);
+  return true;}
+ return false;
+}
+window.__stepCommand=handleCommand;
+
+/* spoken: parser BEFORE dictation, non-commands fall through untouched */
+var oldDone=window.__voiceTypingDone;
+window.__voiceTypingDone=function(text,error){
+ if(text&&handleCommand(text))return;
+ if(typeof oldDone==='function')oldDone(text,error);
+};
+/* typed into Ask Bryar: exact commands route, everything else is Bryar's */
+function wireTyped(inputId,btnId){
+ var input=el(inputId); if(!input)return;
+ function tryCmd(e){
+  var v=input.value.trim(); if(!v)return;
+  if(handleCommand(v)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   input.value='';}
+ }
+ input.addEventListener('keydown',function(e){if(e.key==='Enter')tryCmd(e);},true);
+ var b=el(btnId); if(b)b.addEventListener('click',tryCmd,true);
+}
+if(studio)wireTyped('bryarInput','bryarAsk');
+else{wireTyped('bryarBarInput','bryarBarAsk');wireTyped('bryarInput','bryarSend');}
+
+/* ---------- arrival / resume ---------- */
+render();
+if(S.active&&mine()&&(S.resume||/#steps/.test(location.hash))){
+ S.resume=false; save();
+ setTimeout(function(){goStep(S.step,true);},60);
+ if(/#steps/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+}
+})();
 </script>
 </body>
 </html>

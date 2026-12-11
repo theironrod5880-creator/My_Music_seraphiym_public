@@ -24,6 +24,9 @@ import android.os.SystemClock;
 import android.media.RingtoneManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -102,6 +105,14 @@ public class MainActivity extends Activity {
     private String pendingPickedKind = null;
     private String pendingPickedName = null;
     private static final long RECOVER_MAX_BYTES = 32L * 1024L * 1024L;
+    // Bryar audible + voice typing (2026-12-11): device TextToSpeech and the
+    // system speech recognizer. No audio is recorded or stored by this app;
+    // the recognizer hands back words, the page puts them in the field.
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private volatile String ttsStatus = "not-started";
+    private String ttsPending = null;
+    private float ttsPendingRate = 1f, ttsPendingPitch = 1f;
 
     public class Saver {
         @JavascriptInterface
@@ -422,6 +433,20 @@ public class MainActivity extends Activity {
                 storageScanStatus = "permission-granted";
             } else {
                 storageScanStatus = "permission-denied";
+            }
+            return;
+        }
+        if (requestCode == 46) {
+            // Voice typing words, straight back to the page field.
+            ArrayList<String> heard = data == null ? null
+                    : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (resultCode == RESULT_OK && heard != null && !heard.isEmpty()
+                    && heard.get(0) != null && !heard.get(0).trim().isEmpty()) {
+                voiceTypingDone(heard.get(0).trim(), "");
+            } else if (resultCode == RESULT_CANCELED) {
+                voiceTypingDone("", "Voice typing closed — no words taken.");
+            } else {
+                voiceTypingDone("", "Bryar did not catch any words. Tap the mic and speak again, close to the phone.");
             }
             return;
         }
@@ -860,7 +885,7 @@ public class MainActivity extends Activity {
                     c.setConnectTimeout(20000); c.setReadTimeout(110000);
                     c.setDoOutput(true); c.setInstanceFollowRedirects(false);
                     JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
-                    String[] allowed = {"Content-Type", "Authorization", "x-api-key",
+                    String[] allowed = {"Content-Type", "Authorization", "x-api-key", "x-goog-api-key",
                         "anthropic-version", "anthropic-dangerous-direct-browser-access"};
                     for (String name : allowed) if (h.has(name)) c.setRequestProperty(name, h.optString(name));
                     try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
@@ -885,6 +910,144 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
             }).start();
         }
+
+        // "Find my models": one https GET (Google's models list), same
+        // token gate and header whitelist. The key rides in a header the
+        // page built, never in the URL; nothing is logged or stored.
+        @JavascriptInterface
+        public void getJson(String token, String id, String url, String headersJson) {
+            if (!bridgeAllowed(token) || id == null || !id.matches("[A-Za-z0-9]{1,40}")) return;
+            new Thread(() -> {
+                int status = 0; String out = "";
+                javax.net.ssl.HttpsURLConnection c = null;
+                try {
+                    if (url == null || !url.toLowerCase().startsWith("https://")) throw new Exception("https only");
+                    c = (javax.net.ssl.HttpsURLConnection) new java.net.URL(url).openConnection();
+                    c.setRequestMethod("GET");
+                    c.setConnectTimeout(20000); c.setReadTimeout(60000);
+                    c.setInstanceFollowRedirects(false);
+                    JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
+                    String[] allowed = {"Content-Type", "Authorization", "x-api-key", "x-goog-api-key",
+                        "anthropic-version", "anthropic-dangerous-direct-browser-access"};
+                    for (String name : allowed) if (h.has(name)) c.setRequestProperty(name, h.optString(name));
+                    status = c.getResponseCode();
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (in != null) {
+                        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                        byte[] chunk = new byte[8192]; int n;
+                        while ((n = in.read(chunk)) > 0 && buf.size() < 2097152) buf.write(chunk, 0, n);
+                        in.close(); out = buf.toString("UTF-8");
+                    }
+                } catch (Exception e) {
+                    status = 0;
+                    try { out = new JSONObject().put("message", String.valueOf(e.getMessage())).toString(); }
+                    catch (Exception ignored) { out = ""; }
+                } finally { if (c != null) c.disconnect(); }
+                String result;
+                try { result = new JSONObject().put("status", status).put("body", out).toString(); }
+                catch (Exception e) { result = "{\"status\":0,\"body\":\"\"}"; }
+                final String js = "window.__aiNativeDone && window.__aiNativeDone("
+                    + JSONObject.quote(id) + "," + JSONObject.quote(result) + ");";
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+            }).start();
+        }
+    }
+
+
+    // Voice: typing by talking, and Bryar audible. Token-gated like every
+    // other bridge (token only ever injected into our asset pages).
+    // Voice typing = the phone's own RecognizerIntent screen; words come
+    // back in onActivityResult (46) and go to window.__voiceTypingDone.
+    // Speech = the phone's device TextToSpeech voice, honestly that and
+    // nothing else; the page strips markdown, links and anything key-shaped
+    // before a word reaches here, and nothing is logged or stored.
+    public class VoiceBridge {
+        @JavascriptInterface
+        public String startVoiceTyping(String token) {
+            if (!bridgeAllowed(token)) return "blocked";
+            final Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak — Bryar is listening");
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            if (intent.resolveActivity(getPackageManager()) == null) return "unavailable";
+            runOnUiThread(() -> {
+                try { startActivityForResult(intent, 46); }
+                catch (Exception e) { voiceTypingDone("", "Voice typing could not open on this phone: " + safe(e.getMessage())); }
+            });
+            return "listening";
+        }
+        @JavascriptInterface
+        public String speak(String token, String text, double rate, double pitch) {
+            if (!bridgeAllowed(token)) return "blocked";
+            if (text == null || text.trim().isEmpty()) return "empty";
+            final String words = text.length() > 12000 ? text.substring(0, 12000) : text;
+            final float r = (float) Math.max(0.5, Math.min(2.0, rate <= 0 ? 1.0 : rate));
+            final float pi = (float) Math.max(0.5, Math.min(2.0, pitch <= 0 ? 1.0 : pitch));
+            runOnUiThread(() -> {
+                if (tts == null) {
+                    ttsStatus = "starting";
+                    ttsPending = words; ttsPendingRate = r; ttsPendingPitch = pi;
+                    tts = new TextToSpeech(MainActivity.this, status -> {
+                        if (status == TextToSpeech.SUCCESS && tts != null) {
+                            int lang = tts.setLanguage(Locale.getDefault());
+                            if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+                                tts.setLanguage(Locale.US);
+                            }
+                            ttsReady = true; ttsStatus = "ready";
+                            if (ttsPending != null) {
+                                String pending = ttsPending; ttsPending = null;
+                                speakNow(pending, ttsPendingRate, ttsPendingPitch);
+                            }
+                        } else {
+                            ttsReady = false; ttsStatus = "unavailable"; ttsPending = null;
+                        }
+                    });
+                } else if (!ttsReady) {
+                    ttsPending = words; ttsPendingRate = r; ttsPendingPitch = pi;
+                } else {
+                    speakNow(words, r, pi);
+                }
+            });
+            return ttsReady ? "speaking" : "starting";
+        }
+        @JavascriptInterface
+        public void stopSpeaking(String token) {
+            if (!bridgeAllowed(token)) return;
+            ttsPending = null;
+            runOnUiThread(() -> { if (tts != null) { try { tts.stop(); } catch (Exception ignored) {} } });
+        }
+        @JavascriptInterface
+        public String voiceStatus(String token) { return bridgeAllowed(token) ? ttsStatus : "blocked"; }
+    }
+    private void speakNow(String text, float rate, float pitch) {
+        if (tts == null || !ttsReady) return;
+        try {
+            tts.setSpeechRate(rate);
+            tts.setPitch(pitch);
+            // Long answers in sentence-sized pieces, queued in order.
+            int at = 0, piece = 0;
+            while (at < text.length()) {
+                int end = Math.min(text.length(), at + 900);
+                if (end < text.length()) {
+                    int cut = Math.max(text.lastIndexOf(". ", end), text.lastIndexOf('\n', end));
+                    if (cut > at + 200) end = cut + 1;
+                }
+                String chunk = text.substring(at, end).trim();
+                if (!chunk.isEmpty()) {
+                    tts.speak(chunk, piece == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                            null, "bryar-" + piece);
+                    piece++;
+                }
+                at = end;
+            }
+        } catch (Exception ignored) {}
+    }
+    private void voiceTypingDone(String text, String error) {
+        final String js = "window.__voiceTypingDone && window.__voiceTypingDone("
+            + JSONObject.quote(text == null ? "" : text) + ","
+            + JSONObject.quote(error == null ? "" : error) + ");";
+        runOnUiThread(() -> { if (webView != null) { try { webView.evaluateJavascript(js, null); } catch (Exception ignored) {} } });
     }
 
     private boolean bridgeAllowed(String token) { return token != null && token.equals(bridgeToken); }
@@ -928,6 +1091,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
         webView.addJavascriptInterface(new AiHttpBridge(), "AndroidAi");
+        webView.addJavascriptInterface(new VoiceBridge(), "AndroidVoice");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -1057,6 +1221,10 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, "That file could not be read — please pick it again.", Toast.LENGTH_LONG).show());
         }
+    }
+    @Override protected void onDestroy() {
+        if (tts != null) { try { tts.stop(); tts.shutdown(); } catch (Exception ignored) {} tts = null; }
+        super.onDestroy();
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);

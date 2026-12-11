@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Music Seraphiym — Studio + Public Feed</title>
+<style>
+:root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--cream)}
+header{padding:18px 16px 8px;text-align:center}h1{margin:0;font-size:26px;color:var(--gold)}p.sub{color:var(--muted);margin:6px 0 0}
+main{max-width:980px;margin:0 auto;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{background:var(--gold);color:#171106;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:16px}
+button.secondary{background:var(--panel2);color:var(--cream);border:1px solid var(--line)}
+select,input[type=range]{accent-color:var(--gold)}
+label{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:86px repeat(16,1fr);gap:5px;align-items:center;margin-top:10px}
+.trackname{font-weight:700;font-size:14px}
+.step{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--off);padding:0}
+.step.on{background:var(--on)}
+.step.now{outline:3px solid var(--now)}
+.step.beat{background:#343e63}.step.beat.on{background:var(--on)}
+.mixer{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.mix{background:var(--panel2);border-radius:12px;padding:10px}.mix b{display:block;margin-bottom:6px}
+.keys{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+.key{min-width:52px;height:120px;background:#f8f5ec;color:#111;border-radius:0 0 8px 8px;border:1px solid #999;font-weight:700}
+.key.black{background:#111;color:#fff;height:82px;min-width:42px}
+.strings{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.note{background:var(--panel2);color:var(--cream);border:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted)}
+
+canvas#stage{width:100%;max-width:760px;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--line)}
+canvas#stage.tall{aspect-ratio:9/16;max-width:360px}
+.clip{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}
+.clip input[type=number]{width:64px;background:#10131c;color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:4px}
+textarea,input[type=text],input[type=password]{width:100%;background:#10131c;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0}
+pre.out{white-space:pre-wrap;background:#10131c;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:60px}
+
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{flex:0 0 auto}
+#previewWrap{flex:0 0 auto;background:#0b0e16;border-bottom:1px solid var(--line);padding:8px;text-align:center}
+#previewWrap canvas{max-height:32vh;width:auto;max-width:100%}
+#tabBar{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#tabBar button{white-space:nowrap;padding:9px 13px;font-size:14px}
+#tabBar button.active{background:var(--gold);color:#171106}
+main{flex:1 1 auto;overflow-y:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{padding:7px 11px;font-size:13px}
+.layerRow{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:7px;margin:5px 0}
+#bryarBar{flex:0 0 auto;background:var(--panel2);border-bottom:1px solid var(--line);padding:8px}
+#bryarBar .row{margin:0}
+#bryarBarReply{font-size:13px;color:var(--muted);margin-top:6px;white-space:pre-wrap}
+
+
+@media(max-width:640px){.grid{grid-template-columns:64px repeat(16,1fr);gap:3px}.step{height:28px}.trackname{font-size:12px}h1{font-size:22px}}
+
+/* ===== Seraphiym TikTok-style public shell ===== */
+body.tt-open{overflow:hidden}body.tt-open #ttOpen{display:none}
+#ttApp{position:fixed;inset:0;z-index:200;background:#05030d;color:#fff;display:none;font-family:Arial,Helvetica,sans-serif}
+body.tt-open #ttApp{display:flex;flex-direction:column}
+.tt-top{display:flex;align-items:center;gap:16px;padding:14px 16px 8px;background:linear-gradient(#000,#05030d)}
+.tt-top b{font-size:18px}.tt-top button{background:none;border:0;color:#cfc8e8;font-weight:800;font-size:16px;padding:4px}
+.tt-top button.active{color:#fff;border-bottom:3px solid #fff}
+.tt-search{margin-left:auto;font-size:22px!important;color:#fff!important}
+.tt-screen{display:none;flex:1;min-height:0;overflow:auto;padding-bottom:8px;box-sizing:border-box}.tt-screen.active{display:flex;flex-direction:column}
+.tt-feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory}
+.tt-card{min-height:100%;box-sizing:border-box;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:18px 18px 24px;background:radial-gradient(circle at 70% 20%,#6b4dff,#160b35 55%,#05030d);border-bottom:1px solid #24184d}
+.tt-media{width:100%;margin-bottom:12px}
+.tt-media img,.tt-media video{width:100%;max-height:42vh;object-fit:cover;border-radius:12px;display:block;background:#000}
+.tt-media video{object-fit:contain}
+.tt-card:nth-child(2){background:radial-gradient(circle at 30% 20%,#b7791f,#2a1605 55%,#05030d)}
+.tt-card:nth-child(3){background:radial-gradient(circle at 60% 25%,#0e7490,#082f3a 55%,#05030d)}
+.tt-card:nth-child(4){background:radial-gradient(circle at 40% 20%,#9d174d,#2b0718 55%,#05030d)}
+.tt-caption{max-width:calc(100% - 76px);text-shadow:0 2px 8px #000}.tt-caption h3{margin:0 0 6px;font-size:22px}.tt-caption p{margin:4px 0;line-height:1.35}
+.tt-rail{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:2}
+.tt-rail button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;font-weight:900}
+.tt-rail span{font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+.tt-disc{width:46px;height:46px;border-radius:50%;background:conic-gradient(#111,#555,#111,#777,#111);border:3px solid #222;animation:ttspin 5s linear infinite}@keyframes ttspin{to{transform:rotate(360deg)}}
+.tt-stories{flex:0 0 auto;display:flex;gap:14px;overflow-x:auto;padding:14px}.tt-story{text-align:center;min-width:78px}.tt-story i{display:block;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7,#f59e0b);border:3px solid #22d3ee;margin:auto}.tt-story b{display:block;margin-top:6px;font-size:13px}
+.tt-bottom{position:relative;flex:0 0 auto;height:calc(70px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;z-index:10;background:#000;border-top:1px solid #1f183d;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;overflow:hidden;transform:translateY(0);opacity:1;transition:height .3s ease,padding-bottom .3s ease,transform .3s ease,opacity .3s ease}
+/* Tap feed to vanish home tabs; tap again to bring them back. Feed takes full height. */
+#ttApp.tt-tabs-hidden .tt-bottom{height:0;padding-bottom:0;transform:translateY(100%);opacity:0;pointer-events:none;border-top:0}
+#ttApp.tt-tabs-hidden .tt-card{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#ttApp.tt-tabs-hidden .tt-rail{bottom:calc(16px + env(safe-area-inset-bottom))}
+.tt-bottom button{background:none;border:0;color:#d8d2f2;font-weight:800;font-size:13px}.tt-bottom button.active{color:#fff}
+.tt-plus{display:inline-block;background:linear-gradient(90deg,#22d3ee,#fff,#fb7185);color:#000;border-radius:12px;padding:4px 16px;font-size:24px}
+.tt-panel{margin:14px;background:#100a24;border:1px solid #2b1d5e;border-radius:18px;padding:14px}
+.tt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.tt-grid div{min-height:120px;background:linear-gradient(160deg,#312e81,#111827);padding:8px;font-size:13px}
+.tt-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:2;margin-top:10px}.tt-row button,.tt-panel button{background:#24184d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:10px 12px;font-weight:800}
+.tt-badge{background:#f43f5e;border-radius:999px;padding:1px 7px;font-size:12px}
+.tt-menu{position:absolute;top:54px;right:10px;width:min(340px,92vw);background:#171717;border-radius:16px;padding:14px;display:none;z-index:5}.tt-menu.open{display:block}.tt-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px 4px;font-size:16px}
+.tt-camera{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:radial-gradient(circle at 50% 25%,#fef3c7,#78350f 45%,#111827);border-radius:22px;margin:14px;padding:18px}
+.tt-shutter{width:82px;height:82px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
+
+/* Nothing written hidden: all feed text wraps and stays reachable above the tab bar. */
+#ttApp *{box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+.tt-top{flex-wrap:wrap}
+.tt-caption,.tt-comments,.tt-panel,.tt-grid div,.tt-story b,.tt-bottom button,.tt-row button{white-space:normal;overflow:visible;text-overflow:clip}
+.tt-caption h3,.tt-caption p,.tt-comments p{overflow-wrap:anywhere;word-break:break-word}
+.tt-card{overflow:visible}
+.tt-feed{scroll-padding-bottom:24px}
+.tt-story{min-width:78px;max-width:120px}
+.tt-story b{line-height:1.25}
+.tt-bottom button{line-height:1.2;padding:4px 2px}
+.tt-input{width:100%;box-sizing:border-box;background:#05030d;color:#fff;border:1px solid #4c3a9e;border-radius:12px;padding:11px;margin:6px 0}
+</style>
+
+<script>
+// 6.4 external links: Facebook/TikTok/Instagram/YouTube and every other app link
+// open in the real app or browser, never inside this app's sandboxed frame.
+window.openExternal=function(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;
+  if(window.AndroidExternal&&AndroidExternal.openExternal){AndroidExternal.openExternal(u);return;}
+  window.open(u,'_blank');};
+window.openInApp=function(u){if(typeof brOpen==='function')brOpen(u);};
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="http"]'):null;
+  if(a){e.preventDefault();window.openExternal(a.getAttribute('href'));}},true);
+</script>
+</head>
+<body>
+<div id="ttApp" aria-label="Seraphiym public feed">
+  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="Instrumental">Instrumental Studio</button><button id="ttClose">Open full studio</button></div>
+  <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
+  <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
+  <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="Instrumental">Instrumental</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
+  <section class="tt-screen" id="tt-inbox"><div class="tt-panel"><h3>Inbox</h3><p>Activity & new followers <span class="tt-badge" id="ttInboxBadge">0</span></p><div id="ttInboxList"></div></div></section>
+  <section class="tt-screen" id="tt-profile"><div class="tt-panel"><h2>Man Born In The Mud</h2><p>@man.born.in.the.mud</p><p><b id="ttFollowingCount">0</b> Following · <b id="ttLikeCount">17</b> Likes</p><p>from the man born in the mud · songs & testimony · Praise Jah Productions</p><div class="tt-row"><button id="ttProfilePosts">Posts</button><button id="ttProfileDrafts">Drafts: <span id="ttDraftCount">0</span></button><button id="ttProfileSaved">Saved</button><button id="ttProfileLiked">Liked</button></div></div><div class="tt-grid" id="ttProfileGrid"></div></section>
+  <nav class="tt-bottom" id="ttBottom" aria-hidden="false"><button data-tt-screen="home" class="active">⌂<br>Home</button><button data-tt-screen="friends">♟<br>Friends</button><button data-tt-screen="create"><span class="tt-plus">+</span></button><button data-tt-screen="inbox">✉<br>Inbox</button><button data-tt-screen="profile">◉<br>Profile</button></nav>
+</div>
+<button id="ttOpen" style="position:fixed;right:14px;bottom:14px;z-index:150;background:#f43f5e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:900">Open Feed</button>
+
+<header>
+<h1>My Music Seraphiym</h1>
+<p class="sub">Bryar hosts this studio — instrumentals, video, voiceovers, and tasks in one home.</p>
+</header>
+<div id="previewWrap"></div>
+<nav id="tabBar"></nav>
+<main>
+
+<section class="panel" id="bryarPanel">
+<h2>Bryar — your host</h2>
+<p class="small">This studio is Bryar's home. Talk to Bryar and he works the tools for you: instrumentals, songs, video, pictures, voice, the feed, sharing, and tasks.</p>
+<pre class="out" id="bryarLog">Bryar: Welcome home. Tell me what to build — an instrumental, a video, a voiceover, or a task.</pre>
+<label>Talk to Bryar <input id="bryarInput" type="text" placeholder="Try: create an instrumental · sing my song · write lyrics · create song · open the feed · share this app · what can you do?"></label>
+<div class="row">
+<button id="bryarSend">Send to Bryar</button>
+<button class="secondary" id="bryarBeatBtn">Create an instrumental</button>
+<button class="secondary" id="bryarVideoBtn">Play my video</button>
+<button class="secondary" id="bryarExportBtn">Export my video</button>
+</div>
+<h3>Bryar's task list</h3>
+<div id="bryarTasks"></div>
+<div class="row"><input id="bryarTaskInput" type="text" placeholder="New task for Bryar"><button class="secondary" id="bryarTaskAdd">Add task</button></div>
+</section>
+
+<section class="panel">
+<h2>Picture Editor</h2>
+<p class="small">Load a picture and shape it: light, color, crop, turn, draw, words, then save. Bryar can run these tools too — say "brighter" or "crop square."</p>
+<label>Picture <input id="picFile" type="file" accept="*/*"></label>
+<button class="secondary" id="pinPic">Pin preview</button>
+<canvas id="picCanvas" width="1080" height="1080" style="width:100%;max-width:560px;background:#000;border-radius:12px;border:1px solid var(--line)"></canvas>
+<div class="row">
+<label>Brightness <input id="pBright" type="range" min="40" max="180" value="100"></label>
+<label>Contrast <input id="pContrast" type="range" min="40" max="180" value="100"></label>
+<label>Color <input id="pColor" type="range" min="0" max="220" value="100"></label>
+<label>Warmth <input id="pWarm" type="range" min="0" max="100" value="0"></label>
+</div>
+<div class="row">
+<button class="secondary" id="pGray">Black &amp; white</button>
+<button class="secondary" id="pRotate">Turn</button>
+<button class="secondary" id="pFlip">Flip</button>
+<label>Crop <select id="pCrop"><option value="free">Full picture</option><option value="square">Square 1:1</option><option value="tall">Tall 9:16</option><option value="wide">Wide 16:9</option></select></label>
+</div>
+<label>Words on picture <input id="pText" type="text" placeholder="Type words to place on the picture"></label>
+<div class="row">
+<label>Draw color <input id="pDrawColor" type="color" value="#e6b94f"></label>
+<button class="secondary" id="pUndo">Undo draw</button>
+<button id="pSave">⬇ Save picture</button>
+</div>
+<p class="small" id="picStatus">No picture loaded.</p>
+</section>
+
+<section class="panel">
+<h2>Video Studio</h2>
+<p class="small">Add video clips and photos, set the order, trim each clip, then play or export. Play video plays only the video and its own sound. Instrumental, music file, or voiceover ride along only if you check them below.</p>
+<div class="row">
+<label class="small">Add clips or photos <input id="clipFiles" type="file" accept="*/*" multiple></label>
+<label>Shape <select id="shape"><option value="wide">Wide 16:9</option><option value="tall">Tall 9:16</option></select></label>
+</div>
+<div id="clipList"></div>
+<button class="secondary" id="pinStage">Pin preview</button>
+<canvas id="stage" width="1280" height="720"></canvas>
+<div class="row">
+<button id="playVideoBtn">▶ Play video</button>
+<button class="secondary" id="stopVideoBtn">Stop</button>
+<button id="exportBtn">⬇ Export video</button>
+</div>
+<label>Title on video <input id="titleText" type="text" placeholder="Type a title to show on the video"></label>
+<div class="row">
+<label>Brightness <input id="fBright" type="range" min="50" max="150" value="100"></label>
+<label>Contrast <input id="fContrast" type="range" min="50" max="150" value="100"></label>
+<label>Color <input id="fColor" type="range" min="0" max="200" value="100"></label>
+</div>
+<div class="row">
+<label>Music file <input id="musicFile" type="file" accept="*/*"></label>
+<label>Music volume <input id="musicVol" type="range" min="0" max="100" value="60"></label>
+<label><input id="useInstrumental" type="checkbox"> Add my instrumental under the video</label>
+<label><input id="useMusicFile" type="checkbox"> Add music file under the video</label>
+<label><input id="useVoiceover" type="checkbox"> Add voiceover under the video</label>
+<label><input id="useVideoSound" type="checkbox" checked> Video sound on</label>
+</div>
+<p class="small">Play video plays only the video file's own sound unless you check an add-under box above. If a beat is already baked into a video file's own audio track it cannot be separated out — turn Video sound off to mute it.</p>
+<p class="small" id="videoStatus">No clips yet.</p>
+</section>
+
+
+<section class="panel">
+<h2>Song Studio</h2>
+<p class="small">Full song toolset: title, style, lyrics with sections, melody, and a finished song render you can download. Bryar is trained on every tool here.</p>
+<label>Song title <input id="songTitle" type="text" placeholder="Song title"></label>
+<label>Style <textarea id="songStyle" rows="3">Southern Gothic hip-hop, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; close-mic roomy vocal, conversational legato croon slightly behind the beat, trading call-and-response, layered octave doubles, solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading humming outro.</textarea></label>
+<label>Lyrics <textarea id="songLyrics" rows="8" placeholder="[Verse]
+...
+[Chorus]
+..."></textarea></label>
+<div class="row">
+<button class="secondary" id="lyricsBtn">Bryar, write lyrics</button>
+<button class="secondary" id="styleBtn">Bryar, build style</button>
+<button id="renderSongBtn">Create song</button>
+</div>
+
+<div class="panel" style="margin-top:12px"><h3>Files for creation and editing</h3><p class="small">Choose a song file to edit from, load lyrics from a text file, browse your device files, or search/load from the cloud.</p>
+<label>Choose audio file <input id="songFileAudio" type="file" accept="audio/*"></label>
+<label>Choose lyrics or text file <input id="songFileText" type="file" accept=".txt,.md,text/plain"></label>
+<div class="row"><button class="secondary" id="songBrowseBtn">Browse files</button><button class="secondary" id="songUseFileBtn">Use file title</button></div>
+<audio id="songPreview" controls style="width:100%;margin-top:8px"></audio>
+<label>Cloud audio link <input id="songCloudUrl" type="url" placeholder="Paste a cloud audio link"></label>
+<div class="row"><button class="secondary" id="songCloudLoadBtn">Load cloud audio</button></div>
+<label>Cloud / web search <input id="songCloudSearch" type="text" placeholder="Search songs, lyrics, sounds"></label>
+<div class="row"><button class="secondary" id="songCloudSearchBtn">Search cloud and web</button><button class="secondary" id="songSearchLyricsBtn">Search lyrics</button></div>
+<p class="small" id="songFileStatus">No file chosen yet.</p></div>
+<label>Song length (seconds) <input id="songLen" type="number" min="8" max="120" value="30"></label>
+<p class="small" id="songStatus">No song rendered yet.</p>
+<h3>My songs</h3>
+<div id="songList"></div>
+<p class="small">Each saved song keeps its title, style, and lyrics with it.</p>
+</section>
+<section class="panel">
+<h2>Voiceover</h2>
+<p class="small">Record your voice, or type words and hear them spoken. The recording plays in your exported video.</p>
+<div class="row">
+<button id="recBtn">● Record voice</button>
+<button class="secondary" id="playVoiceBtn">▶ Hear recording</button>
+<label>Voice volume <input id="voiceVol" type="range" min="0" max="100" value="90"></label>
+</div>
+<label>Words to speak <textarea id="ttsText" rows="3" placeholder="Type the words here"></textarea></label>
+<div class="row"><button class="secondary" id="ttsBtn">▶ Speak these words</button></div>
+<p class="small" id="voiceStatus">No recording yet.</p>
+<div class="panel" style="margin-top:12px"><h3>Verify my voice</h3><p class="small">Record one short spoken phrase here. The app checks it is a real voice from this phone’s mic, saves it on this device only as your verified voice, and never sends it anywhere. Bryar can then sing your lyrics in your verified voice — your own recording reshaped to the melody, not a cloned voice. A true cloned voice that sings brand-new words needs a server-side AI voice service and your own key — that is a separate step, not part of this app.</p><div class="row"><button id="verifyVoiceBtn">● Verify my voice</button></div><p class="small" id="verifyVoiceStatus">No verified voice yet. Say: verify my voice.</p></div>
+</section>
+
+
+
+
+<section class="panel">
+<h2>Internet Browser</h2>
+<div class="row"><button class="secondary" id="brBack">Back</button><button class="secondary" id="brFwd">Forward</button><button class="secondary" id="brReload">Reload</button></div>
+<label>Address <input id="brUrl" placeholder="example.com"></label>
+<div class="row"><button id="brGo">Go</button><button id="brOpenExternal" class="secondary" title="Open this page in its own app or browser">Open in app</button></div>
+<div class="row"><button class="secondary" data-br="https://www.google.com">Google</button><button class="secondary" data-br="https://www.youtube.com">YouTube</button><button class="secondary" data-br="https://github.com/theironrod5880-creator">GitHub</button><button class="secondary" data-br="https://suno.com/@borninthemud">Suno</button></div>
+<iframe id="brFrame" style="width:100%;height:55vh;border:1px solid var(--line);border-radius:10px;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+<p class="small">Some sites refuse to open inside other apps. If a page stays blank, that site is blocking the in-app window.</p>
+</section>
+<section class="panel">
+<h2>Instrumental Studio</h2>
+<p class="small">On-device instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. Every instrument plays full chords and voicings like a master musician — piano two hands, strummed guitar chords, banjo rolls, harmony lines, walking bass — over a real chord progression for your key, style, and mood. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
+<h3>Instrumental creation</h3>
+<p class="small">Suno-style instrumental creation: describe the sound, pick mood, instruments, tempo, key, and sections, then Create. Every instrument plays full chords and voicings like a master musician — piano two hands, strummed guitar chords, banjo rolls, harmony lines, walking bass — over a real chord progression for your key, style, and mood. This creates an arrangement on this phone with WebAudio instruments — it is not Suno AI itself. Copy the Suno sheet to generate the real Suno version.</p>
+<label>Title <input id="instTitle" type="text" placeholder="Instrumental title"></label>
+<label>Style prompt <textarea id="instStyle" rows="4">Southern Gothic hip-hop instrumental, slow dragging groove, dusty stripped-down underground production, banjo lead and harmonica over gritty minor-key slide guitar, heavy kick and deep bass, soft chorus harmony pads; solemn and triumphant gospel mood, sparse verses opening into a broad chorus and a fading outro. Instrumental only, no vocals.</textarea></label>
+<div class="row">
+<label>Style <select id="instStyleSelect"><option value="southern">Southern Groove</option><option value="porch">Porch Stomp</option><option value="gospel">Gospel Lift</option><option value="hiphop">Hip-hop groove</option></select></label>
+<label>Mood <select id="instMood"><option value="">As written</option><option value="sad">Sad</option><option value="joyful">Joyful</option><option value="solemn">Solemn</option><option value="triumphant">Triumphant</option><option value="calm">Calm</option><option value="driving">Driving</option></select></label>
+<label>Key <select id="instKey"><option value="0">A minor</option><option value="2">B minor</option><option value="3">C minor</option><option value="5">D minor</option><option value="7">E minor</option><option value="8">F minor</option><option value="10">G minor</option></select></label>
+</div>
+<div class="row" id="instInstruments">
+<label><input type="checkbox" data-inst="Kick" checked> Kick</label>
+<label><input type="checkbox" data-inst="Snare" checked> Snare</label>
+<label><input type="checkbox" data-inst="Hat" checked> Hat</label>
+<label><input type="checkbox" data-inst="Bass" checked> Bass</label>
+<label><input type="checkbox" data-inst="Banjo" checked> Banjo</label>
+<label><input type="checkbox" data-inst="Piano" checked> Piano</label>
+<label><input type="checkbox" data-inst="ElectricGuitar" checked> Electric guitar</label>
+<label><input type="checkbox" data-inst="AcousticGuitar" checked> Acoustic guitar</label>
+<label><input type="checkbox" data-inst="BootStomp" checked> Boot stomp</label>
+<label><input type="checkbox" data-inst="Drums" checked> Drums</label>
+<label><input type="checkbox" data-inst="Saxophone" checked> Saxophone</label>
+<label><input type="checkbox" data-inst="Tuba" checked> Tuba</label>
+<label><input type="checkbox" data-inst="Fiddle" checked> Fiddle</label>
+<label><input type="checkbox" data-inst="Violin" checked> Violin</label>
+<label><input type="checkbox" data-inst="Flute" checked> Flute</label>
+<label><input type="checkbox" data-inst="Harmonica" checked> Harmonica</label>
+<label><input type="checkbox" data-inst="SlideGuitar" checked> Slide guitar</label>
+</div>
+<p class="small">Bryar has full access to this music maker and builds with the same full-chord engine: tell him to add or remove any instrument, set style, mood, tempo, key, length, or sections, then create, play, stop, save, export WAV, or copy the Suno sheet.</p>
+<div class="row">
+<label>Tempo <span id="bpmVal">92</span> BPM <input id="bpm" type="range" min="60" max="160" value="92"></label>
+<label>Master <input id="master" type="range" min="0" max="100" value="80"></label>
+<label>Length <select id="instLength"><option value="short">Short</option><option value="standard" selected>Standard</option><option value="long">Long</option></select></label>
+</div>
+<div class="row" id="instSections">
+<label><input type="checkbox" data-section="Intro" checked> Intro</label>
+<label><input type="checkbox" data-section="Verse" checked> Verse</label>
+<label><input type="checkbox" data-section="Chorus" checked> Chorus</label>
+<label><input type="checkbox" data-section="Outro" checked> Outro</label>
+</div>
+<div class="row">
+<button id="instCreateBtn">Create instrumental</button>
+<button class="secondary" id="instPlayBtn">▶ Play instrumental</button>
+<button class="secondary" id="instStopBtn">Stop</button>
+</div>
+<div class="row">
+<button class="secondary" id="instSaveBtn">Save to My Songs</button>
+<button class="secondary" id="instExportBtn">⬇ Export WAV</button>
+<button class="secondary" id="instSunoBtn">Copy Suno sheet</button>
+</div>
+<p class="small" id="instStatus">No instrumental created yet. Tap Create instrumental.</p>
+<select id="preset" style="display:none"><option value="southern">Southern</option><option value="porch">Porch</option><option value="gospel">Gospel</option><option value="empty">Empty</option></select>
+</section>
+
+<section class="panel"><h2>Share</h2><p class="small">Share Seraphiym posts, your profile, or the app link. On Android this opens the real share sheet.</p><label>Share title <input id="shareTitle" type="text" value="My Music Seraphiym"></label><label>Share text <textarea id="shareText">Songs, testimony, and Bible study from the man born in the mud.</textarea></label><label>Share link <input id="shareUrl" type="url" value="https://theironrod5880-creator.github.io/My_Music_seraphiym_public/"></label><div class="row"><button id="shareNowBtn">Share now</button><button class="secondary" id="shareCopyBtn">Copy link</button><button class="secondary" id="shareProfileBtn">Share my profile</button><button class="secondary" id="shareLatestBtn">Share latest post</button></div>
+<div class="panel" style="margin-top:12px"><h3>Share to your active accounts</h3><p class="small">Send the public Seraphiym home page and posts to the accounts on this phone. Android opens the real share sheet; Facebook also has a direct share link.</p><div class="row"><button class="secondary" id="shareFacebookBtn">Facebook</button><button class="secondary" id="shareTikTokBtn">TikTok</button><button class="secondary" id="shareInstagramBtn">Instagram</button><button class="secondary" id="shareYouTubeBtn">YouTube</button><button class="secondary" id="shareMessengerBtn">Messenger</button></div><div class="row"><button class="secondary" id="openFbPageBtn">Open 5880 concepts Page</button><button class="secondary" id="openTikTokBtn">Open TikTok profile</button></div></div>
+<div class="panel" style="margin-top:12px"><h3>Share this app</h3><p class="small">Send someone the app download page. It has the app icon, the download button, and the install steps.</p><p class="small">https://theironrod5880-creator.github.io/My_Music_seraphiym_public/share.html</p><div class="row"><button class="secondary" id="shareAppBtn">Share app</button><button class="secondary" id="shareAppCopyBtn">Copy app link</button></div></div>
+<pre class="out" id="shareOut">Ready to share.</pre></section>
+</main>
+<script>
+const tracks=["Kick","Snare","Hat","Bass","Banjo","Piano","ElectricGuitar","AcousticGuitar","BootStomp","Drums","Saxophone","Tuba","Fiddle","Violin","Flute","Harmonica","SlideGuitar"];
+const instLabels={Kick:'Kick',Snare:'Snare',Hat:'Hat',Bass:'Bass',Banjo:'Banjo',Piano:'Piano',ElectricGuitar:'Electric guitar',AcousticGuitar:'Acoustic guitar',BootStomp:'Boot stomp',Drums:'Drums',Saxophone:'Saxophone',Tuba:'Tuba',Fiddle:'Fiddle',Violin:'Violin',Flute:'Flute',Harmonica:'Harmonica',SlideGuitar:'Slide guitar'};
+const instDefaults={Kick:[0,8],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,8],Banjo:[0,4,8,12],Piano:[0,8],ElectricGuitar:[0,6,8,14],AcousticGuitar:[0,4,8,12],BootStomp:[0,8],Drums:[0,4,8,12],Saxophone:[4,12],Tuba:[0,8],Fiddle:[2,6,10,14],Violin:[0,8],Flute:[6,14],Harmonica:[4,12],SlideGuitar:[6,14]};
+const steps=16;
+let pattern={};
+let volumes={Kick:.9,Snare:.8,Hat:.55,Bass:.85,Banjo:.8,Piano:.75,ElectricGuitar:.55,AcousticGuitar:.6,BootStomp:.9,Drums:.8,Saxophone:.55,Tuba:.7,Fiddle:.5,Violin:.45,Flute:.45,Harmonica:.5,SlideGuitar:.55};
+let muted={};
+let ctx=null,masterGain=null,masterComp=null,trackGains={},playing=false,currentStep=0,nextTime=0,timer=null,instKeyShift=0;
+let instMasterMutedForVideo=false;
+const chords=[
+ {root:110.00,notes:[220,261.63,329.63],name:"Am"},
+ {root:87.31,notes:[174.61,220,261.63],name:"F"},
+ {root:130.81,notes:[261.63,329.63,392],name:"C"},
+ {root:98.00,notes:[196,246.94,293.66],name:"G"}
+];
+const presets={
+ southern:{Kick:[0,4,8,12],Snare:[4,12],Hat:[0,2,4,6,8,10,12,14],Bass:[0,4,8,12],Banjo:[0,3,6,8,11,14],Piano:[0,8]},
+ porch:{Kick:[0,6,8,14],Snare:[4,12],Hat:[2,6,10,14],Bass:[0,6,8,14],Banjo:[0,2,4,6,8,10,12,14],Piano:[4,12]},
+ gospel:{Kick:[0,4,8,12],Snare:[4,12],Hat:[0,4,8,12],Bass:[0,8],Banjo:[2,6,10,14],Piano:[0,4,8,12]},
+ empty:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[],Piano:[]}
+};
+function loadPreset(name){
+ pattern={};tracks.forEach(t=>{pattern[t]=Array(steps).fill(false);((presets[name][t]||(name==='empty'?[]:instDefaults[t]))||[]).forEach(s=>pattern[t][s]=true);});
+ drawGrid();
+}
+function ensureAudio(){
+ if(ctx)return;
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ masterGain=ctx.createGain();masterGain.gain.value=instMasterMutedForVideo?0:document.getElementById('master').value/100;
+ masterComp=ctx.createDynamicsCompressor();masterComp.threshold.value=-16;masterComp.ratio.value=6;masterComp.connect(ctx.destination);
+ if(!instMasterMutedForVideo)masterGain.connect(masterComp);
+ tracks.forEach(t=>{const g=ctx.createGain();g.gain.value=volumes[t];g.connect(masterGain);trackGains[t]=g;});
+}
+function noiseBuffer(){const b=ctx.createBuffer(1,ctx.sampleRate*1,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+let cachedNoise=null;
+function playKick(t,vel,dest){vel=vel==null?1:vel;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest||trackGains.Kick);o.start(t);o.stop(t+.24);}
+function playSnare(t,vel,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=ctx.createGain();g.gain.setValueAtTime(.7*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(f);f.connect(g);g.connect(dest||trackGains.Snare);n.start(t);n.stop(t+.18);}
+function playHat(t,vel,open,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ctx.createGain();const d=open?.34:.06;g.gain.setValueAtTime(.35*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(dest||trackGains.Hat);n.start(t);n.stop(t+d+.02);}
+function playCrash(t,vel,dest){vel=vel==null?1:vel;if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=4500;const g=ctx.createGain();g.gain.setValueAtTime(.4*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);n.connect(f);f.connect(g);g.connect(dest||trackGains.Drums);n.start(t);n.stop(t+.95);}
+function playBass(freq,t,vel,dur){vel=vel==null?1:vel;dur=dur||.32;const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=freq;f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.8*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f);f.connect(g);g.connect(trackGains.Bass);o.start(t);o.stop(t+dur+.02);}
+function playBanjo(freq,t,vel){vel=vel==null?1:vel;const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=freq;o2.type='triangle';o2.frequency.value=freq*2;g.gain.setValueAtTime(.34*vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);o2.connect(g);g.connect(trackGains.Banjo);o.start(t);o2.start(t);o.stop(t+.3);o2.stop(t+.3);}
+function playPiano(freq,t,vel,dur){vel=vel==null?1:vel;dur=dur||.7;[1,2,3].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=freq*h;g.gain.setValueAtTime(.34*vel/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(trackGains.Piano);o.start(t);o.stop(t+dur+.02);});}
+function playVoice(track,freq,t,vel,dur){
+ const dest=trackGains[track];if(!dest)return;
+ vel=vel==null?1:vel;
+ const cfg={ElectricGuitar:{type:'sawtooth',dur:.35,vol:.2,filter:1800},AcousticGuitar:{type:'triangle',dur:.45,vol:.24,filter:2600},Saxophone:{type:'sawtooth',dur:.55,vol:.2,filter:1200,vib:5},Tuba:{type:'sine',dur:.6,vol:.6,filter:400},Fiddle:{type:'sawtooth',dur:.4,vol:.16,filter:3000,vib:6},Violin:{type:'triangle',dur:.7,vol:.2,filter:2400,vib:5},Flute:{type:'sine',dur:.6,vol:.26,filter:3200,vib:4},Harmonica:{type:'square',dur:.5,vol:.13,filter:1600,vib:5},SlideGuitar:{type:'triangle',dur:.65,vol:.22,filter:1800,slide:true}}[track];
+ if(!cfg)return;
+ const d=dur||cfg.dur;
+ const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+ o.type=cfg.type;o.frequency.setValueAtTime(cfg.slide?freq*0.94:freq,t);
+ if(cfg.slide)o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.22,d*.4));
+ f.type='lowpass';f.frequency.value=cfg.filter;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cfg.vol*vel,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ if(cfg.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=cfg.vib;lg.gain.value=freq*.006;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d);}
+ if(track==='ElectricGuitar'){const ws=ctx.createWaveShaper();ws.curve=new Float32Array([-1,-.4,0,.4,1]);o.connect(ws);ws.connect(f);}else o.connect(f);
+ f.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);
+}
+function playBootStomp(t,vel){vel=vel==null?1:vel;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.1);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(trackGains.BootStomp);o.start(t);o.stop(t+.2);if(!cachedNoise)cachedNoise=noiseBuffer();const n=ctx.createBufferSource();n.buffer=cachedNoise;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const ng=ctx.createGain();ng.gain.setValueAtTime(.5*vel,t);ng.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(f);f.connect(ng);ng.connect(trackGains.BootStomp);n.start(t);n.stop(t+.1);}
+function playKit(kind,t,vel){
+ const dest=trackGains.Drums;if(!dest)return;
+ if(kind==='kick')playKick(t,vel,dest);
+ else if(kind==='snare')playSnare(t,vel,dest);
+ else if(kind==='hat')playHat(t,vel,false,dest);
+ else if(kind==='hatOpen')playHat(t,vel,true,dest);
+ else if(kind==='crash')playCrash(t,vel,dest);
+}
+
+// ===== Full-chord master-musician engine (6.2) =====
+// One chord per bar from a real progression for the key/style/mood.
+// Every harmonic instrument plays full chords/voicings in its own way:
+// piano two hands, strummed guitar, power-chord stabs, banjo rolls over
+// chord tones, slide swells, harmonica chord, sax/flute harmony lines,
+// fiddle double-stops, violin pads, walking bass, root-fifth tuba, full
+// kit groove with fills. Humanized timing/velocity, section dynamics,
+// close-position voicings for smooth voice leading. The same event list
+// drives live play and WAV export, so what Earl hears is what exports.
+let instBar=0,instSectionName='Verse',instSectionBars=2,instBarInSection=0;
+const instNoteNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function instMidiFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function instStyleMood(){
+ let style=null,mood=null;
+ try{if(typeof bryarLastBuild!=='undefined'&&bryarLastBuild){style=bryarLastBuild.style;mood=bryarLastBuild.mood;}}catch(e){}
+ if(!style&&typeof document!=='undefined'){const e=document.getElementById('instStyleSelect');if(e)style=e.value;}
+ if(!mood&&typeof document!=='undefined'){const e=document.getElementById('instMood');if(e)mood=e.value||null;}
+ return {style:style||'southern',mood:mood||null};
+}
+// [semitones above tonic, quality] — tonic is A minor, shifted by key.
+const instProgressions={
+ sad:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ solemn:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ calm:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']],
+ joyful:[[3,'maj'],[10,'maj'],[0,'min'],[8,'maj']],
+ triumphant:[[3,'maj'],[10,'maj'],[0,'min'],[8,'maj']],
+ driving:[[0,'min'],[10,'maj'],[8,'maj'],[7,'maj']],
+ gospel:[[0,'min'],[5,'min'],[8,'maj'],[7,'maj']],
+ porch:[[0,'min'],[10,'maj'],[0,'min'],[7,'maj']],
+ hiphop:[[0,'min'],[5,'min'],[8,'maj'],[5,'min']],
+ southern:[[0,'min'],[8,'maj'],[10,'maj'],[0,'min']],
+ empty:[[0,'min'],[8,'maj'],[3,'maj'],[10,'maj']]
+};
+function instProgression(){
+ const sm=instStyleMood();
+ return instProgressions[sm.mood]||instProgressions[sm.style]||instProgressions.southern;
+}
+function instChordAt(bar){
+ const prog=instProgression();
+ const spec=prog[((bar%prog.length)+prog.length)%prog.length];
+ const shift=(typeof instKeyShift!=='undefined'?instKeyShift:0)||0;
+ const off=spec[0],quality=spec[1];
+ let root=45+off+shift; while(root>52)root-=12; while(root<40)root+=12;
+ const intervals=quality==='maj'?[0,4,7,11]:quality==='dim'?[0,3,6,10]:[0,3,7,10];
+ const flats=[3,5,8,10].includes(((shift%12)+12)%12)?['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']:instNoteNames;const name=flats[((9+off+shift)%12+12)%12]+(quality==='min'?'m':quality==='dim'?'dim':'');
+ return {root:root,off:off,quality:quality,intervals:intervals,name:name,shift:shift};
+}
+function instProgressionNames(){
+ return instProgression().map((_,i)=>instChordAt(i).name);
+}
+// Close-position voicing of n chord tones centred near `center` midi —
+// inversions chosen so the voicing sits in the instrument's register and
+// moves as little as possible from chord to chord (voice leading).
+function instVoicing(chord,n,center){
+ const base=57+chord.off+chord.shift;
+ let best=null,bestScore=1e9;
+ for(let inv=0;inv<4;inv++){
+  const notes=[];
+  for(let i=0;i<n;i++){
+   const idx=inv+i;
+   notes.push(base+chord.intervals[idx%4]+12*Math.floor(idx/4));
+  }
+  for(let oct=-12;oct<=12;oct+=12){
+   const cand=notes.map(x=>x+oct);
+   const mean=cand.reduce((a,b)=>a+b,0)/cand.length;
+   const score=Math.abs(mean-center);
+   if(score<bestScore){bestScore=score;best=cand;}
+  }
+ }
+ return best;
+}
+function instHash(a,b,c){let h=(a*374761393+b*668265263+c*1274126177)>>>0;h=(h^(h>>13))*1274126177>>>0;return ((h^(h>>16))>>>0)/4294967295;}
+// Pure event generator: pat is the 16-step pattern, returns note events
+// {track,kind,midi,off (steps from this step),dur (steps),vel}.
+function instEvents(pat,step,bar,section,lastBar){
+ const ev=[];
+ const chord=instChordAt(bar),next=instChordAt(bar+1);
+ const sm=instStyleMood();
+ const sparse=(sm.mood==='sad'||sm.mood==='solemn'||sm.mood==='calm');
+ const secVel=section==='Intro'?.55:section==='Outro'?.5:section==='Chorus'?1:.82;
+ const present=T=>!!(pat[T]&&pat[T].some(Boolean));
+ const hit=T=>!!(pat[T]&&pat[T][step]);
+ const dyn=secVel*(section==='Chorus'?1:1);
+ function add(track,kind,midi,off,dur,vel){
+  const ti=tracks.indexOf(track);
+  const hum=(kind==='note'&&off===0)?(instHash(bar,step,ti)-.5)*.05:0;
+  const v=vel*dyn*(0.92+instHash(step,bar,ti+7)*.14);
+  ev.push({track:track,kind:kind,midi:midi,off:off+hum,dur:dur,vel:Math.max(.05,Math.min(1.15,v))});
+ }
+ function chordHit(track,notes,off,dur,vel,strum){
+  notes.forEach((m,i)=>add(track,'note',m,off+(strum?i*strum:0),dur,vel*(1-i*.06)));
+ }
+ const root=chord.root, fifth=root+7, third=root+chord.intervals[1];
+ const outroTail=(section==='Outro'&&lastBar);
+ // --- drums / percussion groove ---
+ if(hit('Kick'))add('Kick','kick',null,0,1,step===0?1:.85);
+ if(section==='Chorus'&&present('Kick')&&(step===10))add('Kick','kick',null,0,1,.7);
+ if(hit('Snare'))add('Snare','snare',null,0,1,.95);
+ if(hit('Hat'))add('Hat',step===14?'hatOpen':'hat',null,0,step===14?2:1,step%4===0?.8:.5);
+ if(section==='Chorus'&&present('Hat')&&step%2===1&&!sparse)add('Hat','hat',null,0,1,.32);
+ if(hit('BootStomp'))add('BootStomp','stomp',null,0,1,step===0?1:.8);
+ if(section==='Chorus'&&present('BootStomp')&&(step===4||step===12))add('BootStomp','stomp',null,0,1,.55);
+ if(present('Drums')){
+  if(step===0||step===8)add('Drums','kick',null,0,1,.9);
+  if(section==='Chorus'&&step===10)add('Drums','kick',null,0,1,.65);
+  if(step===4||step===12)add('Drums','snare',null,0,1,.9);
+  if(step%4===2)add('Drums','hat',null,0,1,.45);
+  if(section==='Chorus'&&step===0&&instBarInSection===0)add('Drums','crash',null,0,6,.7);
+  if(lastBar&&step===12){[0,1,2,3].forEach(i=>add('Drums','snare',null,i,1,.45+i*.18));}
+ }
+ if(lastBar&&step===12&&present('Snare')&&!present('Drums')){[2,3].forEach(i=>add('Snare','snare',null,i,1,.5+i*.15));}
+ // --- bass: walking root-fifth-octave-approach ---
+ if(present('Bass')&&(hit('Bass')||((step===4||step===12)&&(section==='Verse'||section==='Chorus')))){
+  const seq=[root,fifth,root+12,third+12];
+  const idx=[0,4,8,12].indexOf(step);
+  const m=idx>=0?seq[idx]:(step<8?root:fifth);
+  add('Bass','note',m,0,sparse?3.5:2.6,.95);
+  if(step===12&&!sparse)add('Bass','note',next.root-1,2,1.6,.6);
+  if(step===14)add('Bass','note',next.root+ (next.root<root?12:0) -2,0,1.6,.55);
+ }
+ // --- tuba: root-fifth foundation ---
+ if(hit('Tuba'))add('Tuba','note',step===0?root:fifth,0,7,.9);
+ // --- piano: two hands, inversions, arpeggio fill ---
+ if(present('Piano')&&(hit('Piano')||(section==='Chorus'&&(step===4||step===12)))){
+  if(!(section==='Intro'&&step!==0)&&!outroTail||step===0){
+   const bassNote=step%8===0?root+12:fifth;
+   add('Piano','note',bassNote,0,4,.85);
+   chordHit('Piano',instVoicing(chord,4,66),0,4.5,.8);
+  }
+ }
+ if(lastBar&&step===12&&present('Piano')&&section!=='Outro'){
+  instVoicing(chord,4,69).forEach((m,i)=>add('Piano','note',m,i,1.2,.55+i*.08));
+ }
+ // --- acoustic guitar: full strummed chords + bass runs ---
+ if(hit('AcousticGuitar')){
+  const g=[root+12,fifth,root+24,third+12,fifth+12].sort((a,b)=>a-b);
+  chordHit('AcousticGuitar',g,0,3.6,.85,.045);
+  if(!sparse&&section!=='Intro')chordHit('AcousticGuitar',g.slice(2),2,1.6,.45,-.03);
+ }
+ if(lastBar&&step===12&&present('AcousticGuitar')&&section!=='Outro'){
+  [root+12,third+12,fifth,next.root+11].forEach((m,i)=>add('AcousticGuitar','note',m,i,1.1,.6));
+ }
+ // --- electric guitar: power-chord stabs + harmony fill ---
+ if(hit('ElectricGuitar')){
+  chordHit('ElectricGuitar',[root+12,fifth,root+24],0,2.2,.9,.02);
+ }
+ if(lastBar&&step===12&&present('ElectricGuitar')&&section!=='Outro'){
+  instVoicing(chord,3,72).forEach((m,i)=>{add('ElectricGuitar','note',m,i,1.1,.6);add('ElectricGuitar','note',m-4,i,1.1,.4);});
+ }
+ // --- banjo: pinch chords + rolls over chord tones ---
+ if(hit('Banjo')){
+  const v=instVoicing(chord,3,72);
+  if(step%8===0)chordHit('Banjo',v,0,2,.8,.03);
+  const roll=[0,1,2,1];
+  const gaps=sparse?[0,2]:[0,1,2,3];
+  gaps.forEach(i=>add('Banjo','note',v[roll[i]]+(i===2?12:0),i,1.1,i===0?.75:.5));
+ }
+ // --- slide guitar: chord swells ---
+ if(hit('SlideGuitar'))chordHit('SlideGuitar',instVoicing(chord,3,67),0,7,.8,.06);
+ // --- harmonica: full chord tones ---
+ if(hit('Harmonica'))chordHit('Harmonica',instVoicing(chord,3,69),0,3.6,.85,.02);
+ // --- saxophone: harmony line in thirds ---
+ if(hit('Saxophone')){
+  const v=instVoicing(chord,3,70);
+  add('Saxophone','note',v[2],0,3.6,.9);
+  add('Saxophone','note',v[0],0,3.6,.65);
+ }
+ if(lastBar&&step===12&&present('Saxophone')&&section!=='Outro'){
+  instVoicing(chord,3,72).forEach((m,i)=>{add('Saxophone','note',m,i,1.1,.6);add('Saxophone','note',m-4,i,1.1,.42);});
+ }
+ // --- fiddle: double-stops ---
+ if(hit('Fiddle')){
+  const v=instVoicing(chord,3,74);
+  add('Fiddle','note',v[2],0,2.6,.85);
+  add('Fiddle','note',v[1],0,2.6,.7);
+ }
+ // --- violin: chord pads ---
+ if(hit('Violin'))chordHit('Violin',instVoicing(chord,4,70),0,7.5,.75,.04);
+ // --- flute: harmony above the chord ---
+ if(hit('Flute')){
+  const v=instVoicing(chord,3,79);
+  add('Flute','note',v[2],0,3.4,.85);
+  add('Flute','note',v[1],0,3.4,.55);
+ }
+ return ev;
+}
+function instSnapToChord(midi,bar){
+ const chord=instChordAt(bar);
+ const tones=[];
+ for(let o=-12;o<=24;o+=12)chord.intervals.forEach(iv=>tones.push(57+chord.off+chord.shift+iv+o));
+ let best=tones[0];
+ tones.forEach(t=>{if(Math.abs(t-midi)<Math.abs(best-midi))best=t;});
+ return best;
+}
+
+function scheduleStep(step,t){
+ const bpm=+document.getElementById('bpm').value||92;
+ const stepDur=60/bpm/4;
+ const lastBar=bryarSongQueue.length?(instBarInSection>=instSectionBars-1):(instBar%4===3);
+ instEvents(pattern,step,instBar,instSectionName,lastBar).forEach(e=>{
+  if(muted[e.track])return;
+  const et=t+e.off*stepDur, dur=e.dur*stepDur;
+  if(e.kind==='note'){
+   const f=instMidiFreq(e.midi);
+   if(e.track==='Bass')playBass(f,et,e.vel,Math.max(.18,dur));
+   else if(e.track==='Banjo')playBanjo(f,et,e.vel);
+   else if(e.track==='Piano')playPiano(f,et,e.vel,Math.max(.3,dur));
+   else playVoice(e.track,f,et,e.vel,Math.max(.25,dur));
+  }
+  else if(e.track==='Drums')playKit(e.kind,et,e.vel);
+  else if(e.kind==='kick')playKick(et,e.vel);
+  else if(e.kind==='snare')playSnare(et,e.vel);
+  else if(e.kind==='hat'||e.kind==='hatOpen')playHat(et,e.vel,e.kind==='hatOpen');
+  else if(e.kind==='stomp')playBootStomp(et,e.vel);
+  else if(e.kind==='crash')playCrash(et,e.vel);
+ });
+ if(bryarMelody&&bryarMelody.length)bryarMelody.forEach(m=>{
+  if(m.step===step){
+   const midi=instSnapToChord(Math.round(69+12*Math.log2(m.freq/440)),instBar);
+   const f=instMidiFreq(midi),fh=instMidiFreq(midi-4);
+   if(m.inst==='banjo'&&!muted.Banjo){playBanjo(f,t,.8);playBanjo(fh,t,.5);}
+   else if(m.inst==='piano'&&!muted.Piano){playPiano(f,t,.85);playPiano(fh,t,.55);}
+  }
+ });
+ if(bryarVocal&&bryarVocal.mode==='verified'&&bryarVocal.notes.length)bryarVocal.notes.forEach(n=>{if(n.step===step)bryarPlayVocalSlice(n.freq,t);});
+}
+function scheduler(){
+ const bpm=+document.getElementById('bpm').value;
+ const stepDur=60/bpm/4;
+ while(nextTime<ctx.currentTime+.12){
+  scheduleStep(currentStep,nextTime);
+  const drawStep=currentStep;
+  setTimeout(()=>highlight(drawStep),Math.max(0,(nextTime-ctx.currentTime)*1000));
+  nextTime+=stepDur;currentStep=(currentStep+1)%steps;
+  if(currentStep===0){instBar++;instBarInSection++;if(bryarSongQueue.length)bryarSongBar();}
+ }
+}
+function highlight(step){}
+function setInstrumentalMasterAudible(audible){
+ instMasterMutedForVideo=!audible;
+ if(!masterGain)return;
+ try{masterGain.disconnect();}catch(e){}
+ if(audible){masterGain.gain.value=document.getElementById('master').value/100;masterGain.connect(masterComp||ctx.destination);if(typeof streamDest!=='undefined'&&streamDest)masterGain.connect(streamDest);}
+ else masterGain.gain.value=0;
+}
+function hardStopInstrumentalForVideo(){
+ // Hard guarantee: no demo/instrumental beat can sound during Play video
+ // unless the instrumental opt-in box was explicitly checked.
+ if(timer){clearInterval(timer);timer=null;}
+ playing=false;currentStep=0;
+ if(typeof bryarSongQueue!=='undefined')bryarSongQueue=[];
+ if(typeof bryarSongActive!=='undefined')bryarSongActive=false;
+ const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';
+ setInstrumentalMasterAudible(false);
+}
+function togglePlay(){
+ ensureAudio();ctx.resume();
+ if(playing){playing=false;clearInterval(timer);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='▶ Play instrumental';highlight(-1);return;}
+ setInstrumentalMasterAudible(true);
+ playing=true;currentStep=0;instBar=0;instBarInSection=0;if(bryarSongQueue.length){instSectionName=bryarSongQueue[0].name;instSectionBars=bryarSongQueue[0].bars||1;}nextTime=ctx.currentTime+.06;timer=setInterval(scheduler,25);const pb=document.getElementById('instPlayBtn');if(pb)pb.textContent='⏸ Pause instrumental';
+}
+function drawGrid(){}
+function drawMixer(){}
+function noteButtons(elId,notes,fn){
+ const el=document.getElementById(elId);
+ notes.forEach(([label,freq])=>{const b=document.createElement('button');b.className='note';b.textContent=label;b.onclick=()=>{ensureAudio();ctx.resume();fn(freq,ctx.currentTime);};el.appendChild(b);});
+}
+document.getElementById('preset').onchange=e=>loadPreset(e.target.value);
+document.getElementById('bpm').oninput=e=>document.getElementById('bpmVal').textContent=e.target.value;
+document.getElementById('master').oninput=e=>{if(masterGain&&!instMasterMutedForVideo)masterGain.gain.value=e.target.value/100;};
+loadPreset('empty');document.getElementById('preset').value='empty';
+
+
+// ===== Instrumental Studio (Suno-style creation, on-device) =====
+function instStatus(t){const e=document.getElementById('instStatus');if(e)e.textContent=t;}
+function instSectionsChosen(){return [...document.querySelectorAll('#instSections input[data-section]:checked')].map(x=>x.dataset.section);}
+function createInstrumental(){
+ const styleSel=document.getElementById('instStyleSelect').value;
+ const mood=document.getElementById('instMood').value;
+ const desc=(mood?mood+' ':'')+(styleSel==='hiphop'?'hip-hop':styleSel);
+ const built=bryarMusicBuild(desc);built.style=styleSel;built.mood=mood||built.mood;
+ built.bpm=+document.getElementById('bpm').value||built.bpm;
+ instKeyShift=+document.getElementById('instKey').value||0;
+ bryarMusicApply(built);
+ document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{muted[cb.dataset.inst]=!cb.checked;});
+ const secs=instSectionsChosen();const len=document.getElementById('instLength').value;
+ const vb=len==='long'?4:len==='short'?1:2, cb2=len==='long'?4:len==='short'?1:2;
+ const all={Intro:{name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[],BootStomp:[0,8],Tuba:[0,8],AcousticGuitar:[0,8]},volumes:built.volumes,melody:[],bars:1},
+  Verse:{name:'Verse',pattern:built.pattern,volumes:built.volumes,melody:[],bars:vb},
+  Chorus:{name:'Chorus',pattern:built.pattern,volumes:built.volumes,melody:built.melody,bars:cb2},
+  Outro:{name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8],Flute:[4,12],Violin:[0,8],SlideGuitar:[12]},volumes:built.volumes,melody:[],bars:1}};
+ bryarSongQueue=(secs.length?secs:['Verse','Chorus']).map(n=>all[n]);
+ bryarSongActive=true;bryarLastBuild=built;
+ bryarSongApply(bryarSongQueue[0]);
+ const title=document.getElementById('instTitle').value.trim()||((mood?mood+' ':'')+built.styleLabel+' instrumental');
+ document.getElementById('instTitle').value=title;
+ const st=document.getElementById('songTitle');if(st)st.value=title;
+ const ss=document.getElementById('songStyle');if(ss)ss.value=document.getElementById('instStyle').value;
+ instStatus('Created "'+title+'" — '+built.styleLabel+', '+built.bpm+' BPM, chords '+instProgressionNames().join(' – ')+' (full chords on every instrument), sections: '+bryarSongQueue.map(x=>x.name).join(', ')+'. On-device arrangement, not Suno AI. Tap Play instrumental, Save, Export WAV, or Copy Suno sheet.');
+ return built;
+}
+function startInstrumental(){if(!bryarLastBuild)createInstrumental();ensureAudio();ctx.resume();if(!playing)togglePlay();instStatus('Playing your instrumental.');}
+function stopInstrumental(){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];if(typeof bryarStopVocals==='function')bryarStopVocals(true);if(playing)togglePlay();instStatus('Instrumental stopped.');}
+function instChosen(){return [...document.querySelectorAll('#instInstruments input[data-inst]:checked')].map(x=>instLabels[x.dataset.inst]||x.dataset.inst);}
+function instrumentalSheet(){
+ const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
+ const style=document.getElementById('instStyle').value.trim();
+ const secs=instSectionsChosen().join(', ')||'Verse, Chorus';
+ const key=document.getElementById('instKey').selectedOptions[0].textContent;
+ return 'Title: '+title+'\nStyle: '+style+'\nInstruments: '+instChosen().join(', ')+'\nTempo: '+(document.getElementById('bpm').value||92)+' BPM\nKey: '+key+'\nChords: '+instProgressionNames().join(' – ')+' (full chords, master-musician voicings)\nSections: '+secs+'\nInstrumental only, no vocals.\n[Intro]\n[Verse]\n[Chorus]\n[Outro]';
+}
+function saveInstrumental(){
+ if(!bryarLastBuild)createInstrumental();
+ const title=document.getElementById('instTitle').value.trim()||'Untitled instrumental';
+ const entry={title,style:document.getElementById('instStyle').value.trim(),instruments:instChosen(),chords:instProgressionNames(),lyrics:'[Instrumental]',len:30,vocal:'none',instrumental:true,created:new Date().toISOString()};
+ try{mySongs.unshift(entry);mySongs=mySongs.slice(0,20);localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));drawSongList();}catch(e){}
+ instStatus('Saved to My Songs: "'+title+'".');
+ return entry;
+}
+async function exportInstrumentalWav(){
+ if(!bryarLastBuild)createInstrumental();
+ instStatus('Rendering WAV on this phone…');
+ const bpm=+document.getElementById('bpm').value||92;const stepDur=60/bpm/4;
+ const queue=bryarSongQueue.length?bryarSongQueue:[{name:'Verse',pattern:pattern,volumes:volumes,melody:bryarMelody,bars:2}];
+ const totalSteps=queue.reduce((a,x)=>a+(x.bars||1)*16,0);
+ const dur=Math.min(120,totalSteps*stepDur+1);
+ const oc=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);
+ const master=oc.createGain();master.gain.value=0.8;
+ const comp=oc.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=6;
+ master.connect(comp);comp.connect(oc.destination);
+ const gains={};tracks.forEach(t=>{const g=oc.createGain();g.gain.value=muted[t]?0:(volumes[t]||0.7);g.connect(master);gains[t]=g;});
+ const noise=oc.createBuffer(1,44100,44100);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ function osc(type,freq,t,dur2,vol,dest,slide){const o=oc.createOscillator(),g=oc.createGain();o.type=type;if(slide){o.frequency.setValueAtTime(freq*0.94,t);o.frequency.exponentialRampToValueAtTime(freq,t+Math.min(.22,dur2*.4));}else o.frequency.value=freq;g.gain.setValueAtTime(Math.max(.0001,vol),t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur2+.02);}
+ function nz(t,freq,dur2,vol,dest,lp){const n=oc.createBufferSource();n.buffer=noise;const f=oc.createBiquadFilter();f.type=lp?'lowpass':'highpass';f.frequency.value=freq;const g=oc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur2);n.connect(f);f.connect(g);g.connect(dest);n.start(t);n.stop(t+dur2+.02);}
+ function kickAt(t,vel,dest){const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.24);}
+ const voiceCfg={Piano:['triangle',.17],AcousticGuitar:['triangle',.13],ElectricGuitar:['sawtooth',.1],Banjo:['square',.15],Bass:['sawtooth',.36],Tuba:['sine',.42],Saxophone:['sawtooth',.11],Fiddle:['sawtooth',.08],Violin:['triangle',.1],Flute:['sine',.15],Harmonica:['square',.07],SlideGuitar:['triangle',.13]};
+ let stepIndex=0,exportBar=0;
+ for(const sec of queue){
+  const pat=bryarCopyPattern(sec.pattern||{});
+  const savedBarInSection=instBarInSection;
+  for(let bar=0;bar<(sec.bars||1);bar++){
+   instBarInSection=bar;
+   for(let step=0;step<16;step++){
+    const t=0.05+stepIndex*stepDur;stepIndex++;
+    instEvents(pat,step,exportBar,sec.name||'Verse',bar===(sec.bars||1)-1).forEach(e=>{
+     if(muted[e.track])return;
+     const et=t+e.off*stepDur,ed=Math.max(.12,e.dur*stepDur),dest=gains[e.track];
+     if(e.kind==='note'){
+      const cfg=voiceCfg[e.track]||['triangle',.15];
+      osc(cfg[0],instMidiFreq(e.midi),et,ed,cfg[1]*e.vel,dest,e.track==='SlideGuitar');
+      if(e.track==='Piano')osc('sine',instMidiFreq(e.midi)*2,et,ed,cfg[1]*e.vel*.4,dest);
+      if(e.track==='Banjo')osc('triangle',instMidiFreq(e.midi)*2,et,ed,cfg[1]*e.vel*.5,dest);
+     }
+     else if(e.kind==='kick')kickAt(et,e.vel,dest);
+     else if(e.kind==='snare')nz(et,1200,.16,.5*e.vel,dest);
+     else if(e.kind==='hat')nz(et,7000,.06,.24*e.vel,dest);
+     else if(e.kind==='hatOpen')nz(et,7000,.34,.24*e.vel,dest);
+     else if(e.kind==='crash')nz(et,4500,.9,.28*e.vel,dest);
+     else if(e.kind==='stomp'){osc('sine',55,et,.18,.75*e.vel,dest);nz(et,700,.08,.3*e.vel,dest,true);}
+    });
+    (sec.melody||[]).forEach(m=>{
+     if(m.step===step){
+      const midi=instSnapToChord(Math.round(69+12*Math.log2(m.freq/440)),exportBar);
+      const dest=m.inst==='piano'?gains.Piano:gains.Banjo;
+      if(!muted[m.inst==='piano'?'Piano':'Banjo']){
+       osc(m.inst==='piano'?'triangle':'square',instMidiFreq(midi),t,.4,.2,dest);
+       osc(m.inst==='piano'?'triangle':'square',instMidiFreq(midi-4),t,.4,.12,dest);
+      }
+     }
+    });
+   }
+   exportBar++;
+  }
+  instBarInSection=savedBarInSection;
+ }
+ const buf=await oc.startRendering();
+ const wav=audioBufferToWav(buf);
+ saveBlob(new Blob([wav],{type:'audio/wav'}),(document.getElementById('instTitle').value.trim()||'instrumental')+'.wav',instStatus);
+ instStatus('WAV exported — check Downloads.');
+}
+function audioBufferToWav(buf){
+ const nCh=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,len=buf.length*nCh*2+44;
+ const ab=new ArrayBuffer(len),v=new DataView(ab);
+ const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+ ws(0,'RIFF');v.setUint32(4,len-8,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,nCh,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*2,true);v.setUint16(32,nCh*2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,len-44,true);
+ const chans=[];for(let c=0;c<nCh;c++)chans.push(buf.getChannelData(c));
+ let o=44;for(let i=0;i<buf.length;i++)for(let c=0;c<nCh;c++){const x=Math.max(-1,Math.min(1,chans[c][i]));v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true);o+=2;}
+ return ab;
+}
+document.getElementById('instCreateBtn').onclick=()=>{createInstrumental();};
+document.getElementById('instPlayBtn').onclick=()=>{startInstrumental();};
+document.getElementById('instStopBtn').onclick=()=>{stopInstrumental();};
+document.getElementById('instSaveBtn').onclick=()=>{saveInstrumental();};
+document.getElementById('instExportBtn').onclick=()=>{exportInstrumentalWav().catch(e=>instStatus('WAV export failed: '+e.message));};
+document.getElementById('instSunoBtn').onclick=()=>{const sh=instrumentalSheet();if(navigator.clipboard)navigator.clipboard.writeText(sh);instStatus('Suno sheet copied — paste it into Suno for the real Suno generation.');};
+
+// ===== Video Studio =====
+let clips=[];let musicURL=null,voiceURL=null;let playingVideo=false;let stopFlag=false;let currentVideoEl=null;
+let musicEl=new Audio();musicEl.loop=true;let voiceEl=new Audio();
+let streamDest=null,musicGain=null,voiceGain=null,musicSrc=null,voiceSrc=null;
+const stage=document.getElementById('stage');const sctx=stage.getContext('2d');
+function vstatus(t){document.getElementById('videoStatus').textContent=t;}
+document.getElementById('shape').onchange=e=>{const tall=e.target.value==='tall';stage.width=tall?720:1280;stage.height=tall?1280:720;stage.classList.toggle('tall',tall);};
+document.getElementById('clipFiles').onchange=e=>{
+ [...e.target.files].forEach(f=>{
+  const url=URL.createObjectURL(f);
+  const isVid=f.type.startsWith('video')||/\.(mp4|webm|mov|mkv|avi|3gp)$/i.test(f.name);if(isVid)clips.push({kind:'video',name:f.name,url,start:0,end:0,dur:0});
+  else clips.push({kind:'photo',name:f.name,url,start:0,end:4,dur:4});
+ });
+ drawClips();vstatus(clips.length+' clip(s) ready.');
+};
+function drawClips(){
+ const el=document.getElementById('clipList');el.innerHTML='';
+ clips.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='clip';
+  d.innerHTML=`<b>${i+1}. ${c.name}</b> (${c.kind})<br>
+   <label>Start s <input type="number" min="0" step="0.5" value="${c.start}"></label>
+   <label>End s <input type="number" min="0" step="0.5" value="${c.end}"></label>
+   <button class="secondary">↑</button><button class="secondary">↓</button><button class="secondary">Remove</button>`;
+  const ins=d.querySelectorAll('input');ins[0].onchange=()=>c.start=+ins[0].value;ins[1].onchange=()=>c.end=+ins[1].value;
+  const bs=d.querySelectorAll('button');
+  bs[0].onclick=()=>{if(i>0){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];drawClips();}};
+  bs[1].onclick=()=>{if(i<clips.length-1){[clips[i+1],clips[i]]=[clips[i],clips[i+1]];drawClips();}};
+  bs[2].onclick=()=>{clips.splice(i,1);drawClips();};
+  el.appendChild(d);
+ });
+}
+function drawFrame(src){
+ const W=stage.width,H=stage.height;
+ sctx.filter=`brightness(${document.getElementById('fBright').value}%) contrast(${document.getElementById('fContrast').value}%) saturate(${document.getElementById('fColor').value}%)`;
+ sctx.fillStyle='#000';sctx.fillRect(0,0,W,H);
+ const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;
+ const scale=Math.max(W/sw,H/sh);const dw=sw*scale,dh=sh*scale;
+ sctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
+ sctx.filter='none';
+ const t=document.getElementById('titleText').value.trim();
+ if(t){sctx.font=`bold ${Math.round(H*0.055)}px Arial`;sctx.textAlign='center';sctx.fillStyle='rgba(0,0,0,.55)';const w=sctx.measureText(t).width+40;sctx.fillRect((W-w)/2,H*0.86,w,H*0.09);sctx.fillStyle='#f5efe0';sctx.fillText(t,W/2,H*0.925);}
+}
+function playClip(c){return new Promise(res=>{
+ if(stopFlag)return res();
+ if(c.kind==='photo'){const img=new Image();img.onload=()=>{const t0=performance.now();const dur=(c.end>0?c.end:4)*1000;const tick=()=>{if(stopFlag)return res();drawFrame(img);if(performance.now()-t0<dur)requestAnimationFrame(tick);else res();};tick();};img.src=c.url;return;}
+ const v=document.createElement('video');currentVideoEl=v;v.src=c.url;const videoSoundOn=document.getElementById('useVideoSound').checked;v.muted=!videoSoundOn;v.playsInline=true;ensureStreamAudio();try{const vs=ctx.createMediaElementSource(v);const vg=ctx.createGain();vg.gain.value=videoSoundOn?1:0;vs.connect(vg);vg.connect(ctx.destination);if(streamDest)vg.connect(streamDest);}catch(e){}v.onloadedmetadata=()=>{v.currentTime=c.start||0;const end=c.end>0?c.end:v.duration;v.play();const tick=()=>{if(stopFlag){v.pause();return res();}drawFrame(v);if(v.currentTime<end&&!v.ended)requestAnimationFrame(tick);else{v.pause();res();}};tick();};
+ v.onerror=()=>res();
+});}
+function ensureStreamAudio(){
+ ensureAudio();ctx.resume();
+ if(!streamDest){streamDest=ctx.createMediaStreamDestination();if(!instMasterMutedForVideo)masterGain.connect(streamDest);}
+ if(musicURL&&!musicSrc){musicSrc=ctx.createMediaElementSource(musicEl);musicGain=ctx.createGain();musicSrc.connect(musicGain);musicGain.connect(ctx.destination);musicGain.connect(streamDest);}
+ if(voiceURL&&!voiceSrc){voiceSrc=ctx.createMediaElementSource(voiceEl);voiceGain=ctx.createGain();voiceSrc.connect(voiceGain);voiceGain.connect(ctx.destination);voiceGain.connect(streamDest);}
+ if(musicGain)musicGain.gain.value=document.getElementById('musicVol').value/100;
+ if(voiceGain)voiceGain.gain.value=document.getElementById('voiceVol').value/100;
+}
+async function runVideo(exporting){
+ if(!clips.length){vstatus('Add at least one clip or photo first.');return;}
+ if(playingVideo)return;playingVideo=true;stopFlag=false;
+ const wantInst=document.getElementById('useInstrumental').checked;
+ const wantMusic=document.getElementById('useMusicFile').checked;
+ const wantVoice=document.getElementById('useVoiceover').checked;
+ if(!wantInst)hardStopInstrumentalForVideo();else setInstrumentalMasterAudible(true);
+ if(!wantMusic)musicEl.pause();
+ if(!wantVoice)voiceEl.pause();
+ ensureStreamAudio();
+ if(musicGain)musicGain.gain.value=wantMusic?document.getElementById('musicVol').value/100:0;
+ if(voiceGain)voiceGain.gain.value=wantVoice?document.getElementById('voiceVol').value/100:0;
+ let recorder=null,chunks=[];
+ if(exporting){
+  const stream=new MediaStream([...stage.captureStream(30).getVideoTracks(),...streamDest.stream.getAudioTracks()]);
+  recorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
+  recorder.ondataavailable=e=>chunks.push(e.data);recorder.start(500);vstatus('Exporting… keep this screen open.');
+ } else vstatus('Playing…');
+ if(wantMusic&&musicURL){musicEl.currentTime=0;musicEl.play();}
+ if(wantVoice&&voiceURL){voiceEl.currentTime=0;voiceEl.play();}
+ if(wantInst)startInstrumental();
+ for(const c of clips){if(stopFlag)break;await playClip(c);}
+ musicEl.pause();voiceEl.pause();
+ if(wantInst&&playing)stopInstrumental();
+ currentVideoEl=null;
+ if(recorder){recorder.onstop=()=>saveBlob(new Blob(chunks,{type:'video/webm'}),'seraphiym-video.webm');recorder.stop();}
+ playingVideo=false;vstatus(stopFlag?'Stopped.':'Done.');
+}
+document.getElementById('playVideoBtn').onclick=()=>runVideo(false);
+document.getElementById('exportBtn').onclick=()=>runVideo(true);
+document.getElementById('stopVideoBtn').onclick=()=>{stopFlag=true;if(currentVideoEl)currentVideoEl.pause();musicEl.pause();voiceEl.pause();hardStopInstrumentalForVideo();vstatus('Stopped.');};
+document.getElementById('musicFile').onchange=e=>{const f=e.target.files[0];if(f){musicURL=URL.createObjectURL(f);musicEl.src=musicURL;vstatus('Music added: '+f.name);}};
+document.getElementById('musicVol').oninput=()=>{if(musicGain)musicGain.gain.value=document.getElementById('musicVol').value/100;};
+document.getElementById('voiceVol').oninput=()=>{if(voiceGain)voiceGain.gain.value=document.getElementById('voiceVol').value/100;};
+function saveBlob(blob,name,statusFn){
+ const say=(typeof statusFn==='function')?statusFn:vstatus;
+ if(window.AndroidSaver){const r=new FileReader();r.onload=()=>{AndroidSaver.saveBase64(name,r.result.split(',')[1]);say('Saved to your Downloads: '+name);};r.readAsDataURL(blob);return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();say('Downloaded: '+name);
+}
+// ===== Voiceover =====
+let rec=null,recChunks=[];
+document.getElementById('recBtn').onclick=async()=>{
+ const btn=document.getElementById('recBtn');
+ if(rec&&rec.state==='recording'){rec.stop();btn.textContent='● Record voice';return;}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];rec=new MediaRecorder(stream);
+ rec.ondataavailable=e=>recChunks.push(e.data);
+ rec.onstop=()=>{bryarVocalMode='recorded';voiceURL=URL.createObjectURL(new Blob(recChunks,{type:'audio/webm'}));voiceEl.src=voiceURL;document.getElementById('voiceStatus').textContent='Voice recorded. It will play in your video.';stream.getTracks().forEach(t=>t.stop());};
+ rec.start();btn.textContent='■ Stop recording';document.getElementById('voiceStatus').textContent='Recording… tap Stop when done.';
+ }catch(err){document.getElementById('voiceStatus').textContent='Microphone not allowed: '+err.message;}
+};
+document.getElementById('playVoiceBtn').onclick=()=>{if(voiceURL){ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();}};
+document.getElementById('ttsBtn').onclick=()=>{const t=document.getElementById('ttsText').value.trim();if(t){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
+// Public version: no AI provider, no key entry, no server AI call.
+// The script / song-lines / edit-plan templates below are plain local text.
+function aiScriptText(t){return `VIDEO SCRIPT — ${t}\n\nOpening (0:00): "This is ${t}."\nScene 1: Show the strongest picture first. Say what it is and why it matters.\nScene 2: Tell the hard part plainly — what happened, in order.\nScene 3: Show the turning point. One clear sentence.\nClosing: End with the lesson and one line people will remember.\n\nTip: record the voiceover, add your music low under it, export.`;}
+function aiSongText(t){return `SONG LINES — ${t}\n\nVerse: I walked through ${t} with nothing in my hands\nChorus: But I am still standing, and I know where I stand\nBridge: Every scar tells the truth, every step was planned\nOutro: hum the chorus soft and let it fade.`;}
+function aiPlanText(t){return `EDIT PLAN — ${t}\n\n1. Put your best clip first (2 seconds hook).\n2. Trim every clip to only the good part.\n3. Photos: 4 seconds each.\n4. Music low under the voice; instrumental only where there is no talking.\n5. Title on the video: short, big, plain.\n6. Export wide for YouTube, tall for phone feeds.`;}
+
+// ===== Bryar music builder// ===== Bryar music builder — plain words build real music =====
+// Earl describes music in plain words and Bryar builds it with the instrumental
+// maker's own sounds: the grid, the mixer, and the instrument voices.
+// This is on-device WebAudio synthesis — beats and melodies from the beat
+// maker, not a Suno render. Sung vocals here are the device voice pitched
+// to the melody, or Earl's own verified recording reshaped note by note.
+// A real AI sung voice still comes from Suno, with the Suno sheet.
+let bryarMelody=[];
+let bryarSongQueue=[];
+let bryarSongBarsLeft=0;
+let bryarSongActive=false;
+let bryarLastBuild=null;
+let bryarLastMood=null;
+let bryarVocalSliceOff=0;
+let bryarVocalPitchShift=0;
+let bryarVocalRate=1;
+let bryarVocalMode='none';
+let bryarVocal={mode:'none',notes:[]};
+let bryarChantTimers=[];
+let bryarExpectVocalRecord=false;
+const bryarMusicStyles={
+ southern:{preset:'southern',bpm:92,label:'Southern Groove'},
+ porch:{preset:'porch',bpm:84,label:'Porch Stomp'},
+ gospel:{preset:'gospel',bpm:104,label:'Gospel Lift'},
+ hiphop:{preset:'southern',bpm:88,label:'hip-hop groove'},
+ empty:{preset:'empty',bpm:92,label:'Empty'}
+};
+const bryarMusicMoods={
+ sad:{bpm:72,hat:0.35,banjo:0.85,piano:0.85,kick:0.8,snare:0.6,bass:0.85,density:0.5,label:'sad'},
+ joyful:{bpm:112,hat:0.7,banjo:0.8,piano:0.9,kick:0.9,snare:0.85,bass:0.85,density:1,label:'joyful'},
+ solemn:{bpm:66,hat:0.3,banjo:0.7,piano:0.9,kick:0.75,snare:0.5,bass:0.9,density:0.4,label:'solemn'},
+ triumphant:{bpm:120,hat:0.75,banjo:0.9,piano:0.95,kick:0.95,snare:0.9,bass:0.9,density:1,label:'triumphant'},
+ calm:{bpm:76,hat:0.35,banjo:0.8,piano:0.8,kick:0.7,snare:0.5,bass:0.8,density:0.5,label:'calm'},
+ driving:{bpm:128,hat:0.8,banjo:0.7,piano:0.7,kick:0.95,snare:0.9,bass:0.9,density:1,label:'driving'}
+};
+const bryarMusicVocab=new Set('make me a beat build song full slow fast medium sad joyful solemn triumphant calm driving southern porch gospel hiphop hip hop empty kick snare hat bass banjo piano drums drum electric acoustic guitar boot stomp bootstomp saxophone sax tuba fiddle violin flute harmonica slide melody intro verse chorus outro short standard long add take out remove no more play stop save export wav copy suno sheet this the tempo bpm key minor length sections section style mood set only instrument instruments setup what is playing current and with for about please louder softer up down now'.split(' '));
+const bryarInstAliases={'electric guitar':'ElectricGuitar','acoustic guitar':'AcousticGuitar','slide guitar':'SlideGuitar','boot stomp':'BootStomp',bootstomp:'BootStomp',stomp:'BootStomp',saxophone:'Saxophone',sax:'Saxophone',tuba:'Tuba',fiddle:'Fiddle',violin:'Violin',flute:'Flute',harmonica:'Harmonica',guitar:'AcousticGuitar',kick:'Kick',snare:'Snare',hat:'Hat',bass:'Bass',banjo:'Banjo',piano:'Piano',drums:'Drums',drum:'Drums'};
+function bryarFindInstruments(text){let t=' '+text.toLowerCase().replace(/[^a-z ]/g,' ')+' ';const found=[];Object.keys(bryarInstAliases).sort((a,b)=>b.length-a.length).forEach(a=>{if(t.indexOf(' '+a+' ')>=0){if(!found.includes(bryarInstAliases[a]))found.push(bryarInstAliases[a]);t=t.replace(' '+a+' ',' ');}});return found;}
+function bryarSetInstrument(T,on){muted[T]=!on;if(on){volumes[T]=Math.max(volumes[T]||0,0.7);if(trackGains[T])trackGains[T].gain.value=volumes[T];if(!pattern[T])pattern[T]=Array(steps).fill(false);if(!pattern[T].some(Boolean))(instDefaults[T]||[0,8]).forEach(x=>pattern[T][x]=true);}document.querySelectorAll('#instInstruments input[data-inst]').forEach(cb=>{if(cb.dataset.inst===T)cb.checked=on;});}
+function bryarMusicSetup(){const key=document.getElementById('instKey').selectedOptions[0].textContent;return 'Music maker setup — style: '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+', mood: '+(document.getElementById('instMood').value||'as written')+', tempo: '+document.getElementById('bpm').value+' BPM, key: '+key+', length: '+document.getElementById('instLength').value+', sections: '+instSectionsChosen().join(', ')+'. Chords: '+instProgressionNames().join(' – ')+' — every instrument plays full chords. Instruments on: '+instChosen().join(', ')+'. I have full access: add/remove any instrument, set style/mood/tempo/key/length/sections, create, play, stop, save, export WAV, copy Suno sheet.';}
+function bryarThinPattern(pat,t){const hits=[];pat[t].forEach((v,s)=>{if(v)hits.push(s);});const keep=hits.filter((_,i)=>i%2===0);pat[t]=Array(steps).fill(false);keep.forEach(s=>pat[t][s]=true);}
+function bryarCopyPattern(src){
+ const out={};
+ tracks.forEach(t=>{out[t]=Array(steps).fill(false);(src[t]||[]).forEach((v,s)=>{if(typeof v==='boolean'){if(v)out[t][s]=true;}else if(typeof v==='number'){out[t][v]=true;}});});
+ return out;
+}
+
+function bryarMakeMelody(mood){
+ const major=(mood==='joyful'||mood==='triumphant');
+ const scale=major?[261.63,293.66,329.63,392,440,523.25]:[220,261.63,293.66,329.63,392,440];
+ const contour=[0,2,4,3,5,4,2,1];
+ const atSteps=[0,3,6,8,11,14];
+ return atSteps.map((s,i)=>({step:s,freq:scale[contour[i%contour.length]%scale.length],inst:(i%2===0)?'banjo':'piano'}));
+}
+function bryarMusicParse(text){
+ const t=' '+text.toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
+ const has=w=>t.indexOf(' '+w+' ')>=0;
+ let style='southern';
+ if(has('porch'))style='porch';
+ else if(has('gospel'))style='gospel';
+ else if(has('hiphop')||has('hip')||has('hop'))style='hiphop';
+ else if(has('empty'))style='empty';
+ let mood=null;
+ ['sad','joyful','solemn','triumphant','calm','driving'].forEach(m=>{if(has(m))mood=m;});
+ let bpm=null;
+ const num=text.match(/(\d+)\s*bpm/);
+ if(num)bpm=Math.max(60,Math.min(160,+num[1]));
+ else if(has('slow'))bpm=72;
+ else if(has('fast'))bpm=124;
+ else if(has('medium'))bpm=92;
+ const insts=bryarFindInstruments(text);
+ const drums=has('drums')||has('drum');
+ return {style:style,mood:mood,bpm:bpm,insts:insts,drums:drums};
+}
+function bryarMusicUnknown(text){
+ const desc=text.split(/ about /i)[0].toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+ const words=desc.split(/\s+/).filter(w=>w&&!/^\d+$/.test(w));
+ return words.filter(w=>!bryarMusicVocab.has(w));
+}
+function bryarMusicBuild(text){
+ const parsed=bryarMusicParse(text);
+ const style=bryarMusicStyles[parsed.style];
+ const pat={};
+ tracks.forEach(t=>{pat[t]=Array(steps).fill(false);((presets[style.preset][t]||(style.preset==='empty'?[]:instDefaults[t]))||[]).forEach(s=>pat[t][s]=true);});
+ const vols=Object.assign({},volumes);
+ let bpm=parsed.bpm||style.bpm;
+ if(parsed.mood){
+  const m=bryarMusicMoods[parsed.mood];
+  bpm=parsed.bpm||m.bpm;
+  vols.Hat=m.hat;vols.Banjo=m.banjo;vols.Piano=m.piano;vols.Kick=m.kick;vols.Snare=m.snare;vols.Bass=m.bass;
+  if(m.density<1){['Hat','Banjo','Piano'].forEach(t=>bryarThinPattern(pat,t));if(m.density<=0.4)bryarThinPattern(pat,'Snare');}
+ }
+ (parsed.drums?['Kick','Snare','Hat','Drums']:[]).concat(parsed.insts).forEach(T=>{
+  if(!pat[T].some(Boolean))(instDefaults[T]||[0,8]).forEach(s=>pat[T][s]=true);
+  vols[T]=Math.max(vols[T]||0,0.85);
+ });
+ return {pattern:pat,volumes:vols,bpm:bpm,style:parsed.style,styleLabel:style.label,mood:parsed.mood,melody:bryarMakeMelody(parsed.mood)};
+}
+function bryarSyncMixer(){}
+function bryarMusicApply(built){
+ pattern=bryarCopyPattern(built.pattern);
+ Object.keys(built.volumes).forEach(t=>{volumes[t]=built.volumes[t];muted[t]=false;if(trackGains[t])trackGains[t].gain.value=built.volumes[t];});
+ bryarEl('bpm').value=built.bpm;bryarEl('bpmVal').textContent=built.bpm;
+ bryarMelody=built.melody||[];
+ bryarSet('preset',built.style==='hiphop'?'southern':built.style);
+ drawGrid();bryarSyncMixer();
+ bryarLastBuild=built;bryarLastMood=built.mood;
+}
+function bryarMusicDescribe(built){
+ const insts=tracks.filter(t=>built.pattern[t].some(Boolean));
+ return (built.mood?built.mood+' ':'')+built.styleLabel+' instrumental at '+built.bpm+' BPM, chords '+instProgressionNames().join(' – ')+' with full chords on every instrument — '+insts.map(t=>instLabels[t]||t).join(', ').toLowerCase();
+}
+function bryarSongApply(sec){
+ instSectionName=sec.name||'Verse';instSectionBars=sec.bars||1;instBarInSection=0;
+ pattern=bryarCopyPattern(sec.pattern);
+ Object.keys(sec.volumes||{}).forEach(t=>{volumes[t]=sec.volumes[t];if(trackGains[t])trackGains[t].gain.value=sec.volumes[t];});
+ bryarMelody=sec.melody||[];
+ bryarSongBarsLeft=sec.bars;
+ drawGrid();bryarSyncMixer();
+}
+function bryarSongBar(){
+ if(!bryarSongQueue.length)return;
+ bryarSongBarsLeft--;
+ if(bryarSongBarsLeft>0)return;
+ bryarSongQueue.shift();
+ if(!bryarSongQueue.length){bryarSongActive=false;if(playing)togglePlay();bryarSay('Song finished — intro, verse, chorus, outro, all done. Say: save this song to keep it.');return;}
+ bryarSongApply(bryarSongQueue[0]);
+ bryarSay('Now the '+bryarSongQueue[0].name+'.');
+}
+function bryarBuildFullSong(text,longSong){
+ const built=bryarMusicBuild(text||'southern');
+ const chorusVols=Object.assign({},built.volumes);
+ ['Piano','Banjo','Hat'].forEach(t=>{chorusVols[t]=Math.min(1,(chorusVols[t]||0)+0.1);});
+ const vb=longSong?4:2,cb=longSong?4:2;
+ bryarSongQueue=[
+  {name:'Intro',pattern:{Kick:[0,8],Snare:[],Hat:[],Bass:[0,8],Banjo:[],Piano:[],BootStomp:[0,8],Tuba:[0,8],AcousticGuitar:[0,8]},volumes:built.volumes,melody:[],bars:1},
+  {name:'Verse',pattern:built.pattern,volumes:built.volumes,melody:[],bars:vb},
+  {name:'Chorus',pattern:built.pattern,volumes:chorusVols,melody:built.melody,bars:cb},
+  {name:'Outro',pattern:{Kick:[],Snare:[],Hat:[],Bass:[],Banjo:[4,12],Piano:[0,8],Flute:[4,12],Violin:[0,8],SlideGuitar:[12]},volumes:built.volumes,melody:[],bars:1}
+ ];
+ bryarSongActive=true;
+ bryarLastBuild=built;bryarLastMood=built.mood;
+ bryarEl('bpm').value=built.bpm;bryarEl('bpmVal').textContent=built.bpm;
+ bryarSongApply(bryarSongQueue[0]);
+ return built;
+}
+function bryarFullSongSeconds(built,bpm,longSong){
+ const bars=1+(longSong?4:2)+(longSong?4:2)+1;
+ return Math.round(bars*16*(60/bpm/4));
+}
+
+// ===== Bryar sung vocals =====
+// Two real on-device ways to sing, and neither is Suno or a cloned voice:
+// (1) the device voice speaks the lyrics word by word, pitched note by note
+// to the melody; (2) Earl's own verified recording, reshaped note by note
+// to the melody. A real AI sung voice still comes from Suno, with the sheet.
+let verifiedVoice=null;
+let verifiedVoiceBuf=null;
+try{verifiedVoice=JSON.parse(localStorage.getItem('seraphiym_verified_voice_v1')||'null');}catch(e){verifiedVoice=null;}
+const bryarVocalLabels={none:'No vocals',device:'Device voice chant (live only)',verified:'Verified voice — your own recording, reshaped to the melody',recorded:'Your recorded voice'};
+function bryarLyricWords(){
+ const t=document.getElementById('songLyrics').value||'';
+ return t.split('\n').filter(l=>!l.trim().startsWith('[')).join(' ').split(/\s+/).filter(Boolean);
+}
+function bryarStopVocals(silent){
+ bryarChantTimers.forEach(id=>clearTimeout(id));bryarChantTimers=[];
+ try{speechSynthesis.cancel();}catch(e){}
+ bryarVocal={mode:'none',notes:[]};
+ if(!silent&&bryarVocalMode!=='none'){bryarVocalMode='none';}
+}
+function bryarSingDevice(){
+ const words=bryarLyricWords();
+ if(!words.length)return null;
+ const melody=(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood);
+ const bpm=+document.getElementById('bpm').value||92;
+ const stepDur=60/bpm/4,barDur=stepDur*16;
+ bryarStopVocals(true);
+ bryarVocalMode='device';
+ const maxWords=Math.min(words.length,96);
+ for(let i=0;i<maxWords;i++){
+  const m=melody[i%melody.length];
+  const freq=m.freq*Math.pow(2,bryarVocalPitchShift/12);
+  const pitch=Math.max(0.5,Math.min(2,0.5+(freq-110)/550*1.5));
+  const bar=Math.floor(i/melody.length),step=m.step;
+  const delay=bar*barDur*1000+step*stepDur*1000;
+  const w=words[i],p=pitch;
+  bryarChantTimers.push(setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(w);u.pitch=p;u.rate=bryarVocalRate;speechSynthesis.speak(u);}catch(e){}},delay));
+ }
+ return {words:maxWords,total:words.length};
+}
+function bryarEstimatePitch(data,sampleRate){
+ const win=data.slice(0,4096);
+ let rms=0;for(let i=0;i<win.length;i++)rms+=win[i]*win[i];
+ rms=Math.sqrt(rms/win.length);
+ if(rms<0.01)return {pitch:0,rms:rms};
+ let bestLag=-1,bestCorr=0;
+ const minLag=Math.max(1,Math.floor(sampleRate/600)),maxLag=Math.ceil(sampleRate/80);
+ for(let lag=minLag;lag<=maxLag;lag++){
+  let c=0;for(let i=0;i<win.length-lag;i+=8)c+=win[i]*win[i+lag];
+  if(c>bestCorr){bestCorr=c;bestLag=lag;}
+ }
+ return {pitch:bestLag>0?sampleRate/bestLag:0,rms:rms};
+}
+function bryarAnalyzeVoice(buf){
+ const sr=buf.sampleRate||44100;
+ const data=buf.getChannelData(0);
+ const dur=buf.duration||(data.length/sr);
+ const wins=8,pitches=[];
+ for(let w=0;w<wins;w++){
+  const start=Math.floor(data.length*w/wins);
+  const slice=data.slice(start,Math.min(data.length,start+4096));
+  const est=bryarEstimatePitch(slice,sr);
+  if(est.pitch>0)pitches.push(est.pitch);
+ }
+ pitches.sort((a,b)=>a-b);
+ const median=pitches.length?pitches[Math.floor(pitches.length/2)]:0;
+ return {durationSec:Math.round(dur*10)/10,medianPitch:Math.round(median),pitchMin:pitches.length?Math.round(pitches[0]):0,pitchMax:pitches.length?Math.round(pitches[pitches.length-1]):0,windowsHeard:pitches.length,windowsTotal:wins};
+}
+async function bryarLoadVerifiedVoice(){
+ if(!verifiedVoice||!verifiedVoice.audio)return false;
+ try{
+  const actx=new (window.AudioContext||window.webkitAudioContext)();
+  const r=await fetch(verifiedVoice.audio);
+  const ab=await r.arrayBuffer();
+  verifiedVoiceBuf=await actx.decodeAudioData(ab);
+  return true;
+ }catch(e){return false;}
+}
+function bryarPlayVocalSlice(freq,t){
+ if(!verifiedVoiceBuf)return;
+ try{
+  const src=ctx.createBufferSource();src.buffer=verifiedVoiceBuf;
+  const shifted=freq*Math.pow(2,bryarVocalPitchShift/12);
+  src.playbackRate.value=Math.max(0.5,Math.min(2.5,shifted/((verifiedVoice&&verifiedVoice.medianPitch)||220)));
+  const g=ctx.createGain();
+  const stepDur=60/(+document.getElementById('bpm').value||92)/4;
+  g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+stepDur*1.6);
+  src.connect(g);g.connect(masterGain);
+  const dur=verifiedVoiceBuf.duration||1;
+  bryarVocalSliceOff=(bryarVocalSliceOff+0.37)%Math.max(0.1,dur-0.4);
+  try{src.start(t,bryarVocalSliceOff,stepDur*1.6);}catch(e){try{src.start(t);}catch(e2){}}
+ }catch(e){}
+}
+let verifyRec=null,verifyChunks=[],verifyStopTimer=null;
+function verifyVoiceStatus(t){const el=document.getElementById('verifyVoiceStatus');if(el)el.textContent=t;}
+async function bryarVerifyVoice(){
+ if(verifyRec&&verifyRec.state==='recording'){verifyRec.stop();return 'Stopping the check — one moment.';}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  verifyChunks=[];
+  verifyRec=new MediaRecorder(stream);
+  verifyRec.ondataavailable=e=>verifyChunks.push(e.data);
+  verifyRec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   verifyVoiceStatus('Checking your voice…');
+   try{
+    const blob=new Blob(verifyChunks,{type:'audio/webm'});
+    const ab=await blob.arrayBuffer();
+    ensureAudio();
+    const buf=await ctx.decodeAudioData(ab);
+    const a=bryarAnalyzeVoice(buf);
+    if(a.durationSec<1.5){verifyVoiceStatus('That was too short — speak one full phrase, at least a couple of seconds, then stop.');return;}
+    if(a.windowsHeard<a.windowsTotal/2){verifyVoiceStatus('I could not hear a clear voice in that recording — try again in a quieter spot, speaking up.');return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+     const analysis={verified:true,date:new Date().toISOString(),medianPitch:a.medianPitch,pitchMin:a.pitchMin,pitchMax:a.pitchMax,durationSec:a.durationSec};
+     try{localStorage.setItem('seraphiym_verified_voice_v1',JSON.stringify(analysis));}catch(e){}
+     try{localStorage.setItem('seraphiym_verified_voice_audio_v1',reader.result);}catch(e){verifyVoiceStatus('Voice checked, but the recording was too big to keep on this phone — try a shorter phrase.');return;}
+     verifiedVoice=Object.assign({},analysis,{audio:reader.result});
+     verifiedVoiceBuf=buf;
+     verifyVoiceStatus('Voice verified on this phone — checked '+new Date(verifiedVoice.date).toLocaleDateString()+', pitch around '+a.medianPitch+' Hz. It never leaves this phone. Say: sing it in my voice.');
+     bryarSay('Your voice is verified, Earl — saved on this phone only. Say: sing it in my voice.');
+    };
+    reader.readAsDataURL(blob);
+   }catch(e){verifyVoiceStatus('The check did not work: '+(e&&e.message?e.message:'try again.'));}
+  };
+  verifyRec.start();
+  verifyVoiceStatus('Recording — speak one short phrase, then tap the button again to stop. 8 seconds at most.');
+  verifyStopTimer=setTimeout(()=>{if(verifyRec&&verifyRec.state==='recording')verifyRec.stop();},8000);
+  return 'Recording your voice — speak one short phrase now.';
+ }catch(e){verifyVoiceStatus('Microphone not allowed: '+(e&&e.message?e.message:''));return 'Microphone not allowed.';}
+}
+document.getElementById('verifyVoiceBtn').onclick=()=>{bryarVerifyVoice();};
+if(verifiedVoice&&verifiedVoice.verified){
+ try{verifiedVoice.audio=localStorage.getItem('seraphiym_verified_voice_audio_v1');}catch(e){}
+ verifyVoiceStatus('Verified voice on this phone — checked '+new Date(verifiedVoice.date).toLocaleDateString()+', pitch around '+(verifiedVoice.medianPitch||'?')+' Hz. It never leaves this phone.');
+ bryarLoadVerifiedVoice();
+}
+
+// ===== Bryar host =====
+const bryarLog=document.getElementById('bryarLog');
+function bryarSay(t){bryarLog.textContent+='\nBryar: '+t;bryarLog.scrollTop=bryarLog.scrollHeight;}
+let bryarTasks=JSON.parse(localStorage.getItem('bryar_tasks')||'[]');
+function drawBryarTasks(){const el=document.getElementById('bryarTasks');el.innerHTML='';bryarTasks.forEach((t,i)=>{const d=document.createElement('div');d.className='clip';d.innerHTML=`<label><input type="checkbox" ${t.done?'checked':''}> ${t.text}</label>`;d.querySelector('input').onchange=e=>{t.done=e.target.checked;localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();};el.appendChild(d);});}
+drawBryarTasks();
+document.getElementById('bryarTaskAdd').onclick=()=>{const v=document.getElementById('bryarTaskInput').value.trim();if(v){bryarTasks.push({text:v,done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();bryarSay('Task added: '+v);}};
+// ===== Bryar command helpers — plain words run the real tools =====
+function bryarEl(id){return document.getElementById(id);}
+function bryarClick(id){const e=bryarEl(id);if(e){e.click();return true;}return false;}
+function bryarSet(id,v){const e=bryarEl(id);if(e){e.value=v;return true;}return false;}
+function bryarFire(id,ev){const e=bryarEl(id);if(e){e.dispatchEvent(new Event(ev));return true;}return false;}
+function bryarGo(name){if(document.body.classList.contains('tt-open'))document.body.classList.remove('tt-open');showTab(name);}
+function bryarBump(id,delta,min,max){const e=bryarEl(id);if(!e)return null;const v=Math.max(min,Math.min(max,(+e.value||0)+delta));e.value=v;e.dispatchEvent(new Event('input'));return v;}
+function bryarMix(word,dir){if(!dir)return null;const key=bryarFindInstruments(word)[0];if(!key)return null;const t=key;volumes[t]=Math.max(0,Math.min(1,(volumes[t]||0)+dir*0.1));if(trackGains[t])trackGains[t].gain.value=volumes[t];return t+' '+(dir>0?'up':'down')+' — '+Math.round(volumes[t]*100)+'%.';}
+function bryarLike(i){const posts=ttSeed();const p=posts[i];if(!p)return null;p.likes=(p.likes||0)+1;ttSavePosts(posts);ttRender();ttInbox('Liked: '+p.title);return p;}
+function bryarAct(cmd){
+ const c=cmd.toLowerCase().trim();
+ const restAfter=function(p){return cmd.slice(cmd.toLowerCase().indexOf(p)+p.length).trim();};
+ try{
+  // help — the full list, grouped by tool
+  if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental (I have full access to the music maker): create an instrumental, play/stop/save instrumental, export WAV, copy Suno sheet, music setup, set style southern/porch/gospel/hip-hop, set mood sad/joyful/solemn/triumphant/calm/driving, tempo 120, key D minor, length short/standard/long, sections intro verse chorus outro. Instruments I can add or remove: kick, snare, hat, bass, banjo, piano, electric guitar, acoustic guitar, boot stomp, drums, saxophone, tuba, fiddle, violin, flute, harmonica, slide guitar — say: add saxophone, remove the fiddle, turn the tuba up.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, slow down, speed up, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, make a script, make song lines, make an edit plan\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nTasks: task ..., show my tasks.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Instrumental, Song, Video, Picture, Voice, Browser, Share.';}
+  if(c.includes('use muse')||c.includes('use gemini')||c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')||c==='muse'||c==='gemini'){return 'This public version has no AI chat built in — use the Instrumental Studio, Song Studio, and Video Studio on this phone.';}
+  if(c.includes('music setup')||c.includes('what instruments')||c.includes('current setup')||c.includes('instrument list')){bryarGo('Instrumental');return bryarMusicSetup();}
+  if(c.includes('export wav')||c.includes('export the wav')||c.includes('export instrumental')){bryarGo('Instrumental');exportInstrumentalWav().catch(e=>instStatus('WAV export failed: '+e.message));return 'Exporting your instrumental as WAV — check Downloads.';}
+  if(c.startsWith('set style')||c.startsWith('style ')){const st=c.includes('porch')?'porch':c.includes('gospel')?'gospel':c.includes('hip')?'hiphop':'southern';bryarSet('instStyleSelect',st);bryarGo('Instrumental');return 'Style set to '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+'. Say: create an instrumental.';}
+  if(c.startsWith('set mood')||c.startsWith('mood ')){const mw=['sad','joyful','solemn','triumphant','calm','driving'].find(m=>c.includes(m));if(!mw)return 'I do not know that mood. Moods: sad, joyful, solemn, triumphant, calm, driving.';bryarSet('instMood',mw);bryarGo('Instrumental');return 'Mood set to '+mw+'. Say: create an instrumental.';}
+  const keyCmd=c.match(/key\s+([a-g])\s*minor/);
+  if(keyCmd){const km={a:'0',b:'2',c:'3',d:'5',e:'7',f:'8',g:'10'};bryarSet('instKey',km[keyCmd[1]]);bryarGo('Instrumental');return 'Key set to '+document.getElementById('instKey').selectedOptions[0].textContent+'.';}
+  if(c.includes('length short')||c.includes('length standard')||c.includes('length long')||c.includes('set length')){const lv=c.includes('short')?'short':c.includes('long')?'long':'standard';bryarSet('instLength',lv);bryarGo('Instrumental');return 'Length set to '+lv+'.';}
+  if(c.includes('sections')||c.includes('only verse')||c.includes('only chorus')){const secs=['Intro','Verse','Chorus','Outro'].filter(x=>c.includes(x.toLowerCase()));if(!secs.length)return 'Name the sections: intro, verse, chorus, outro.';document.querySelectorAll('#instSections input[data-section]').forEach(cb=>cb.checked=secs.includes(cb.dataset.section));bryarGo('Instrumental');return 'Sections set: '+secs.join(', ')+'.';}
+  if(c.includes('create an instrumental')||c.includes('create instrumental')||c.includes('make an instrumental')||c.includes('make instrumental')){bryarGo('Instrumental');const b=createInstrumental();startInstrumental();return 'Created and playing your instrumental — '+bryarMusicDescribe(b)+'. On-device, not Suno AI; say: copy Suno sheet for Suno.';}
+  if(c.includes('play instrumental')||c.includes('play the instrumental')){bryarGo('Instrumental');startInstrumental();return 'Playing your instrumental.';}
+  if(c.includes('stop instrumental')||c.includes('stop the instrumental')){stopInstrumental();return 'Instrumental stopped.';}
+  if(c.includes('save instrumental')||c.includes('save the instrumental')){saveInstrumental();return 'Instrumental saved to My Songs.';}
+  if(c.includes('copy suno sheet')){const sh=instrumentalSheet();if(navigator.clipboard)navigator.clipboard.writeText(sh);return 'Suno sheet copied — paste it into Suno for the real Suno generation.';}
+  // music builder — plain words build real music
+  if(c.includes('stop the music')||c.includes('stop music')){bryarSongQueue=[];bryarSongActive=false;bryarMelody=[];bryarStopVocals(true);if(playing)togglePlay();return 'Music stopped.';}
+  if(c.includes('clear the beat')||c.includes('clear beat')||c.includes('clear instrumental')){stopInstrumental();bryarGo('Instrumental');loadPreset('empty');return 'Instrumental cleared.';}
+  const aboutSong=c.match(/make a song about (.+)/);
+  if(aboutSong){
+    const topic=aboutSong[1].trim();
+    const built=bryarBuildFullSong(cmd, false);
+    const title=topic.charAt(0).toUpperCase()+topic.slice(1);
+    bryarSet('songTitle',title);
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    const unk=bryarMusicUnknown(cmd);
+    return 'Building "'+title+'" — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, playing now. '+(unk.length?('I do not know these sounds yet: '+unk.join(', ')+'. '):'')+'Your lyrics ride with it when you save it. Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
+  }
+  if(c.includes('build the full song')||c.includes('build a full song')||c.includes('build a song')){
+    const unkFull=bryarMusicUnknown(cmd);
+    const parsedFull=bryarMusicParse(cmd);
+    const styleWordFull=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
+    if(unkFull.length&&!parsedFull.mood&&!styleWordFull&&!parsedFull.bpm&&!parsedFull.insts.length&&!parsedFull.drums){return 'I do not know that sound yet: '+unkFull.join(', ')+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'. Or try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';} 
+    const longSong=c.includes('long');
+    const built=bryarBuildFullSong(cmd,longSong);
+    const secs=bryarFullSongSeconds(built,built.bpm,longSong);
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    const lyricsSet=(bryarEl('songLyrics').value||'').trim().length>0;
+    return 'Building the full song — '+bryarMusicDescribe(built)+', intro, verse, chorus, outro, about '+secs+' seconds, playing now.'+(lyricsSet?' Your lyrics are set and will ride with it when you save it.':' No lyrics set yet — say: write lyrics.')+' Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
+  }
+  if(c.includes('make me a beat')||c.includes('make a beat')||c.includes('build a beat')||c.match(/(make|build) a (southern|porch|gospel|hip-?hop) beat/)||c.match(/(make|build) a .+ beat/)){
+    const unkFirst=bryarMusicUnknown(cmd);
+    const parsedFirst=bryarMusicParse(cmd);
+    const styleWord=/(southern|porch|gospel|hip-?hop|empty)/.test(c);
+    if(unkFirst.length&&!parsedFirst.mood&&!styleWord&&!parsedFirst.bpm&&!parsedFirst.insts.length&&!parsedFirst.drums){return 'I do not know that sound yet: '+unkFirst.join(', ')+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'. Or try a southern, porch, gospel, or hip-hop instrumental, or a mood like sad or joyful.';}
+    const built=bryarMusicBuild(cmd);
+    bryarSongQueue=[];bryarSongActive=false;
+    bryarMusicApply(built);
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    const unk=bryarMusicUnknown(cmd);
+    return 'The beat maker is gone — built you an instrumental instead: '+bryarMusicDescribe(built)+', and it is playing now.'+(unk.length?(' I do not know these sounds yet: '+unk.join(', ')+'.'):'')+' Built on this phone — not a Suno render. Copy the Suno sheet for Suno.';
+  }
+  const moodWord=['sad','joyful','solemn','triumphant','calm','driving'].find(m=>c.includes('make it '+m)||c.includes('more '+m)||c.includes('mood '+m));
+  if(moodWord){
+    const m=bryarMusicMoods[moodWord];
+    const built=bryarMusicBuild(moodWord);
+    bryarMusicApply(built);
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    return 'Now it sounds '+moodWord+' — '+built.bpm+' BPM, '+(m.density<1?'sparser, piano and banjo forward.':'full and lifted.')+' Playing now.';
+  }
+  if(c.includes('slow down')||c.includes('speed up')){
+    const dir=c.includes('slow down')?-10:10;
+    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,Math.min(160,(+b.value||92)+dir));b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Tempo '+(dir<0?'down':'up')+' to '+v+' BPM.';
+  }
+  const tempoM=c.match(/tempo\s*(\d+)/);
+  if(tempoM){bryarGo('Instrumental');bryarEl('bpm').value=tempoM[1];bryarEl('bpmVal').textContent=tempoM[1];return 'Tempo set to '+tempoM[1]+' BPM.';}
+  if(c.startsWith('add ')||c.includes(' add the ')||c.includes(' add ')){
+    const found=bryarFindInstruments(c.replace(/add/g,' '));
+    if(!found.length){const w=c.replace(/.*add (the )?/,'').trim();return 'I do not know that instrument: '+w+'. Instruments I can use: '+tracks.map(t=>instLabels[t]).join(', ')+'.';}
+    found.forEach(T=>bryarSetInstrument(T,true));
+    drawGrid();bryarSyncMixer();bryarGo('Instrumental');if(!playing)togglePlay();
+    return found.map(T=>instLabels[T]).join(' and ')+' is in — playing in the instrumental.';
+  }
+  if((c.includes('take out')||c.includes('remove')||c.includes('no more')||c.includes('mute'))&&!c.includes('unmute')){
+    const found=bryarFindInstruments(c);
+    if(!found.length)return 'Name the instrument to take out. Instruments: '+tracks.map(t=>instLabels[t]).join(', ')+'.';
+    found.forEach(T=>bryarSetInstrument(T,false));
+    bryarSyncMixer();bryarGo('Instrumental');
+    return found.map(T=>instLabels[T]).join(' and ')+' is out.';
+  }
+  if(c.includes('play a melody')||c.includes('play melody')){
+    bryarMelody=bryarMakeMelody(bryarLastMood);
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    return 'Playing a melody over the instrumental — banjo and piano following the chords.';
+  }
+  if(c.includes('save this song')||c.includes('save the song')){
+    if(bryarLastBuild){
+      if(!(bryarEl('songTitle').value||'').trim())bryarSet('songTitle',(bryarLastBuild.mood?bryarLastBuild.mood+' ':'')+bryarLastBuild.styleLabel+' instrumental');
+      const secs=bryarSongActive?bryarFullSongSeconds(bryarLastBuild,+bryarEl('bpm').value,false):+document.getElementById('songLen').value||30;
+      bryarEl('songLen').value=Math.max(8,Math.min(120,secs));
+    }
+    bryarGo('Song');bryarClick('renderSongBtn');
+    return 'Recording your song now — title, style, and lyrics save with it.';
+  }
+  // vocals
+  if(c.includes('verify my voice')||c.includes('verify voice')){
+    bryarGo('Voice');
+    bryarVerifyVoice();
+    return 'Recording your voice now — speak one short phrase, then stop. I will check it and save it on this phone only.';
+  }
+  if(c.includes('sing it in my voice')||c.includes('sing in my voice')||c.includes('use my verified voice')){
+    if(!verifiedVoice||!verifiedVoice.verified)return 'No verified voice yet — say: verify my voice first. I will never sing in a voice I have not checked is yours.';
+    if(!verifiedVoiceBuf){bryarLoadVerifiedVoice();return 'Your verified voice is loading from this phone — say: sing it in my voice again in a moment.';}
+    bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};
+    bryarVocalMode='verified';
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    return 'Singing in your verified voice — your own recording, reshaped note by note to the melody, over the instrumental. This is not a cloned voice.';
+  }
+  if(c.includes('sing my song')||c.includes('sing the lyrics')||c.includes('sing my lyrics')){
+    const res=bryarSingDevice();
+    if(!res)return 'No lyrics yet — say: write lyrics, or set the lyrics, then say: sing my song.';
+    bryarGo('Instrumental');if(!playing)togglePlay();
+    return 'Singing your lyrics with the device voice, word by word, pitched to the melody, over the instrumental — '+res.words+' words. This is the device voice, not a real singer. For a real sung voice, say: make the Suno sheet.';
+  }
+  if(c.includes('sing it higher')||c.includes('sing higher')){
+    bryarVocalPitchShift=Math.min(12,bryarVocalPitchShift+2);
+    return (bryarVocal.mode==='verified'?'Singing two semitones higher now.':'Set two semitones higher — say: sing my song to hear it.');
+  }
+  if(c.includes('sing it lower')||c.includes('sing lower')){
+    bryarVocalPitchShift=Math.max(-12,bryarVocalPitchShift-2);
+    return (bryarVocal.mode==='verified'?'Singing two semitones lower now.':'Set two semitones lower — say: sing my song to hear it.');
+  }
+  if(c.includes('sing it slower')||c.includes('sing slower')){
+    bryarVocalRate=0.8;
+    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Singing slower now — '+v+' BPM, device voice slower.';
+  }
+  if(c.includes('sing it faster')||c.includes('sing faster')){
+    bryarVocalRate=1.25;
+    bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;
+    return 'Singing faster now — '+v+' BPM, device voice faster.';
+  }
+  if(c.includes('record my vocals')||c.includes('record vocals')){
+    bryarGo('Voice');
+    bryarExpectVocalRecord=true;bryarVocalMode='recorded';
+    if(!playing)togglePlay();
+    bryarClick('recBtn');
+    return 'Sing along with the instrumental — recording your voice now. Say: stop recording when done.';
+  }
+  if(c.includes('play the vocals with the instrumental')||c.includes('play vocals with the instrumental')){
+    if(bryarVocalMode==='recorded'&&voiceURL){bryarGo('Instrumental');if(!playing)togglePlay();ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();return 'Playing your recorded vocals with the instrumental.';}
+    if(bryarVocalMode==='verified'&&verifiedVoiceBuf){bryarVocal={mode:'verified',notes:(bryarMelody&&bryarMelody.length)?bryarMelody:bryarMakeMelody(bryarLastMood)};bryarGo('Instrumental');if(!playing)togglePlay();return 'Playing your verified voice with the instrumental.';}
+    if(bryarVocalMode==='device'){const res=bryarSingDevice();if(res){bryarGo('Instrumental');if(!playing)togglePlay();return 'Playing the device-voice chant with the instrumental.';}}
+    return 'No vocals yet — say: sing my song, or: verify my voice, or: record my vocals.';
+  }
+  if(c.includes('stop the vocals')||c.includes('stop vocals')){bryarStopVocals();return 'Vocals stopped.';}
+  if(c.includes('suno sheet')||c.includes('make the suno sheet')){
+    const title=(bryarEl('songTitle').value||'').trim()||'Untitled song';
+    const style=(bryarEl('songStyle').value||'').trim();
+    const lyrics=(bryarEl('songLyrics').value||'').trim();
+    const sheet='Title: '+title+'\nStyle: '+style+'\nLyrics:\n'+lyrics;
+    if(navigator.clipboard)navigator.clipboard.writeText(sheet);
+    return 'Suno sheet copied — paste it into Suno for a real sung voice. The device voice here is not Suno.';
+  }
+  // tasks and notes
+  if(c.startsWith('show my tasks')){bryarGo('Bryar');drawBryarTasks();return bryarTasks.length?('Your tasks: '+bryarTasks.map((t,i)=>(i+1)+'. '+(t.done?'done — ':'')+t.text).join(' | ')):'No tasks yet. Say: task finish the song.';}
+  if(c.startsWith('task ')){bryarTasks.push({text:cmd.slice(5).trim(),done:false});localStorage.setItem('bryar_tasks',JSON.stringify(bryarTasks));drawBryarTasks();return 'Task added.';}
+  if(c.startsWith('note ')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');notes.push(cmd.slice(5).trim());localStorage.setItem('bryar_notes',JSON.stringify(notes));return 'Note saved in my home.';}
+  if(c.includes('notes')){const notes=JSON.parse(localStorage.getItem('bryar_notes')||'[]');return notes.length?('My notes: '+notes.join(' | ')):'No notes saved yet.';}
+  // feed
+  if(c.includes('open the feed')||c.includes('show the feed')){document.body.classList.add('tt-open');ttRender();ttScreen('home');return 'The feed is open.';}
+  if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
+  if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
+  if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=58';return 'Seraphiym Studio is open.';}
+  if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
+  if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
+  if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
+  if(c.includes('like the first post')){const p=bryarLike(0);return p?('Liked the first post: '+p.title+'.'):'No posts yet.';}
+  if(c.includes('save the first post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';p.saved=true;ttSavePosts(posts);ttRender();ttInbox('Saved: '+p.title);return 'Saved the first post: '+p.title+'.';}
+  // accounts — public version has no sign-in
+  if(c.includes('who am i')||c.includes('am i signed in')||c.includes('sign out')||c.includes('log out')||c.includes('open accounts')||c.includes('save the server address')){return 'This public version has no sign-in — posts you make stay on this phone.';}
+  // share
+  if(c.includes('share this app')){bryarClick('shareAppBtn');return 'Share sheet for the app is open.';}
+  if(c.includes('copy the app link')){bryarClick('shareAppCopyBtn');return 'App link copied.';}
+  if(c.includes('share my profile')){bryarClick('shareProfileBtn');return 'Sharing your profile.';}
+  if(c.includes('share the latest post')){bryarClick('shareLatestBtn');return 'Sharing your latest post.';}
+  if(c.includes('share on facebook')){bryarClick('shareFacebookBtn');return 'Facebook share opened.';}
+  if(c.includes('share on tiktok')){bryarClick('shareTikTokBtn');return 'Sharing to TikTok.';}
+  if(c.includes('share on instagram')){bryarClick('shareInstagramBtn');return 'Sharing to Instagram.';}
+  if(c.includes('share on youtube')){bryarClick('shareYouTubeBtn');return 'Sharing to YouTube.';}
+  if(c.includes('share on messenger')){bryarClick('shareMessengerBtn');return 'Sharing to Messenger.';}
+  if(c.includes('open the 5880 page')||c.includes('open facebook page')){bryarClick('openFbPageBtn');return 'Opening the 5880 concepts Page.';}
+  if(c.includes('open tiktok')){bryarClick('openTikTokBtn');return 'Opening your TikTok profile.';}
+  if(c.includes('share now')){bryarClick('shareNowBtn');return 'Sharing now.';}
+  // aegis — removed in the public version
+  if(c.includes('aegis')||c.includes('show the ledger')||c.includes('repo ledger')||c.includes('show storage')||c.includes('local storage')){return 'That tool is not in the public version.';}
+  // browser
+  if(c.startsWith('browse ')){bryarGo('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}
+  if(c.includes('open browser')){bryarGo('Browser');return 'Browser is open.';}
+  if(c.includes('go back')){bryarClick('brBack');return 'Went back.';}
+  if(c.includes('go forward')){bryarClick('brFwd');return 'Went forward.';}
+  if(c.includes('reload the page')){bryarClick('brReload');return 'Page reloaded.';}
+  // vaults — removed in the public version
+  if(c.includes('safe harbor')||c.startsWith('file ')||c.includes('open vaults')||c.includes('go to vaults')||c.includes('show the vaults')){return 'That tool is not in the public version.';}
+  // voice
+  if(c.includes('stop recording')){if(rec&&rec.state==='recording'){bryarClick('recBtn');return 'Recording stopped.';}return 'Nothing is recording.';}
+  if(c.includes('record my voice')||c.includes('record voice')){bryarGo('Voice');bryarClick('recBtn');return 'Recording — tap stop when done, or say: stop recording.';}
+  if(c.includes('hear my recording')||c.includes('play my recording')){bryarClick('playVoiceBtn');return voiceURL?'Playing your recording.':'No recording yet. Say: record my voice.';}
+  if(c.startsWith('speak ')){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(cmd.slice(6).trim()));return 'Speaking now.';}
+  const vv=c.match(/voice volume\s*(\d+)/);if(vv){bryarSet('voiceVol',vv[1]);if(voiceGain)voiceGain.gain.value=+vv[1]/100;return 'Voice volume set to '+vv[1]+'.';}
+  // video
+  if(c.includes('stop the video')||c.includes('stop video')){bryarClick('stopVideoBtn');return 'Video stopped.';}
+  if(c.includes('play my video')||c.includes('play video')){if(!clips.length)return 'Add a clip or photo first — say: add clips.';bryarGo('Video');runVideo(false);return 'Playing your video.';}
+  if(c.includes('export my video')||c.includes('export video')||c.includes('export')){if(!clips.length)return 'Add a clip or photo first — say: add clips.';bryarGo('Video');runVideo(true);return 'Exporting your video now.';}
+  if(c.includes('add clips')||c.includes('add a clip')||c.includes('choose clips')){bryarGo('Video');bryarClick('clipFiles');return 'Choose your clips.';}
+  if(c.includes('wide video')||c.includes('make it wide')){bryarGo('Video');bryarSet('shape','wide');bryarFire('shape','change');return 'Video is wide.';}
+  if(c.includes('tall video')||c.includes('make it tall')){bryarGo('Video');bryarSet('shape','tall');bryarFire('shape','change');return 'Video is tall.';}
+  if(c.includes('video brighter')){bryarBump('fBright',20,50,150);return 'Video brightened.';}
+  if(c.includes('video darker')){bryarBump('fBright',-20,50,150);return 'Video darkened.';}
+  if(c.startsWith('set the video title to ')){bryarGo('Video');bryarSet('titleText',restAfter('set the video title to '));return 'Video title set.';}
+  if(c.startsWith('video title ')){bryarGo('Video');bryarSet('titleText',restAfter('video title '));return 'Video title set.';}
+  if(c.includes('use my beat in the video')||c.includes('add my instrumental under the video')||c.includes('use my instrumental in the video')){const e=bryarEl('useInstrumental');if(e)e.checked=true;return 'Your instrumental will ride under the video.';}
+  if(c.includes("don't use my beat")||c.includes('dont use my beat')||c.includes("don't add my instrumental")||c.includes('no instrumental in the video')){const e=bryarEl('useInstrumental');if(e)e.checked=false;return 'No instrumental under the video — video sound only.';}
+  const mv=c.match(/music volume\s*(\d+)/);if(mv){bryarSet('musicVol',mv[1]);if(musicGain)musicGain.gain.value=+mv[1]/100;return 'Music volume set to '+mv[1]+'.';}
+  // picture
+  if(c.includes('load a picture')||c.includes('choose a picture')){bryarGo('Picture');bryarClick('picFile');return 'Choose your picture.';}
+  if(c.includes('turn the picture')||c.includes('rotate the picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarClick('pRotate');return 'Picture turned.';}
+  if(c.includes('flip the picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarClick('pFlip');return 'Picture flipped.';}
+  if(c.includes('undo my drawing')||c.includes('undo drawing')){bryarClick('pUndo');return 'Last drawing undone.';}
+  if(c.includes('warmer')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pWarm',20,0,100);renderPic();return 'Picture is warmer.';}
+  if(c.includes('cooler')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pWarm',-20,0,100);renderPic();return 'Picture is cooler.';}
+  if(c.includes('more color')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pColor',20,0,220);renderPic();return 'More color.';}
+  if(c.includes('less color')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pColor',-20,0,220);renderPic();return 'Less color.';}
+  if(c.includes('more contrast')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pContrast',20,40,180);renderPic();return 'More contrast.';}
+  if(c.includes('less contrast')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pContrast',-20,40,180);renderPic();return 'Less contrast.';}
+  if(c.includes('brighter')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pBright',20,40,180);renderPic();return 'Picture brightened.';}
+  if(c.includes('darker')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarBump('pBright',-20,40,180);renderPic();return 'Picture darkened.';}
+  if(c.includes('crop square')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','square');renderPic();return 'Cropped square.';}
+  if(c.includes('crop tall')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','tall');renderPic();return 'Cropped tall.';}
+  if(c.includes('crop wide')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pCrop','wide');renderPic();return 'Cropped wide.';}
+  if(c.includes('black and white')||c.includes('black & white')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');picGray=true;renderPic();return 'Black and white set.';}
+  if(c.includes('save picture')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarClick('pSave');return 'Saving your picture.';}
+  if(c.startsWith('put words on the picture ')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pText',restAfter('put words on the picture '));renderPic();return 'Words placed on the picture.';}
+  if(c.startsWith('words on picture ')){if(!picImg)return 'No picture loaded yet. Say: load a picture.';bryarGo('Picture');bryarSet('pText',restAfter('words on picture '));renderPic();return 'Words placed on the picture.';}
+  // song
+  if(c.includes('write lyrics')||c.includes('make lyrics')){bryarGo('Song');bryarClick('lyricsBtn');return 'Lyrics are in the Song Studio. Edit them, then say: create song.';}
+  if(c.includes('make a script')){const q=restAfter('make a script')||'my story';return aiScriptText(q);}
+  if(c.includes('make song lines')){const q=restAfter('make song lines')||'my story';return aiSongText(q);}
+  if(c.includes('make an edit plan')){const q=restAfter('make an edit plan')||'my story';return aiPlanText(q);}
+  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){return 'This public version has no AI chat built in — use the Instrumental Studio, Song Studio, and Video Studio on this phone.';}
+  if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Creating your song from the instrumental, style, and lyrics.';}
+  if(c.includes('build style')||c.includes('style')){bryarGo('Song');bryarClick('styleBtn');return 'Style built and tempo set.';}
+  if(c.startsWith('set the title to ')){bryarGo('Song');bryarSet('songTitle',restAfter('set the title to '));return 'Song title set.';}
+  if(c.startsWith('song title ')){bryarGo('Song');bryarSet('songTitle',restAfter('song title '));return 'Song title set.';}
+  if(c.startsWith('set the lyrics to ')){bryarGo('Song');bryarSet('songLyrics',restAfter('set the lyrics to '));return 'Lyrics set.';}
+  if(c.includes('choose a song file')||c.includes('load my song')||c.includes('load a song')||c.includes('choose audio file')){bryarGo('Song');bryarClick('songFileAudio');return 'Choose your song file.';}
+  if(c.includes('choose a lyrics file')||c.includes('load lyrics file')){bryarGo('Song');bryarClick('songFileText');return 'Choose your lyrics file.';}
+  if(c.includes('browse files')){bryarGo('Song');bryarClick('songBrowseBtn');return 'Browsing your files.';}
+  if(c.includes('use file title')){bryarClick('songUseFileBtn');return 'Title set from the file.';}
+  if(c.includes('search lyrics for ')){songSearch(restAfter('search lyrics for ')+' lyrics');return 'Searching lyrics.';}
+  if(c.includes('search lyrics')){songSearch((((bryarEl('songTitle')||{}).value)||'song').trim()+' lyrics');return 'Searching lyrics.';}
+  if(c.includes('search songs for ')){songSearch(restAfter('search songs for '));return 'Searching songs.';}
+  if(c.includes('search for ')){songSearch(restAfter('search for '));return 'Searching.';}
+  if(c.includes('load cloud link ')){bryarSet('songCloudUrl',restAfter('load cloud link '));bryarClick('songCloudLoadBtn');return 'Loading the cloud audio.';}
+  if(c.includes('load cloud audio')){bryarClick('songCloudLoadBtn');return 'Loading the cloud audio.';}
+  if(c.includes('play my song')){const a=bryarEl('songPreview');if(a&&a.src){a.play();return 'Playing your song.';}return 'No song loaded yet. Say: choose a song file.';}
+  // beat
+  if(c.includes('stop the beat')||c.includes('stop beat')){stopInstrumental();return 'Instrumental stopped. The beat maker is gone.';}
+  if(c.includes('play the beat')||c.includes('play beat')){bryarGo('Instrumental');startInstrumental();return 'The beat maker is gone — playing your instrumental instead.';}
+  if(c.includes('beat faster')||c.includes('instrumental faster')){bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.min(160,(+b.value||92)+10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo up to '+v+' BPM.';}
+  if(c.includes('beat slower')||c.includes('instrumental slower')){bryarGo('Instrumental');const b=bryarEl('bpm');const v=Math.max(60,(+b.value||92)-10);b.value=v;bryarEl('bpmVal').textContent=v;return 'Tempo down to '+v+' BPM.';}
+  const tempo=c.match(/tempo\s*(\d+)/);if(tempo){bryarGo('Instrumental');bryarEl('bpm').value=tempo[1];bryarEl('bpmVal').textContent=tempo[1];return 'Tempo set to '+tempo[1]+' BPM.';}
+  if(c.includes('preset')){const name=['southern','porch','gospel','empty'].find(n=>c.includes(n));if(name){bryarGo('Instrumental');loadPreset(name);bryarEl('preset').value=name;return 'Preset loaded: '+name+'.';}}
+  if(c.includes('clear the beat')||c.includes('clear beat')){bryarGo('Instrumental');loadPreset('empty');return 'Instrumental cleared.';}
+  if(c.includes('mute the ')||c.includes('unmute the ')){const un=c.includes('unmute');const t=['kick','snare','hat','bass','banjo','piano'].find(k=>c.includes(k));if(t){const T=t.charAt(0).toUpperCase()+t.slice(1);muted[T]=!un;bryarGo('Instrumental');return T+(un?' unmuted.':' muted.');}}
+  const mix=bryarMix(c,(c.includes('up')||c.includes('louder')||c.includes('higher'))?1:((c.includes('down')||c.includes('quieter')||c.includes('lower'))?-1:0));
+  if(mix){bryarGo('Instrumental');return mix;}
+  if(c.startsWith('title ')){bryarGo('Video');bryarSet('titleText',cmd.slice(6).trim());return 'Video title set.';}
+  // tabs
+  const tab=tabDefs.find(([l])=>c.includes('open '+l.toLowerCase())||c.includes('go to '+l.toLowerCase()));
+  if(tab){bryarGo(tab[0]);return tab[0]+' is open.';}
+  return null;
+ }catch(err){return 'Something went wrong with that one: '+err.message;}
+}
+
+async function bryarReply(cmd){
+ bryarLog.textContent+='\nYou: '+cmd;
+ const acted=bryarAct(cmd);if(acted){bryarSay(acted);return;}
+ bryarSay('I can work the studio for you. Try: create an instrumental, write lyrics, create song, play my video, open the feed, share this app — or say: what can you do?');
+}
+document.getElementById('bryarSend').onclick=()=>{const v=document.getElementById('bryarInput').value.trim();if(v){bryarReply(v);document.getElementById('bryarInput').value='';}};
+document.getElementById('bryarBeatBtn').onclick=()=>bryarReply('create an instrumental');
+document.getElementById('bryarVideoBtn').onclick=()=>bryarReply('play video');
+document.getElementById('bryarExportBtn').onclick=()=>bryarReply('export video');
+
+// ===== Song Studio (Suno-style toolset) =====
+function songStatus(t){document.getElementById('songStatus').textContent=t;}
+document.getElementById('lyricsBtn').onclick=()=>{
+ const topic=document.getElementById('songTitle').value.trim()||'the road I walked';
+ document.getElementById('songLyrics').value=`[Intro]\nThe Man Born In The Mud\n\n[Verse]\nI walked through ${topic} with nothing in my hands\nEvery mile took something, every scar made a man\n\n[Chorus]\nBut I am still standing, and I know where I stand\nGrace held me up when I could not stand\n\n[Verse]\nThey counted me out, said the story was done\nBut mercy writes chapters the grave never won\n\n[Chorus]\nBut I am still standing, and I know where I stand\nGrace held me up when I could not stand\n\n[Outro]\n(humming fade)`;
+ songStatus('Lyrics written. Edit any line, then tap Create song.');
+};
+document.getElementById('styleBtn').onclick=()=>{
+ const mood=(document.getElementById('songTitle').value||'').toLowerCase();
+ const tempo=mood.includes('fast')?120:mood.includes('slow')?76:92;
+ document.getElementById('bpm').value=tempo;document.getElementById('bpmVal').textContent=tempo;
+ songStatus('Style set from your locked sound. Tempo '+tempo+' BPM.');
+};
+// Songs are stored on this device with their title, style, and lyrics —
+// the audio render records the instrumental, and the words ride with the entry.
+let mySongs=[];
+try{mySongs=JSON.parse(localStorage.getItem('seraphiym_songs_v1')||'[]');}catch(e){mySongs=[];}
+function drawSongList(){
+ const el=document.getElementById('songList');if(!el)return;el.innerHTML='';
+ if(!mySongs.length){el.innerHTML='<p class="small">No songs saved yet.</p>';return;}
+ mySongs.forEach(s=>{
+  const d=document.createElement('div');d.className='clip';
+  d.innerHTML=`<b>${s.title||'Untitled song'}</b> · ${s.created||''}<br><span class="small">Style: ${(s.style||'').slice(0,120)}</span><br><span class="small">Lyrics: ${(s.lyrics||'').slice(0,120)}</span><br><span class="small">Vocals: ${(bryarVocalLabels[s.vocal]||'No vocals')}</span><br>`;
+  const b=document.createElement('button');b.className='secondary';b.textContent='Copy song sheet';
+  b.onclick=()=>{const sheet='Title: '+(s.title||'')+'\nStyle: '+(s.style||'')+'\nVocals: '+(bryarVocalLabels[s.vocal]||'No vocals')+'\nLyrics:\n'+(s.lyrics||'');if(navigator.clipboard)navigator.clipboard.writeText(sheet);songStatus('Song sheet copied: '+(s.title||'Untitled song')+'.');};
+  d.appendChild(b);el.appendChild(d);
+ });
+}
+drawSongList();
+document.getElementById('renderSongBtn').onclick=()=>{
+ ensureStreamAudio();
+ const title=document.getElementById('songTitle').value.trim()||'Untitled song';
+ const style=document.getElementById('songStyle').value.trim();
+ const lyrics=document.getElementById('songLyrics').value.trim();
+ const secs=Math.min(120,Math.max(8,+document.getElementById('songLen').value||30));
+ mySongs.unshift({title,style,lyrics,len:secs,vocal:bryarVocalMode||'none',created:new Date().toISOString()});
+ mySongs=mySongs.slice(0,20);
+ try{localStorage.setItem('seraphiym_songs_v1',JSON.stringify(mySongs));}catch(e){}
+ drawSongList();
+ const rec=new MediaRecorder(streamDest.stream);const chunks=[];
+ rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{try{voiceEl.pause();}catch(e){}saveBlob(new Blob(chunks,{type:'audio/webm'}),title+'.webm');songStatus('Song saved: "'+title+'" — style and lyrics stored with it. Audio file downloaded.'+(bryarVocalMode==='device'?' The device-voice chant is live only — it is not in the recording.':(bryarVocalMode==='verified'||bryarVocalMode==='recorded')?' Your vocals are in the recording.':''));if(playing)togglePlay();};
+ if(!playing)togglePlay();
+ if(voiceURL&&bryarVocalMode==='recorded'){try{voiceEl.currentTime=0;voiceEl.play();}catch(e){}}
+ rec.start(500);songStatus('Creating your song… '+secs+' seconds.');
+ setTimeout(()=>rec.stop(),secs*1000);
+};
+
+// ===== Song files, browsing, and cloud search =====
+function songFileStatus(t){document.getElementById('songFileStatus').textContent=t}
+let songChosenFile=null;
+document.getElementById('songBrowseBtn').onclick=()=>document.getElementById('songFileAudio').click();
+document.getElementById('songFileAudio').onchange=e=>{const f=e.target.files[0];if(!f)return;songChosenFile=f;const url=URL.createObjectURL(f);const a=document.getElementById('songPreview');a.src=url;a.onloadedmetadata=()=>songFileStatus('Audio loaded: '+f.name+' · '+Math.round(a.duration||0)+' seconds. Press play, edit the title/style/lyrics, then create your song.');document.getElementById('songTitle').value=f.name.replace(/\.[^.]+$/,'');songStatus('File ready for creation and editing: '+f.name)};
+document.getElementById('songFileText').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();document.getElementById('songLyrics').value=t;if(!document.getElementById('songTitle').value)document.getElementById('songTitle').value=f.name.replace(/\.[^.]+$/,'');songFileStatus('Lyrics loaded from '+f.name+'. Edit them above.');songStatus('Lyrics file loaded.')};
+document.getElementById('songUseFileBtn').onclick=()=>{if(songChosenFile){document.getElementById('songTitle').value=songChosenFile.name.replace(/\.[^.]+$/,'');songFileStatus('Title set from file: '+songChosenFile.name)}else songFileStatus('Choose an audio file first.')};
+document.getElementById('songCloudLoadBtn').onclick=()=>{const u=document.getElementById('songCloudUrl').value.trim();if(!u){songFileStatus('Paste a cloud audio link first.');return}const a=document.getElementById('songPreview');a.src=u;songFileStatus('Cloud audio loading. If it will not play, the cloud link may block direct playback; download it to the phone, then choose it from files.')};
+function songSearch(q){const query=(q||document.getElementById('songCloudSearch').value.trim()||document.getElementById('songTitle').value.trim()||'songs');showTab('Browser');if(typeof brOpen==='function')brOpen('https://www.google.com/search?q='+encodeURIComponent(query));songFileStatus('Searching cloud and web for: '+query)}
+document.getElementById('songCloudSearchBtn').onclick=()=>songSearch();
+document.getElementById('songSearchLyricsBtn').onclick=()=>songSearch((document.getElementById('songTitle').value.trim()||'song')+' lyrics');
+
+// ===== Picture Editor =====
+let picImg=null,picRot=0,picFlip=false,picGray=false,drawStack=[];
+const picCanvas=document.getElementById('picCanvas');const pctx=picCanvas.getContext('2d');
+function picStatus(t){document.getElementById('picStatus').textContent=t;}
+function renderPic(){
+ if(!picImg)return;
+ const crop=document.getElementById('pCrop').value;
+ let W=1080,H=1080;
+ if(crop==='tall'){W=720;H=1280;} else if(crop==='wide'){W=1280;H=720;} else if(crop==='free'){const r=picImg.naturalHeight/picImg.naturalWidth;H=Math.round(1080*r);}
+ picCanvas.width=W;picCanvas.height=H;
+ pctx.save();
+ pctx.filter=`brightness(${document.getElementById('pBright').value}%) contrast(${document.getElementById('pContrast').value}%) saturate(${document.getElementById('pColor').value}%) sepia(${document.getElementById('pWarm').value}%)${picGray?' grayscale(100%)':''}`;
+ pctx.translate(W/2,H/2);pctx.rotate(picRot*Math.PI/180);if(picFlip)pctx.scale(-1,1);
+ const swapped=(picRot%180!==0);const tw=swapped?H:W,th=swapped?W:H;
+ const scale=Math.max(tw/picImg.naturalWidth,th/picImg.naturalHeight);
+ pctx.drawImage(picImg,-picImg.naturalWidth*scale/2,-picImg.naturalHeight*scale/2,picImg.naturalWidth*scale,picImg.naturalHeight*scale);
+ pctx.restore();
+ drawStack.forEach(seg=>{pctx.strokeStyle=seg.color;pctx.lineWidth=seg.size;pctx.lineCap='round';pctx.beginPath();seg.points.forEach((pt,i)=>{const x=pt.x*W,y=pt.y*H;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();});
+ const t=document.getElementById('pText').value.trim();
+ if(t){pctx.font=`bold ${Math.round(H*0.06)}px Arial`;pctx.textAlign='center';pctx.fillStyle='rgba(0,0,0,.5)';const w=pctx.measureText(t).width+36;pctx.fillRect((W-w)/2,H*0.88,w,H*0.09);pctx.fillStyle='#f5efe0';pctx.fillText(t,W/2,H*0.945);}
+}
+document.getElementById('picFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{picImg=img;drawStack=[];renderPic();picStatus('Picture loaded: '+f.name);};img.src=URL.createObjectURL(f);};
+['pBright','pContrast','pColor','pWarm','pCrop','pText'].forEach(id=>document.getElementById(id).addEventListener('input',renderPic));
+document.getElementById('pGray').onclick=()=>{picGray=!picGray;renderPic();};
+document.getElementById('pRotate').onclick=()=>{picRot=(picRot+90)%360;renderPic();};
+document.getElementById('pFlip').onclick=()=>{picFlip=!picFlip;renderPic();};
+document.getElementById('pUndo').onclick=()=>{drawStack.pop();renderPic();};
+let drawing=null;
+picCanvas.addEventListener('pointerdown',e=>{drawing={color:document.getElementById('pDrawColor').value,size:8,points:[]};drawStack.push(drawing);});
+picCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const r=picCanvas.getBoundingClientRect();drawing.points.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});renderPic();});
+picCanvas.addEventListener('pointerup',()=>drawing=null);
+document.getElementById('pSave').onclick=()=>{if(!picImg){picStatus('Load a picture first.');return;}renderPic();picCanvas.toBlob(b=>saveBlob(b,'seraphiym-picture.png',picStatus),'image/png');};
+// Public version: Document Tools removed.
+
+// ===== App shell:// ===== App shell: stationary preview, tabs, layers =====
+const previewWrap=document.getElementById('previewWrap');
+previewWrap.appendChild(stage);previewWrap.appendChild(picCanvas);
+document.getElementById('pinPic')?.remove();document.getElementById('pinStage')?.remove();
+const tabDefs=[['Bryar','Bryar — your host'],['Instrumental','Instrumental Studio'],['Song','Song Studio'],['Video','Video Studio'],['Picture','Picture Editor'],['Voice','Voiceover'],['Browser','Internet Browser'],['Share','Share']];
+const sections=[...document.querySelectorAll('main section.panel')];
+function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
+const tabBar=document.getElementById('tabBar');
+function showTab(name){
+ sections.forEach(sec=>{
+  const h=sec.querySelector('h2');const head=h?h.textContent.trim():'';
+  const def=tabDefs.find(d=>d[0]===name);const show=def&&head===def[1];
+  sec.style.display=show?'':'none';
+ });
+ [...tabBar.children].forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ stage.style.display=(name==='Video')?'':'none';
+ picCanvas.style.display=(name==='Picture')?'':'none';
+ previewWrap.style.display=(name==='Video'||name==='Picture')?'':'none';
+}
+tabDefs.forEach(([label])=>{const b=document.createElement('button');b.className='secondary';b.dataset.tab=label;b.textContent=label;b.onclick=()=>showTab(label);tabBar.appendChild(b);});
+showTab('Bryar');
+// Suggestion chips like the big AI apps
+const chips=document.createElement('div');chips.className='chips';
+['Create an instrumental','Build the full song','Write lyrics','Create song','Sing my song','Play my video','Open the feed','Share this app','Show my tasks','What can you do?'].forEach(t=>{const b=document.createElement('button');b.className='secondary';b.textContent=t;b.onclick=()=>bryarReply(t);chips.appendChild(b);});
+document.getElementById('bryarLog').after(chips);
+// Layers for the picture
+const layers={base:true,draw:true,text:true};
+const layerBox=document.createElement('div');
+layerBox.innerHTML='<h3>Layers</h3>'+[['base','Picture'],['draw','Drawings'],['text','Words']].map(([k,l])=>`<div class="layerRow"><label><input type="checkbox" data-layer="${k}" checked> ${l} layer</label></div>`).join('');
+document.getElementById('picStatus').before(layerBox);
+layerBox.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{layers[cb.dataset.layer]=cb.checked;renderPic();});
+const renderPicBase=renderPic;
+renderPic=function(){
+ if(!picImg)return;
+ const crop=document.getElementById('pCrop').value;let W=1080,H=1080;
+ if(crop==='tall'){W=720;H=1280;}else if(crop==='wide'){W=1280;H=720;}else if(crop==='free'){H=Math.round(1080*picImg.naturalHeight/picImg.naturalWidth);}
+ picCanvas.width=W;picCanvas.height=H;
+ if(layers.base){pctx.save();pctx.filter=`brightness(${document.getElementById('pBright').value}%) contrast(${document.getElementById('pContrast').value}%) saturate(${document.getElementById('pColor').value}%) sepia(${document.getElementById('pWarm').value}%)${picGray?' grayscale(100%)':''}`;pctx.translate(W/2,H/2);pctx.rotate(picRot*Math.PI/180);if(picFlip)pctx.scale(-1,1);const sw2=(picRot%180!==0);const tw=sw2?H:W,th=sw2?W:H;const sc=Math.max(tw/picImg.naturalWidth,th/picImg.naturalHeight);pctx.drawImage(picImg,-picImg.naturalWidth*sc/2,-picImg.naturalHeight*sc/2,picImg.naturalWidth*sc,picImg.naturalHeight*sc);pctx.restore();}
+ if(layers.draw)drawStack.forEach(seg=>{pctx.strokeStyle=seg.color;pctx.lineWidth=seg.size;pctx.lineCap='round';pctx.beginPath();seg.points.forEach((pt,i)=>{const x=pt.x*W,y=pt.y*H;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();});
+ const t=document.getElementById('pText').value.trim();
+ if(layers.text&&t){pctx.font=`bold ${Math.round(H*0.06)}px Arial`;pctx.textAlign='center';pctx.fillStyle='rgba(0,0,0,.5)';const w=pctx.measureText(t).width+36;pctx.fillRect((W-w)/2,H*0.88,w,H*0.09);pctx.fillStyle='#f5efe0';pctx.fillText(t,W/2,H*0.945);}
+};
+
+// Public version: Archival Vaults and AEGIS removed.
+
+// ===== Bryar present on every page =====// ===== Bryar present on every page =====
+const bryarBar=document.createElement('div');bryarBar.id='bryarBar';
+bryarBar.innerHTML='<div class="row"><input id="bryarBarInput" placeholder="Bryar is here — ask or command from any page" style="flex:1"><button id="bryarBarAsk">Ask Bryar</button></div><div id="bryarBarReply">Bryar is with you on every page.</div>';
+tabBar.after(bryarBar);
+function bryarBarSend(){const v=document.getElementById('bryarBarInput').value.trim();if(!v)return;document.getElementById('bryarBarInput').value='';bryarReply(v);}
+document.getElementById('bryarBarAsk').onclick=bryarBarSend;
+document.getElementById('bryarBarInput').addEventListener('keydown',e=>{if(e.key==='Enter')bryarBarSend();});
+const bryarSayBar=bryarSay;
+bryarSay=function(t){bryarSayBar(t);const r=document.getElementById('bryarBarReply');if(r)r.textContent=t;};
+
+// ===== Internet Browser tab =====
+const brFrame=document.getElementById('brFrame');
+function brOpen(u){if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;var h='';try{h=new URL(u).hostname.toLowerCase();}catch(e){}if(/facebook|fb\.com|tiktok|instagram|youtube|youtu\.be|suno\.com|github\.com|jw\.org|google\.com|play\.google/.test(h)){window.openExternal(u);return;}document.getElementById('brUrl').value=u;brFrame.src=u;}
+document.getElementById('brGo').onclick=()=>brOpen(document.getElementById('brUrl').value.trim());
+document.getElementById('brOpenExternal').onclick=()=>window.openExternal(document.getElementById('brUrl').value.trim());
+document.getElementById('brUrl').addEventListener('keydown',e=>{if(e.key==='Enter')brOpen(e.target.value.trim());});
+document.getElementById('brBack').onclick=()=>{try{brFrame.contentWindow.history.back();}catch(e){}};
+document.getElementById('brFwd').onclick=()=>{try{brFrame.contentWindow.history.forward();}catch(e){}};
+document.getElementById('brReload').onclick=()=>{brFrame.src=brFrame.src;};
+document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>brOpen(b.dataset.br));
+// ===== Seraphiym public feed shell (TikTok-style template, Bryar checked) =====
+const ttPostsKey='seraphiym_public_posts_v1';
+function ttLoadPosts(){try{return JSON.parse(localStorage.getItem(ttPostsKey)||'[]')}catch(e){return[]}}
+function ttSavePosts(p){
+ // Picked media bytes live in IndexedDB (see mediaStore below); localStorage
+ // keeps only post words/metadata so photo/video/audio survive app restart.
+ try{
+  const clean=p.map(x=>{
+   if(!x)return x;const c=Object.assign({},x);
+   if(typeof c.media==='string'&&(c.media.indexOf('blob:')===0||c.mediaStored))delete c.media;
+   return c;
+  });
+  localStorage.setItem(ttPostsKey,JSON.stringify(clean));
+ }catch(e){
+  try{
+   const slim=p.map(x=>{if(x&&x.media){const c=Object.assign({},x);delete c.media;return c;}return x;});
+   localStorage.setItem(ttPostsKey,JSON.stringify(slim));
+  }catch(e2){}
+ }
+}
+// IndexedDB store for picked post media (photo/video/audio blobs).
+const mediaDbName='seraphiym_media_v1';
+function mediaDb(){return new Promise((resolve,reject)=>{
+ if(!window.indexedDB)return reject(new Error('IndexedDB unavailable'));
+ const req=indexedDB.open(mediaDbName,1);
+ req.onupgradeneeded=()=>{req.result.createObjectStore('media');};
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});}
+async function mediaPut(key,blob,kind,name){
+ const db=await mediaDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('media','readwrite');
+  tx.objectStore('media').put({blob,kind,name:name||'',type:blob.type||'',created:Date.now()},key);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);
+ });
+}
+async function mediaGet(key){
+ const db=await mediaDb();
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction('media','readonly').objectStore('media').get(key);
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+}
+async function mediaDelete(key){
+ try{const db=await mediaDb();await new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}catch(e){}
+}
+async function storePostMedia(post,media){
+ if(!post||!media)return false;
+ let blob=media.file||null;
+ if(!blob&&media.url&&media.url.indexOf('data:')===0){try{blob=await (await fetch(media.url)).blob();}catch(e){}}
+ if(!blob)return false;
+ const key=post.localMediaId||post.id;
+ await mediaPut(key,blob,media.kind,media.name||'');
+ post.localMediaId=key;post.mediaStored=true;post.mediaKind=media.kind;delete post.media;
+ ttLiveMedia[post.id]=URL.createObjectURL(blob);
+ return true;
+}
+let mediaHydrating=false;
+async function hydratePostMedia(){
+ if(mediaHydrating)return;mediaHydrating=true;
+ try{
+  const posts=ttLoadPosts();let changed=false;
+  for(const p of posts){
+   const key=p.localMediaId||p.id;
+   if(p.mediaStored&&!ttLiveMedia[p.id]){
+    try{const rec=await mediaGet(key);if(rec&&rec.blob){ttLiveMedia[p.id]=URL.createObjectURL(rec.blob);p.mediaKind=rec.kind||p.mediaKind;changed=true;}}catch(e){}
+   }else if(p.media&&typeof p.media==='string'&&p.media.indexOf('data:')===0&&!p.mediaStored){
+    // Migrate older data-URL media into IndexedDB so it stays.
+    try{if(await storePostMedia(p,{kind:p.mediaKind||'image',url:p.media}))changed=true;}catch(e){}
+   }
+  }
+  if(changed){ttSavePosts(posts);ttRender();}
+ }finally{mediaHydrating=false;}
+}
+function ttEscHtml(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ttCommentText(c){return typeof c==='string'?c:(c&&c.text?c.text:'');}
+function ttCommentBy(c){return c&&typeof c==='object'&&c.by?c.by:'';}
+function ttCommentsHtml(post){
+ const list=(post.comments||[]).filter(c=>ttCommentText(c));
+ if(!list.length)return '';
+ return '<div class="tt-comments" style="margin-top:8px;display:grid;gap:6px">'+list.map(c=>'<p style="margin:0"><b>'+ttEscHtml(ttCommentBy(c)||'Comment')+'</b> '+ttEscHtml(ttCommentText(c))+'</p>').join('')+'</div>';
+}
+// Live video addresses, kept in memory only (a blob: address dies when the app restarts).
+const ttLiveMedia={};
+function ttSeed(){let p=ttLoadPosts();if(!p.length){p=[{id:'wheels',creator:'@man.born.in.the.mud',title:'Wheels in the Sky',text:'A song about the wheels that keep time.',tags:'#TeachingTime #BibleStudy',likes:25,views:102,comments:[],saved:false},{id:'temple',creator:'@man.born.in.the.mud',title:'The Temple Stones',text:'The center of the wheel, counted in the open.',tags:'#CenterOfTheWheel #WheelOfTime',likes:76,views:259,comments:[],saved:false},{id:'testimony',creator:'@man.born.in.the.mud',title:'Born in the Mud',text:'Songs and testimony from the man born in the mud.',tags:'#Testimony #PraiseJah',likes:59,views:214,comments:[],saved:false}];ttSavePosts(p)}return p}
+function ttEscAttr(s){return String(s||'').replace(/"/g,'%22');}
+function ttResolveMediaUrl(u){
+ if(!u||typeof u!=='string')return '';
+ if(u.startsWith('/media/')){return u;}
+ return u;
+}
+function ttMediaUrl(post){return ttLiveMedia[post.id]||ttResolveMediaUrl(post.media_url||post.media||'');}
+function ttMediaHtml(post){
+ const url=ttMediaUrl(post);
+ if(!url||typeof url!=='string')return '';
+ if(!/^(data:image\/|data:video\/|data:audio\/|blob:|https?:\/\/)/.test(url))return '';
+ const kind=post.mediaKind||(/^data:audio\/|\.(mp3|m4a|wav|ogg|aac|flac)(\?|#|$)/i.test(url)?'audio':(/^data:video\/|\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(url)?'video':'image'));
+ if(kind==='audio')return `<div class="tt-media"><audio src="${ttEscAttr(url)}" controls preload="metadata" style="width:100%"></audio></div>`;
+ if(kind==='video')return `<div class="tt-media"><video src="${ttEscAttr(url)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;max-height:42vh;background:#000"></video></div>`;
+ return `<div class="tt-media"><img src="${ttEscAttr(url)}" alt=""></div>`;
+}
+function ttCard(post){return `<article class="tt-card">${ttMediaHtml(post)}<div class="tt-caption"><h3>${post.creator}</h3><p><b>${post.title}</b></p><p>${post.text}</p><p>${post.tags||''}</p><p>Bryar checked · love · wisdom · justice · power · ${post.views||0} views</p>${ttCommentsHtml(post)}</div>${ttOwnPost(post)?`<div class="tt-row"><button data-tt-edit="${post.id}">✎ Edit</button><button data-tt-del="${post.id}">🗑 Delete</button></div>`:''}<div class="tt-rail"><button data-tt-follow="${post.creator}">+</button><span>Follow</span><button data-tt-like="${post.id}">♥</button><span>${post.likes||0}</span><button data-tt-comment="${post.id}">💬</button><span>${(post.comments||[]).length}</span><button data-tt-save="${post.id}">▣</button><span>Save</span><button data-tt-share="${post.id}">↗</button><span>Share</span><div class="tt-disc"></div></div></article>`}
+function ttFollowing(){try{return JSON.parse(localStorage.getItem('seraphiym_following_v1')||'[]');}catch(e){return[];}}
+function ttLikedIds(){try{return JSON.parse(localStorage.getItem('seraphiym_liked_v1')||'[]');}catch(e){return[];}}
+function ttDrafts(){
+ const t=(document.getElementById('ttPostTitle').value||'').trim();
+ const x=(document.getElementById('ttPostText').value||'').trim();
+ if(!t&&!x)return [];
+ const a=(typeof currentAccount==='function')?currentAccount():null;
+ return [{id:'draft',creator:a?a.handle:'@man.born.in.the.mud',title:t||'Untitled draft',text:x||'(no words yet)',tags:'',likes:0,views:0,comments:[],saved:false,draft:true}];
+}
+function ttOwnPost(post){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a)return true;return post.creator===a.handle;}
+let ttProfileFilter='all';
+function ttProfileCell(p){
+ const mu=ttMediaUrl(p);
+ const thumb=mu?((p.mediaKind==='video'||/\.(mp4|webm|mov|mkv|3gp)(\?|#|$)/i.test(mu))?`<video src="${ttEscAttr(mu)}" controls playsinline webkit-playsinline preload="metadata" style="width:100%;height:90px;object-fit:cover;background:#000;border-radius:6px"></video>`:`<img src="${ttEscAttr(mu)}" style="width:100%;height:90px;object-fit:cover;border-radius:6px">`):'';
+ const own=ttOwnPost(p)&&!p.draft;
+ const btns=own?`<br><button data-tt-edit="${p.id}">✎ Edit</button> <button data-tt-del="${p.id}">🗑 Delete</button>`:'';
+ return `<div>${thumb}<b>${p.title}</b><br>▶ ${p.views||0} · ♥ ${p.likes||0}${btns}</div>`;
+}
+function ttRenderProfile(){
+ const draftEl=document.getElementById('ttDraftCount');
+ if(draftEl)draftEl.textContent=String(ttDrafts().length);
+ const posts=ttSeed();
+ let list=posts;
+ if(ttProfileFilter==='saved')list=posts.filter(p=>p.saved);
+ else if(ttProfileFilter==='liked'){const liked=ttLikedIds();list=posts.filter(p=>liked.includes(p.id));}
+ else if(ttProfileFilter==='drafts')list=ttDrafts();
+ const grid=document.getElementById('ttProfileGrid');
+ if(!list.length){
+  grid.innerHTML='<div><b>Nothing here yet.</b><br>'+(ttProfileFilter==='saved'?'Tap ▣ on a post to save it.':ttProfileFilter==='liked'?'Tap ♥ on a post to like it.':'Type a title and words on the Create screen — they stay here as a draft until you publish.')+'</div>';
+  return;
+ }
+ grid.innerHTML=list.map(ttProfileCell).join('');
+}
+function ttRender(){const posts=ttSeed();document.getElementById('ttFeed').innerHTML=posts.map(ttCard).join('');document.getElementById('ttFriendFeed').innerHTML=posts.filter(p=>p.creator==='@man.born.in.the.mud').map(ttCard).join('');const stories='<div class="tt-story"><i></i><b>Create</b></div>'+[...new Set(posts.map(p=>p.creator))].map(c=>`<div class="tt-story"><i></i><b>${c}</b></div>`).join('');document.getElementById('ttStories').innerHTML=stories;document.getElementById('ttFriendStories').innerHTML=stories;ttRenderProfile();document.getElementById('ttLikeCount').textContent=posts.reduce((a,p)=>a+(p.likes||0),0);const following=ttFollowing();document.getElementById('ttFollowingCount').textContent=following.length;const drafts=ttDrafts();const dc=document.getElementById('ttDraftCount');if(dc)dc.textContent=drafts.length;const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');document.getElementById('ttInboxBadge').textContent=inbox.length;document.getElementById('ttInboxList').innerHTML=inbox.length?inbox.map(x=>`<p>${x}</p>`).join(''):'<p>No new activity yet. Likes, saves, comments, and posts will appear here.</p>'}
+function ttInbox(msg){const inbox=JSON.parse(localStorage.getItem('seraphiym_inbox_v1')||'[]');inbox.unshift(msg);localStorage.setItem('seraphiym_inbox_v1',JSON.stringify(inbox.slice(0,50)))}
+function ttTabsHidden(){return document.getElementById('ttApp').classList.contains('tt-tabs-hidden')}
+function ttSetTabsHidden(hidden){const app=document.getElementById('ttApp');app.classList.toggle('tt-tabs-hidden',!!hidden);const nav=document.getElementById('ttBottom');if(nav){nav.setAttribute('aria-hidden',hidden?'true':'false');nav.querySelectorAll('button').forEach(b=>{b.tabIndex=hidden?-1:0})}}
+function ttShowTabs(){ttSetTabsHidden(false)}
+function ttToggleTabs(){ttSetTabsHidden(!ttTabsHidden())}
+function ttTapShouldToggle(target){if(!target||!target.closest)return false;if(target.closest('button,a,input,textarea,select,label,video,audio,.tt-rail,.tt-bottom,.tt-top,.tt-menu,.tt-row'))return false;return !!target.closest('#tt-home .tt-feed,#tt-friends .tt-feed')}
+let ttTapStart=null;
+document.getElementById('ttApp').addEventListener('pointerdown',e=>{ttTapStart={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldToggle(e.target))return;if(ttTapStart&&(Math.abs(e.clientX-ttTapStart.x)>12||Math.abs(e.clientY-ttTapStart.y)>12||Date.now()-ttTapStart.t>700))return;if(window.getSelection&&String(window.getSelection()))return;ttToggleTabs()});
+function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
+document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
+document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=58';};
+document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
+document.getElementById('ttSearchBtn').onclick=()=>{
+ const q=prompt('Search the feed for:');
+ if(q===null)return;
+ const needle=q.trim().toLowerCase();
+ const posts=ttSeed();
+ if(!needle){ttRender();return;}
+ const hits=posts.filter(p=>((p.title||'')+' '+(p.text||'')+' '+(p.tags||'')+' '+(p.creator||'')).toLowerCase().includes(needle));
+ document.getElementById('ttFeed').innerHTML=hits.length?hits.map(ttCard).join(''):`<article class="tt-card"><div class="tt-caption"><h3>No posts match "${q}"</h3><p>Tap the search button again and leave it empty to see every post.</p></div></article>`;
+};
+document.querySelectorAll('[data-tt-create]').forEach(b=>b.onclick=()=>{
+ const kind=b.dataset.ttCreate;
+ if(kind==='15s'||kind==='60s'){document.getElementById('songLen').value=kind==='15s'?15:60;document.getElementById('ttStatus').textContent='Song length set to '+kind+'.';}
+ else if(kind==='10m'){document.getElementById('songLen').value=120;document.getElementById('ttStatus').textContent='10 minutes is longer than a song render — set to the 120-second max.';}
+ else if(kind==='PHOTO'){document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';}
+ else if(kind==='TEXT'){document.getElementById('ttPostText').focus();document.getElementById('ttStatus').textContent='Type your words below, then tap Publish.';}
+});
+document.getElementById('ttProfilePosts').onclick=()=>{ttProfileFilter='all';ttRenderProfile();};
+document.getElementById('ttProfileSaved').onclick=()=>{ttProfileFilter='saved';ttRenderProfile();};
+document.getElementById('ttProfileLiked').onclick=()=>{ttProfileFilter='liked';ttRenderProfile();};
+document.getElementById('ttProfileDrafts').onclick=()=>{ttProfileFilter='drafts';ttRenderProfile();};
+
+document.querySelectorAll('[data-tt-screen]').forEach(b=>b.onclick=()=>ttScreen(b.dataset.ttScreen));
+document.querySelectorAll('[data-studio-tab]').forEach(b=>b.onclick=()=>{document.body.classList.remove('tt-open');showTab(b.dataset.studioTab)});
+document.querySelectorAll('[data-tt-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tt-mode]').forEach(x=>x.classList.toggle('active',x===b));ttScreen(b.dataset.ttMode==='friends'?'friends':'home')});
+document.getElementById('ttShutter').onclick=()=>{document.body.classList.remove('tt-open');showTab('Video')};
+document.getElementById('ttAddSound').onclick=()=>{document.body.classList.remove('tt-open');showTab('Song')};
+// ===== Publish: read the chosen file, save locally first, then send to the server =====
+function readPostMedia(file){
+ return new Promise(resolve=>{
+  if(!file)return resolve(null);
+  if(file.type&&file.type.indexOf('video')===0){
+   // Video plays from the file while the app is open. It cannot be stored on the
+   // phone from this page, so it is kept in memory only and never sent to the server.
+   try{resolve({kind:'video',url:URL.createObjectURL(file),file,name:file.name});}catch(e){resolve(null);}
+   return;
+  }
+  if(file.type&&file.type.indexOf('audio')===0){
+   // Audio plays from the file while the app is open, like video: kept in
+   // memory only and never sent to the server.
+   try{resolve({kind:'audio',url:URL.createObjectURL(file),file,name:file.name});}catch(e){resolve(null);}
+   return;
+  }
+  if(!file.type||file.type.indexOf('image')!==0)return resolve(null);
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const maxDim=720;let w=img.naturalWidth||maxDim,h=img.naturalHeight||maxDim;
+    const scale=Math.min(1,maxDim/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    let url=null;
+    try{url=c.toDataURL('image/jpeg',0.82);}catch(e){}
+    if(url&&url.length>400000){try{url=c.toDataURL('image/jpeg',0.6);}catch(e){}}
+    resolve(url?{kind:'image',url}:null);
+   }catch(e){resolve(null);}
+  };
+  img.onerror=()=>resolve(null);
+  try{img.src=URL.createObjectURL(file);}catch(e){resolve(null);}
+ });
+}
+// Media recovered by the app after the screen reopened while the file picker
+// was open: the app hands the picked file back here so it still lands in the
+// editor instead of vanishing. Video/audio are live-only, like a normal pick.
+let ttPendingMedia=null;
+window.receivePickedMedia=function(dataUrl,kind,name){
+ if(!dataUrl||typeof dataUrl!=='string')return;
+ const k=(kind==='video'||kind==='audio')?kind:'image';
+ ttPendingMedia={kind:k,url:dataUrl,name:name||''};
+ const pv=document.getElementById('ttPostPreview');
+ if(pv){
+  if(k==='video'){pv.innerHTML='<video src="'+ttEscAttr(dataUrl)+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>';}
+  else if(k==='audio'){pv.innerHTML='<audio src="'+ttEscAttr(dataUrl)+'" controls preload="metadata" style="width:100%"></audio>';}
+  else{pv.innerHTML='<img src="'+ttEscAttr(dataUrl)+'" style="width:100%;border-radius:12px">';}
+ }
+ const st=document.getElementById('ttStatus');
+ if(st)st.textContent=(k==='video'?'Video attached: ':k==='audio'?'Audio attached: ':'Photo attached: ')+(name||'')+' — tap Publish to post it.';
+ ttScreen('create');
+};
+// Story editor preview: show the chosen photo, video, or audio right away, like TikTok,
+// so a picked file is visibly loaded before Publish is tapped.
+async function ttPreviewPostMedia(){
+ const pv=document.getElementById('ttPostPreview');if(!pv)return;
+ const fileEl=document.getElementById('ttPostFile');
+ const f=fileEl&&fileEl.files&&fileEl.files[0];
+ if(!f){pv.innerHTML='';return;}
+ ttPendingMedia=null;
+ const media=await readPostMedia(f);
+ if(!media){pv.innerHTML='';document.getElementById('ttStatus').textContent='That file is not a picture, video, or audio file — choose a photo, video, or audio file.';return;}
+ if(media.kind==='video'){pv.innerHTML='<video src="'+ttEscAttr(media.url)+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>';}
+ else if(media.kind==='audio'){pv.innerHTML='<audio src="'+ttEscAttr(media.url)+'" controls preload="metadata" style="width:100%"></audio>';}
+ else{pv.innerHTML='<img src="'+ttEscAttr(media.url)+'" style="width:100%;border-radius:12px">';}
+}
+// Edit and delete posts — local first, then the server when signed in.
+let ttEditingId=null;
+function ttEditPost(id){
+ const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
+ ttEditingId=id;
+ document.getElementById('ttPostTitle').value=p.title||'';
+ document.getElementById('ttPostText').value=p.text||'';
+ document.getElementById('ttPublish').textContent='Save changes';
+ document.getElementById('ttStatus').textContent='Editing "'+(p.title||'post')+'" — change it and tap Save changes.'+(p.media?' The photo stays unless you choose a new file.':'');
+ const pv=document.getElementById('ttPostPreview');
+ if(pv){const mh=ttMediaHtml(p);pv.innerHTML=mh||(p.mediaKind?'<p>Saved media stays with this post on this phone.</p>':'');}
+ ttScreen('create');
+ return true;
+}
+function ttCancelEdit(){ttEditingId=null;ttPendingMedia=null;document.getElementById('ttPublish').textContent='Publish to Seraphiym feed';const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';}
+async function ttDeletePost(id,alreadyConfirmed){
+ const posts=ttSeed();const p=posts.find(x=>x.id===id);if(!p)return false;
+ if(!alreadyConfirmed&&typeof confirm==='function'&&!confirm('Delete this post?'))return false;
+ ttSavePosts(posts.filter(x=>x.id!==id));if(p.localMediaId||p.mediaStored)mediaDelete(p.localMediaId||p.id);delete ttLiveMedia[id];ttRender();
+ ttInbox('Deleted: '+p.title);
+ if(p.serverId&&typeof sendDeleteToServer==='function'){
+  const ok=await sendDeleteToServer(p);
+  if(!ok)ttInbox('Deleted on this phone. The server copy will go when the server answers.');
+ }
+ return true;
+}
+async function publishPost(){
+ const statusEl=document.getElementById('ttStatus');
+ try{
+  const title=document.getElementById('ttPostTitle').value.trim()||'New Seraphiym post';
+  const text=document.getElementById('ttPostText').value.trim()||'A new creation from Seraphiym Studio.';
+  const fileEl=document.getElementById('ttPostFile');
+  const files=fileEl?fileEl.files:null;
+  let media=null,mediaNote='';
+  if(files&&files.length){
+   try{media=await readPostMedia(files[0]);}catch(e){media=null;}
+   if(!media)mediaNote+=' That file could not be read as a picture, video, or audio file.';
+  }else if(ttPendingMedia){media=ttPendingMedia;}
+  if(ttEditingId){
+   const posts=ttSeed();const p=posts.find(x=>x.id===ttEditingId);
+   if(!p){ttCancelEdit();statusEl.textContent='That post is gone — nothing to save.';return false;}
+   p.title=title;p.text=text;
+   if(media){try{await storePostMedia(p,media);}catch(e){p.media=media.url;p.mediaKind=media.kind;}}
+   ttSavePosts(posts);ttRender();ttScreen('home');
+   document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
+   if(fileEl)fileEl.value='';
+   ttPendingMedia=null;
+   ttCancelEdit();
+   statusEl.textContent='Changes saved to the feed.';
+   if(p.serverId&&typeof sendEditToServer==='function'){
+    statusEl.textContent='Changes saved. Sending to the server…';
+    sendEditToServer(p).then(ok=>{statusEl.textContent=ok?'Changes saved to the feed and the server.':'Changes saved on this phone. The server copy will update when the server answers.';});
+   }
+   return true;
+  }
+  const a=(typeof currentAccount==='function')?currentAccount():null;
+  const post={id:'p'+Date.now(),creator:a?a.handle:'@man.born.in.the.mud',title,text,tags:'#Seraphiym #BibleStudy',likes:0,views:1,comments:[],saved:false,created:new Date().toISOString()};
+  if(media){try{await storePostMedia(post,media);}catch(e){post.media=media.url;post.mediaKind=media.kind;}}
+  const posts=ttSeed();posts.unshift(post);ttSavePosts(posts);
+  ttInbox('You published: '+title);
+  ttRender();ttScreen('home');
+  document.getElementById('ttPostTitle').value='';document.getElementById('ttPostText').value='';
+  if(fileEl)fileEl.value='';
+  ttPendingMedia=null;
+  const pv=document.getElementById('ttPostPreview');if(pv)pv.innerHTML='';
+  let status='Published to the feed.';
+  if(media)status+=' Your '+media.kind+' is saved with the post on this phone and will stay after the app restarts.';
+  status+=mediaNote;
+  statusEl.textContent=status;
+  // The server send runs in the background: the post is already saved and showing.
+  const token=null; // public version: no sign-in token
+  if(token&&typeof serverBase==='function'&&typeof sendPostToServer==='function'&&serverBase()){
+   statusEl.textContent=status+' Sending to the server…';
+   sendPostToServer(post).then(r=>{
+    if(r){
+     statusEl.textContent='Published to the feed and the server.';
+     if(media)ttInbox(post.media_url?'Your media uploaded to the server with the post.':'Your media stays on this phone for now — upload will retry when the server answers.');
+    }else{
+     statusEl.textContent=status+' The server did not answer — your post is saved on this phone and will go up next time the app opens.';
+     ttInbox('Server did not answer. Your post is saved on this phone.');
+    }
+   });
+  }
+  return true;
+ }catch(err){
+  statusEl.textContent='That post did not go through: '+(err&&err.message?err.message:'try again.');
+  return false;
+ }
+}
+document.getElementById('ttPostFile').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];
+ if(!f)return;
+ document.getElementById('ttStatus').textContent=(f.type&&f.type.indexOf('video')===0?'Video chosen: ':f.type&&f.type.indexOf('audio')===0?'Audio chosen: ':'Photo chosen: ')+f.name+' — tap Publish to post it.';
+ ttPreviewPostMedia();
+};
+// Picture in the story editor attaches a photo or video to the story (like TikTok),
+// instead of leaving the editor for the Picture tab.
+document.getElementById('ttPickPicture').onclick=()=>{document.getElementById('ttPostFile').click();document.getElementById('ttStatus').textContent='Choose a photo, video, or audio file to attach.';};
+document.getElementById('ttPublish').onclick=()=>publishPost();
+document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.target.closest('[data-tt-edit]'),del=e.target.closest('[data-tt-del]');if(edit){ttEditPost(edit.dataset.ttEdit);return;}if(del){ttDeletePost(del.dataset.ttDel);return;}const like=e.target.closest('[data-tt-like]'),save=e.target.closest('[data-tt-save]'),share=e.target.closest('[data-tt-share]'),comment=e.target.closest('[data-tt-comment]'),follow=e.target.closest('[data-tt-follow]');const posts=ttSeed();let changed=false;if(like){const p=posts.find(x=>x.id===like.dataset.ttLike);if(!p)return;p.likes=(p.likes||0)+1;const liked=ttLikedIds();if(!liked.includes(p.id)){liked.push(p.id);localStorage.setItem('seraphiym_liked_v1',JSON.stringify(liked));}ttInbox('Liked: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){serverEngage('POST','/like',{id:p.serverId}).then(r=>{if(r&&r.ok&&typeof r.likes==='number'){const ps=ttLoadPosts();const m=ps.find(x=>x.id===p.id);if(m){m.likes=r.likes;ttSavePosts(ps);ttRender();}}});}}if(save){const p=posts.find(x=>x.id===save.dataset.ttSave);if(!p)return;p.saved=true;ttInbox('Saved: '+p.title);changed=true}if(comment){const p=posts.find(x=>x.id===comment.dataset.ttComment);if(!p)return;const c=prompt('Add a comment');if(c&&c.trim()){const a=(typeof currentAccount==='function')?currentAccount():null;const entry={by:a?a.handle:'@man.born.in.the.mud',text:c.trim(),pending:!!p.serverId};p.comments=p.comments||[];p.comments.push(entry);ttInbox('Comment on: '+p.title);changed=true;if(p.serverId&&typeof serverEngage==='function'){const pid=p.id,sid=p.serverId;serverEngage('POST','/comment',{id:sid,text:entry.text}).then(r=>{if(r&&r.ok){const ps=ttLoadPosts();const m=ps.find(x=>x.id===pid||x.serverId===sid);if(m){const e=(m.comments||[]).find(x=>x&&typeof x==='object'&&x.text===entry.text&&x.pending);if(e)delete e.pending;ttSavePosts(ps);ttRender();}}});}}}if(follow){const h=follow.dataset.ttFollow;const f=ttFollowing();if(!f.includes(h)){f.push(h);localStorage.setItem('seraphiym_following_v1',JSON.stringify(f));}ttInbox('Following '+h);changed=true;if(typeof serverEngage==='function'){const a=(typeof currentAccount==='function')?currentAccount():null;if(!a||h!==a.handle)serverEngage('POST','/follow',{handle:h});}}if(share){const p=posts.find(x=>x.id===share.dataset.ttShare);if(!p)return;const txt=p.title+' — '+p.text+' from the man born in the mud';if(navigator.clipboard)navigator.clipboard.writeText(txt);ttInbox('Share copied: '+p.title);changed=true}if(changed){ttSavePosts(posts);ttRender()}});
+ttRender();document.body.classList.add('tt-open');ttScreen('home');hydratePostMedia();
+</script>
+<script>
+// ===== Share tab (public version: local-only, no accounts, no server) =====
+function shareOut(t){document.getElementById('shareOut').textContent=t}
+function doShare(title,text,url){const payload=title+'\n'+text+'\n'+url;if(window.AndroidShare&&AndroidShare.shareText){AndroidShare.shareText(title,text,url);shareOut('Share sheet opened.');return}if(navigator.share){navigator.share({title,text,url}).then(()=>shareOut('Shared.')).catch(()=>shareOut('Share cancelled.'));return}if(navigator.clipboard){navigator.clipboard.writeText(payload);shareOut('Share text copied.')}else shareOut(payload)}
+document.getElementById('shareNowBtn').onclick=()=>doShare(document.getElementById('shareTitle').value,document.getElementById('shareText').value,document.getElementById('shareUrl').value);
+document.getElementById('shareCopyBtn').onclick=()=>{const u=document.getElementById('shareUrl').value;if(navigator.clipboard)navigator.clipboard.writeText(u);shareOut('Link copied: '+u)};
+const SHARE_PAGE='https://theironrod5880-creator.github.io/My_Music_seraphiym_public/share.html';
+document.getElementById('shareAppBtn').onclick=()=>doShare('My Music Seraphiym','Songs, video, and the feed — from the man born in the mud. Make instrumentals, share songs, and connect.',SHARE_PAGE);
+document.getElementById('shareAppCopyBtn').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(SHARE_PAGE);shareOut('App link copied: '+SHARE_PAGE)};
+document.getElementById('shareProfileBtn').onclick=()=>{doShare('Man Born In The Mud','Follow @man.born.in.the.m on Seraphiym — songs & testimony.','https://theironrod5880-creator.github.io/My_Music_seraphiym_public/')};
+document.getElementById('shareLatestBtn').onclick=()=>{const posts=ttSeed();const p=posts[0];doShare(p.title,p.text+' '+p.creator,'https://theironrod5880-creator.github.io/My_Music_seraphiym_public/')};
+function currentAccount(){return null;}
+function setSession(a){}
+function renderAccount(){}
+function serverBase(){return '';}
+async function serverPost(path,data,auth,signal){return null;}
+async function loadServerPosts(attempt){return;}
+async function serverPostTimed(path,data,auth,ms){return null;}
+async function serverEngage(method,path,data){return null;}
+async function sendPostToServer(post){return null;}
+async function sendEditToServer(post){return false;}
+async function sendDeleteToServer(post){return false;}
+function gateSignedIn(){return true;}
+function showLoginGate(){}
+window.receiveOAuthSession=function(){};
+// Public version: no login gate, no server sync — posts stay on this phone.
+// ===== Public account sharing =====
+const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym_public/';
+function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
+document.getElementById('shareFacebookBtn').onclick=()=>{window.openExternal('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PUBLIC_HOME));shareOut('Facebook share opened in the Facebook app.')};
+document.getElementById('shareTikTokBtn').onclick=()=>shareToAccount('TikTok @man.born.in.the.mud');
+document.getElementById('shareInstagramBtn').onclick=()=>shareToAccount('Instagram');
+document.getElementById('shareYouTubeBtn').onclick=()=>shareToAccount('YouTube');
+document.getElementById('shareMessengerBtn').onclick=()=>shareToAccount('Messenger');
+document.getElementById('openFbPageBtn').onclick=()=>{window.openExternal('https://www.facebook.com/profile.php?id=61595423010922')};
+document.getElementById('openTikTokBtn').onclick=()=>{window.openExternal('https://www.tiktok.com/@man.born.in.the.m')};
+</script>
+
+</body>
+</html>

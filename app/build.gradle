@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.seraphiym.studio'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.seraphiym.mymusic.pub'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+tasks.register('decodeIcons') {
+    doLast {
+        ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'].each { d ->
+            def b64 = file("$rootDir/icon-src/ic_launcher-${d}.b64").text.trim()
+            def bytes = b64.decodeBase64()
+            def dir = file("$projectDir/src/main/res/mipmap-${d}")
+            dir.mkdirs()
+            new File(dir, 'ic_launcher.png').bytes = bytes
+            new File(dir, 'ic_launcher_round.png').bytes = bytes
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'decodeIcons' }

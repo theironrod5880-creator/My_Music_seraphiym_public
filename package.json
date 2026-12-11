@@ -1,0 +1,8 @@
+{
+  "name": "my-music-seraphiym",
+  "private": true,
+  "scripts": {},
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Music Seraphiym — Studio + Public Feed</title>
+<title>My Music Seraphiym</title>
 <style>
 :root{--bg:#10131c;--panel:#1b2133;--panel2:#232c45;--gold:#e6b94f;--cream:#f5efe0;--muted:#aab3c5;--line:#39415e;--on:#e6b94f;--off:#2b3350;--now:#7dd3fc}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--cream)}
@@ -128,9 +128,9 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 </script>
 </head>
 <body>
-<div id="ttApp" aria-label="Seraphiym public feed">
-  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-studio-door" data-studio-tab="Instrumental">Make music</button><button class="tt-search" id="ttSearchBtn">⌕</button><button id="ttMenuBtn">☰</button></div>
-  <div class="tt-menu" id="ttMenu"><b>Tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Browser">Your QR code / Browser</button><b>Creation tools</b><button id="openFullStudioBtn">Seraphiym Studio 7.0</button><button data-studio-tab="Instrumental">Instrumental Studio</button><button id="ttClose">Open full studio</button></div>
+<div id="ttApp" aria-label="Seraphiym feed">
+  <div class="tt-top"><b>LIVE</b><button data-tt-mode="following">Following</button><button data-tt-mode="foryou" class="active">For You</button><button data-tt-mode="friends">Friends</button><button class="tt-studio-door" data-studio-tab="Instrumental">Make music</button><button class="tt-search" id="ttSearchBtn">⌕ Search</button><button id="ttMenuBtn">☰ Menu</button></div>
+  <div class="tt-menu" id="ttMenu"><b>Tools</b><button data-tt-screen="inbox">Activity center</button><button data-studio-tab="Browser">Browser</button><b>Creation tools</b><button id="openFullStudioBtn">Seraphiym Studio</button><button data-studio-tab="Instrumental">Instrumental Studio</button><button id="ttClose">Bryar &amp; the stations</button></div>
   <section class="tt-screen active" id="tt-home"><div class="tt-stories" id="ttStories"></div><div class="tt-feed" id="ttFeed"></div></section>
   <section class="tt-screen" id="tt-friends"><div class="tt-stories" id="ttFriendStories"></div><div class="tt-feed" id="ttFriendFeed"></div></section>
   <section class="tt-screen" id="tt-create"><div class="tt-camera"><button id="ttAddSound">♪ Add sound</button><div class="tt-row"><button data-tt-create="15s">15s</button><button data-tt-create="60s">60s</button><button data-tt-create="10m">10m</button><button data-tt-create="PHOTO">PHOTO</button><button data-tt-create="TEXT">TEXT</button></div><button class="tt-shutter" id="ttShutter" aria-label="Create"></button><b>CAMERA · TRENDS · LIVE</b></div><div class="tt-panel"><h3>Add to Story</h3><div class="tt-row"><button data-studio-tab="Song">Text / Song</button><button data-studio-tab="Video">Drafts / Video</button><button id="ttPickPicture">Media</button><button data-studio-tab="Instrumental">Instrumental</button></div><input class="tt-input" id="ttPostTitle" placeholder="Post title"><textarea class="tt-input" id="ttPostText" placeholder="Write your testimony, song note, or study note"></textarea><input class="tt-input" id="ttPostFile" type="file" accept="image/*,video/*,audio/*"><div id="ttPostPreview"></div><button id="ttPublish">Publish to Seraphiym feed</button><p id="ttStatus"></p></div></section>
@@ -1331,7 +1331,7 @@ document.getElementById('recBtn').onclick=async()=>{
 };
 document.getElementById('playVoiceBtn').onclick=()=>{if(voiceURL){ensureStreamAudio();voiceEl.currentTime=0;voiceEl.play();}};
 document.getElementById('ttsBtn').onclick=()=>{const t=document.getElementById('ttsText').value.trim();if(t){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}};
-// Public version: no AI provider, no key entry, no server AI call.
+// This app: no AI provider, no key entry, no server AI call.
 // The script / song-lines / edit-plan templates below are plain local text.
 function aiScriptText(t){return `VIDEO SCRIPT — ${t}\n\nOpening (0:00): "This is ${t}."\nScene 1: Show the strongest picture first. Say what it is and why it matters.\nScene 2: Tell the hard part plainly — what happened, in order.\nScene 3: Show the turning point. One clear sentence.\nClosing: End with the lesson and one line people will remember.\n\nTip: record the voiceover, add your music low under it, export.`;}
 function aiSongText(t){return `SONG LINES — ${t}\n\nVerse: I walked through ${t} with nothing in my hands\nChorus: But I am still standing, and I know where I stand\nBridge: Every scar tells the truth, every step was planned\nOutro: hum the chorus soft and let it fade.`;}
@@ -1650,7 +1650,7 @@ function bryarAct(cmd){
  try{
   // help — the full list, grouped by tool
   if(c.includes('what can you do')||c==='help'||c.includes('show commands')||c.includes('list commands')){return 'Here is everything I can run, in plain words.\nInstrumental (I have full access to the music maker): create an instrumental, play/stop/save instrumental, export WAV, copy Suno sheet, music setup, set style southern/porch/gospel/hip-hop, set mood sad/joyful/solemn/triumphant/calm/driving, tempo 120, key D minor, length short/standard/long, sections intro verse chorus outro. Instruments I can add or remove: kick, snare, hat, bass, banjo, piano, electric guitar, acoustic guitar, boot stomp, drums, saxophone, tuba, fiddle, violin, flute, harmonica, slide guitar — say: add saxophone, remove the fiddle, turn the tuba up.\nMusic: make it sad / joyful / solemn / triumphant / calm / driving, slow down, speed up, play a melody, build the full song, make a song about ..., save this song, stop the music.\nVocals: sing my song, sing the lyrics, sing it higher / lower / slower / faster, verify my voice, sing it in my voice, record my vocals over this instrumental, play the vocals with the instrumental, stop the vocals, make the Suno sheet for real sung vocals.\nSong: write lyrics, set the title to ..., set the lyrics to ..., create song, build style, choose a song file, choose a lyrics file, browse files, use file title, search songs for ..., search lyrics for ..., play my song, make a script, make song lines, make an edit plan, make a script, make song lines, make an edit plan\nVideo: play my video, export my video, stop the video, add clips, wide video, tall video, set the video title to ..., video brighter, video darker, add my instrumental under the video, music volume 60.\nPicture: load a picture, brighter, darker, crop square / tall / wide, black and white, turn the picture, flip the picture, warmer, cooler, more color, less color, more contrast, less contrast, put words on the picture ..., save picture.\nVoice: speak ..., record my voice, stop recording, hear my recording, voice volume 90.\nTasks: task ..., show my tasks.\nBrowser: browse ..., open browser, go back, go forward, reload the page.\nShare: share this app, copy the app link, share my profile, share the latest post, share now, share on Facebook / TikTok / Instagram / YouTube / Messenger, open the 5880 page, open TikTok.\nFeed: open the feed, open the studio, show my profile, show my inbox, show my friends, publish my post, like the first post, save the first post, edit my latest post, delete my latest post.\nTabs: open Instrumental, Song, Video, Picture, Voice, Browser, Share.';}
-  if(c.includes('use muse')||c.includes('use gemini')||c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')||c==='muse'||c==='gemini'){return 'This public version has no AI chat built in — use the Instrumental Studio, Song Studio, and Video Studio on this phone.';}
+  if(c.includes('use muse')||c.includes('use gemini')||c.includes('ai provider')||c.includes('which ai')||c.includes('ai status')||c.includes('who is the ai')||c==='muse'||c==='gemini'){return 'Bryar online runs with your own key — Gemini, DeepSeek, Claude, or custom. Open Profile, then Seraphiym Key, or AI Tools to paste a key. It stays on this phone.';}
   if(c.includes('music setup')||c.includes('what instruments')||c.includes('current setup')||c.includes('instrument list')){bryarGo('Instrumental');return bryarMusicSetup();}
   if(c.includes('export wav')||c.includes('export the wav')||c.includes('export instrumental')){bryarGo('Instrumental');exportInstrumentalWav().catch(e=>instStatus('WAV export failed: '+e.message));return 'Exporting your instrumental as WAV — check Downloads.';}
   if(c.startsWith('set style')||c.startsWith('style ')){const st=(c.includes('open')||c.includes('blank')||c.includes('none')||c.includes('no preset'))?'':c.includes('porch')?'porch':c.includes('gospel')?'gospel':c.includes('hip')?'hiphop':(c.includes('southern')||c.includes('gothic'))?'southern':null;if(st===null)return 'Presets: open (no preset), southern, porch, gospel, hip-hop. Your style prompt stays your own words either way.';bryarSet('instStyleSelect',st);bryarGo('Instrumental');return 'Style set to '+document.getElementById('instStyleSelect').selectedOptions[0].textContent+'. Say: create an instrumental.';}
@@ -1812,14 +1812,14 @@ function bryarAct(cmd){
   if(c.includes('show my profile')){document.body.classList.add('tt-open');ttRender();ttScreen('profile');return 'Your profile is open.';}
   if(c.includes('show my inbox')){document.body.classList.add('tt-open');ttRender();ttScreen('inbox');return 'Your inbox is open.';}
   if(c.includes('show my friends')){document.body.classList.add('tt-open');ttRender();ttScreen('friends');return 'Friends is open.';}
-  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=58';return 'Seraphiym Studio is open.';}
+  if(c.includes('open the studio')||c.includes('close the feed')||c.includes('show the studio')||c.includes('open seraphiym studio')){window.location.href='studio.html?v=14';return 'Seraphiym Studio is open.';}
   if(c.includes('publish my post')||c.includes('publish this post')||c.includes('publish the post')){bryarClick('ttPublish');return 'Published to the feed.';}
   if(c.includes('edit my latest post')||c.includes('edit the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';ttEditPost(p.id);return 'Editing your latest post: '+p.title+'.';}
   if(c.includes('delete my latest post')||c.includes('delete the latest post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';if(typeof confirm==='function'&&!confirm('Delete "'+p.title+'"?'))return 'Left it alone.';ttDeletePost(p.id,true);return 'Deleted your latest post: '+p.title+'.';}
   if(c.includes('like the first post')){const p=bryarLike(0);return p?('Liked the first post: '+p.title+'.'):'No posts yet.';}
   if(c.includes('save the first post')){const posts=ttSeed();const p=posts[0];if(!p)return 'No posts yet.';p.saved=true;ttSavePosts(posts);ttRender();ttInbox('Saved: '+p.title);return 'Saved the first post: '+p.title+'.';}
   // accounts — public version has no sign-in
-  if(c.includes('who am i')||c.includes('am i signed in')||c.includes('sign out')||c.includes('log out')||c.includes('open accounts')||c.includes('save the server address')){return 'This public version has no sign-in — posts you make stay on this phone.';}
+  if(c.includes('who am i')||c.includes('am i signed in')||c.includes('sign out')||c.includes('log out')||c.includes('open accounts')||c.includes('save the server address')){return 'This app has no sign-in — posts you make stay on this phone.';}
   // share
   if(c.includes('share this app')){bryarClick('shareAppBtn');return 'Share sheet for the app is open.';}
   if(c.includes('copy the app link')){bryarClick('shareAppCopyBtn');return 'App link copied.';}
@@ -1833,16 +1833,16 @@ function bryarAct(cmd){
   if(c.includes('open the 5880 page')||c.includes('open facebook page')){bryarClick('openFbPageBtn');return 'Opening the 5880 concepts Page.';}
   if(c.includes('open tiktok')){bryarClick('openTikTokBtn');return 'Opening your TikTok profile.';}
   if(c.includes('share now')){bryarClick('shareNowBtn');return 'Sharing now.';}
-  // aegis — removed in the public version
-  if(c.includes('aegis')||c.includes('show the ledger')||c.includes('repo ledger')||c.includes('show storage')||c.includes('local storage')){return 'That tool is not in the public version.';}
+  // aegis — not in this app
+  if(c.includes('aegis')||c.includes('show the ledger')||c.includes('repo ledger')||c.includes('show storage')||c.includes('local storage')){return 'That tool is not in this app.';}
   // browser
   if(c.startsWith('browse ')){bryarGo('Browser');brOpen(cmd.slice(7).trim());return 'Browser open.';}
   if(c.includes('open browser')){bryarGo('Browser');return 'Browser is open.';}
   if(c.includes('go back')){bryarClick('brBack');return 'Went back.';}
   if(c.includes('go forward')){bryarClick('brFwd');return 'Went forward.';}
   if(c.includes('reload the page')){bryarClick('brReload');return 'Page reloaded.';}
-  // vaults — removed in the public version
-  if(c.includes('safe harbor')||c.startsWith('file ')||c.includes('open vaults')||c.includes('go to vaults')||c.includes('show the vaults')){return 'That tool is not in the public version.';}
+  // vaults — not in this app
+  if(c.includes('safe harbor')||c.startsWith('file ')||c.includes('open vaults')||c.includes('go to vaults')||c.includes('show the vaults')){return 'That tool is not in this app.';}
   // voice
   if(c.includes('stop recording')){if(rec&&rec.state==='recording'){bryarClick('recBtn');return 'Recording stopped.';}return 'Nothing is recording.';}
   if(c.includes('record my voice')||c.includes('record voice')){bryarGo('Voice');bryarClick('recBtn');return 'Recording — tap stop when done, or say: stop recording.';}
@@ -1888,7 +1888,7 @@ function bryarAct(cmd){
   if(c.includes('make a script')){const q=restAfter('make a script')||'my story';return aiScriptText(q);}
   if(c.includes('make song lines')){const q=restAfter('make song lines')||'my story';return aiSongText(q);}
   if(c.includes('make an edit plan')){const q=restAfter('make an edit plan')||'my story';return aiPlanText(q);}
-  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){return 'This public version has no AI chat built in — use the Instrumental Studio, Song Studio, and Video Studio on this phone.';}
+  if(c.startsWith('ask the ai ')||c.startsWith('ask ai ')){return 'Bryar online runs with your own key — Gemini, DeepSeek, Claude, or custom. Open Profile, then Seraphiym Key, or AI Tools to paste a key. It stays on this phone.';}
   if(c.includes('create song')||c.includes('make song')||c.includes('render song')){bryarGo('Song');bryarClick('renderSongBtn');return 'Singing your song — band and voice together, length set from the lyrics.';}
   if(c.includes('build style')||c.includes('style')){bryarGo('Song');bryarClick('styleBtn');return 'Style built and tempo set.';}
   if(c.startsWith('set the title to ')){bryarGo('Song');bryarSet('songTitle',restAfter('set the title to '));return 'Song title set.';}
@@ -2026,7 +2026,7 @@ picCanvas.addEventListener('pointerdown',e=>{drawing={color:document.getElementB
 picCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const r=picCanvas.getBoundingClientRect();drawing.points.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});renderPic();});
 picCanvas.addEventListener('pointerup',()=>drawing=null);
 document.getElementById('pSave').onclick=()=>{if(!picImg){picStatus('Load a picture first.');return;}renderPic();picCanvas.toBlob(b=>saveBlob(b,'seraphiym-picture.png',picStatus),'image/png');};
-// Public version: Document Tools removed.
+// This app: Document Tools removed.
 
 // ===== App shell:// ===== App shell: stationary preview, tabs, layers =====
 const previewWrap=document.getElementById('previewWrap');
@@ -2037,6 +2037,7 @@ const sections=[...document.querySelectorAll('main section.panel')];
 function sectionFor(head){return sections.find(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim()===head;});}
 const tabBar=document.getElementById('tabBar');
 function showTab(name){
+ if(!tabDefs.some(d=>d[0]===name)){return false;} // unknown station: stay put, never a blank screen
  sections.forEach(sec=>{
   const h=sec.querySelector('h2');const head=h?h.textContent.trim():'';
   const def=tabDefs.find(d=>d[0]===name);const show=def&&head===def[1];
@@ -2071,7 +2072,7 @@ renderPic=function(){
  if(layers.text&&t){pctx.font=`bold ${Math.round(H*0.06)}px Arial`;pctx.textAlign='center';pctx.fillStyle='rgba(0,0,0,.5)';const w=pctx.measureText(t).width+36;pctx.fillRect((W-w)/2,H*0.88,w,H*0.09);pctx.fillStyle='#f5efe0';pctx.fillText(t,W/2,H*0.945);}
 };
 
-// Public version: Archival Vaults and AEGIS removed.
+// This app: Archival Vaults and AEGIS removed.
 
 // ===== Bryar present on every page =====// ===== Bryar present on every page =====
 const bryarBar=document.createElement('div');bryarBar.id='bryarBar';
@@ -2258,7 +2259,7 @@ document.getElementById('ttApp').addEventListener('click',e=>{if(!ttTapShouldTog
 function ttScreen(name){ttShowTabs();document.querySelectorAll('.tt-screen').forEach(x=>x.classList.toggle('active',x.id==='tt-'+name));document.querySelectorAll('[data-tt-screen]').forEach(b=>b.classList.toggle('active',b.dataset.ttScreen===name));document.getElementById('ttMenu').classList.remove('open')}
 document.getElementById('ttOpen').onclick=()=>{ttShowTabs();document.body.classList.add('tt-open');ttRender()};
 document.getElementById('ttClose').onclick=()=>{ttShowTabs();document.body.classList.remove('tt-open')};
-document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=58';};
+document.getElementById('openFullStudioBtn').onclick=()=>{window.location.href='studio.html?v=14';};
 document.getElementById('ttMenuBtn').onclick=()=>{ttShowTabs();document.getElementById('ttMenu').classList.toggle('open')};
 document.getElementById('ttSearchBtn').onclick=()=>{
  const q=prompt('Search the feed for:');
@@ -2427,7 +2428,7 @@ async function publishPost(){
   status+=mediaNote;
   statusEl.textContent=status;
   // The server send runs in the background: the post is already saved and showing.
-  const token=null; // public version: no sign-in token
+  const token=null; // this app: no sign-in token
   if(token&&typeof serverBase==='function'&&typeof sendPostToServer==='function'&&serverBase()){
    statusEl.textContent=status+' Sending to the server…';
    sendPostToServer(post).then(r=>{
@@ -2460,7 +2461,7 @@ document.getElementById('ttApp').addEventListener('click',e=>{const edit=e.targe
 ttRender();document.body.classList.add('tt-open');ttScreen('home');hydratePostMedia();
 </script>
 <script>
-// ===== Share tab (public version: local-only, no accounts, no server) =====
+// ===== Share tab (this app: local-only, no accounts, no server) =====
 function shareOut(t){document.getElementById('shareOut').textContent=t}
 function doShare(title,text,url){const payload=title+'\n'+text+'\n'+url;if(window.AndroidShare&&AndroidShare.shareText){AndroidShare.shareText(title,text,url);shareOut('Share sheet opened.');return}if(navigator.share){navigator.share({title,text,url}).then(()=>shareOut('Shared.')).catch(()=>shareOut('Share cancelled.'));return}if(navigator.clipboard){navigator.clipboard.writeText(payload);shareOut('Share text copied.')}else shareOut(payload)}
 document.getElementById('shareNowBtn').onclick=()=>doShare(document.getElementById('shareTitle').value,document.getElementById('shareText').value,document.getElementById('shareUrl').value);
@@ -2484,7 +2485,7 @@ async function sendDeleteToServer(post){return false;}
 function gateSignedIn(){return true;}
 function showLoginGate(){}
 window.receiveOAuthSession=function(){};
-// Public version: no login gate, no server sync — posts stay on this phone.
+// This app: no login gate, no server sync — posts stay on this phone.
 // ===== Public account sharing =====
 const PUBLIC_HOME='https://theironrod5880-creator.github.io/My_Music_seraphiym_public/';
 function shareToAccount(name){doShare('My Music Seraphiym','Seraphiym is live — songs, testimony, and Bible study in one public feed. '+name,PUBLIC_HOME)}
@@ -3346,6 +3347,654 @@ async function aiBryarFallback(cmd){
  if(copy)copy.onclick=async()=>{aiSetProvider('muse');aiEl('aiOut').textContent=await aiCopyForMuse((aiEl('aiTopic')&&aiEl('aiTopic').value.trim())||'');};
  aiRefreshProvider();
 })();
+
+</script>
+<style>
+/* ===== UNIFIED-SHELL v1 — one tab language (UNIFIED-DESIGN.md) ===== */
+:root{--uni-bg:#0d0b1d;--uni-panel:#171430;--uni-panel2:#201b42;--uni-line:#352f5c;
+--uni-cream:#f5efe0;--uni-muted:#b9b1d6;--uni-gold:#e6b94f;--uni-bryar:#b79cff;
+--uni-info:#7dd7ff;--uni-good:#8df0b2;--uni-bar:calc(74px + env(safe-area-inset-bottom))}
+#uniBar{position:fixed;left:0;right:0;bottom:0;z-index:900;display:grid;grid-template-columns:repeat(5,1fr);
+background:rgba(13,11,29,.99);border-top:1px solid var(--uni-line);
+padding:6px 2px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box}
+#uniBar button{background:transparent;border:0;color:var(--uni-muted);display:flex;flex-direction:column;
+align-items:center;gap:2px;min-height:56px;padding:4px 2px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer}
+#uniBar button .uni-ic{font-size:22px;line-height:1}
+#uniBar button.on{color:var(--uni-gold);background:var(--uni-panel2)}
+#uniBar button[data-uni="create"] .uni-ic{background:var(--uni-gold);color:#171106;border-radius:999px;
+width:34px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900}
+#uniBar button[data-uni="bryar"] .uni-ic{color:var(--uni-bryar);border:2px solid var(--uni-bryar);
+border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+#uniBar.uni-vanish{display:none}
+#uniScreen{position:fixed;left:0;right:0;top:0;bottom:var(--uni-bar);z-index:850;display:none;
+overflow-y:auto;background:var(--uni-bg);color:var(--uni-cream);padding:calc(14px + env(safe-area-inset-top)) 14px 24px;box-sizing:border-box}
+#uniScreen.open{display:block}
+#uniScreen h2{margin:4px 0 2px;font-size:24px;color:var(--uni-cream)}
+#uniScreen h3{color:var(--uni-cream)}
+#uniScreen .uni-sub{color:var(--uni-muted);font-size:14px;margin:0 0 14px}
+#uniScreen .uni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 18px}
+#uniScreen .uni-tile{background:var(--uni-panel);border:1px solid var(--uni-line);color:var(--uni-cream);
+border-radius:16px;padding:16px 12px;text-align:left;min-height:92px;cursor:pointer}
+#uniScreen .uni-tile .uni-ic{font-size:26px;color:var(--uni-gold);display:block}
+#uniScreen .uni-tile b{font-size:17px;display:block;margin:4px 0 2px}
+#uniScreen .uni-tile span{font-size:13px;color:var(--uni-muted);line-height:1.35;display:block}
+#uniScreen .uni-list{display:grid;gap:8px;margin:10px 0 18px}
+#uniScreen .uni-door{background:var(--uni-panel);border:1px solid var(--uni-line);color:var(--uni-cream);
+border-radius:12px;padding:13px 14px;text-align:left;font-size:16px;font-weight:700;min-height:52px;cursor:pointer}
+#uniScreen .uni-door span{display:block;font-size:13px;font-weight:400;color:var(--uni-muted);margin-top:2px}
+#uniScreen .uni-note{color:var(--uni-muted);font-size:13px;line-height:1.5;border:1px solid var(--uni-line);
+border-radius:12px;padding:12px;background:var(--uni-panel)}
+#uniScreen .uni-keybox{background:var(--uni-panel);border:1px solid var(--uni-line);border-radius:14px;padding:14px;margin:12px 0}
+.uni-badge{display:inline-block;background:var(--uni-gold);color:#171106;font-size:11px;font-weight:900;
+letter-spacing:1px;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:8px}
+.uni-creation{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--uni-line);
+border-radius:14px;background:var(--uni-panel)}
+.uni-creation .uni-creation-h{flex:1 1 100%;font-size:13px;color:var(--uni-muted)}
+.uni-creation button{min-height:48px;font-size:15px}
+.uni-creation button.uni-post{background:var(--uni-gold);color:#171106;border:0;border-radius:10px;
+padding:11px 16px;font-weight:900;cursor:pointer}
+body{padding-bottom:0}
+main{padding-bottom:calc(20px + var(--uni-bar))!important}
+#ttApp{padding-bottom:var(--uni-bar);box-sizing:border-box}
+#ttBottom,#tabBar{display:none!important}
+
+</style>
+<script>
+window.UNI={"app": "main", "admin": false, "name": "My Music Seraphiym", "version": "1.4", "v": 14};
+/* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
+   One key for every app. Canonical localStorage keys (never rename):
+   seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
+   seraphiym_ai_base_custom. Bundle: "SKB1."+b64(JSON{v:1,salt,iv,ct}),
+   PBKDF2-SHA256 310k -> AES-GCM 256. Keys never logged, never shown in full. */
+var SK_PROVIDERS={
+ gemini:{label:'Gemini',model:'gemini-2.5-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
+ deepseek:{label:'DeepSeek',model:'deepseek-chat',url:'https://api.deepseek.com/chat/completions'},
+ claude:{label:'Claude',model:'claude-sonnet-4-5',url:'https://api.anthropic.com/v1/messages'},
+ custom:{label:'Custom',model:'',url:''}};
+function skLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function skStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+function skB64(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
+function skUnb64(t){var s=atob(t),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o;}
+function skStatus(){
+ return Object.keys(SK_PROVIDERS).map(function(p){
+  var key=skLoad('seraphiym_ai_key_'+p);
+  return {id:p,label:SK_PROVIDERS[p].label,set:!!key,
+   tail:key?key.slice(-4):'',model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,
+   chosen:skLoad('seraphiym_ai_provider')===p};
+ });
+}
+function skPlain(){
+ var providers={};
+ Object.keys(SK_PROVIDERS).forEach(function(p){
+  var key=skLoad('seraphiym_ai_key_'+p); if(!key)return;
+  providers[p]={key:key,model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model};
+  if(p==='custom')providers[p].url=skLoad('seraphiym_ai_base_custom');
+ });
+ var handle='';
+ try{ if(typeof currentAccount==='function'){var a=currentAccount(); if(a&&a.handle)handle=a.handle;} }catch(e){}
+ return {handle:handle,providers:providers,provider:skLoad('seraphiym_ai_provider')||'',made:new Date().toISOString()};
+}
+async function skDerive(pass,salt){
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function skMakeBundle(pass){
+ if(!window.crypto||!crypto.subtle)throw new Error('Encryption is not available in this view, so no bundle was made.');
+ var plain=skPlain();
+ if(!Object.keys(plain.providers).length)throw new Error('No provider keys are set in this app yet — there is nothing to put in a bundle.');
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ var k=await skDerive(pass,salt);
+ var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(plain)));
+ return {bundle:'SKB1.'+btoa(JSON.stringify({v:1,salt:skB64(salt),iv:skB64(iv),ct:skB64(new Uint8Array(ct))})),
+  count:Object.keys(plain.providers).length};
+}
+async function skOpenBundle(text,pass){
+ var t=String(text||'').replace(/\s+/g,'');
+ var at=t.indexOf('SKB1.');
+ if(at<0)throw new Error('That is not a Seraphiym Key bundle — a bundle starts with SKB1. Copy the whole bundle and try again.');
+ var obj;
+ try{obj=JSON.parse(atob(t.slice(at+5)));}catch(e){throw new Error('That bundle is damaged or cut short — copy it again, whole.');}
+ if(!obj||obj.v!==1||!obj.salt||!obj.iv||!obj.ct)throw new Error('That bundle is not a version 1 Seraphiym Key bundle.');
+ if(!window.crypto||!crypto.subtle)throw new Error('Encryption is not available in this view, so the bundle cannot be opened here.');
+ var k=await skDerive(pass,skUnb64(obj.salt)),pt;
+ try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:skUnb64(obj.iv)},k,skUnb64(obj.ct));}
+ catch(e){throw new Error('That passphrase did not open the bundle. Nothing was imported and nothing was changed.');}
+ var plain=JSON.parse(new TextDecoder().decode(pt));
+ if(!plain||typeof plain!=='object'||!plain.providers)throw new Error('The bundle opened but held no keys. Nothing was changed.');
+ return plain;
+}
+function skApply(plain){
+ var came=[];
+ Object.keys(SK_PROVIDERS).forEach(function(p){
+  var e=plain.providers[p]; if(!e||!e.key)return;
+  skStore('seraphiym_ai_key_'+p,String(e.key));
+  if(e.model)skStore('seraphiym_ai_model_'+p,String(e.model));
+  if(p==='custom'&&e.url)skStore('seraphiym_ai_base_custom',String(e.url).replace(/\/+$/,''));
+  came.push(SK_PROVIDERS[p].label);
+ });
+ if(plain.provider&&plain.providers[plain.provider])skStore('seraphiym_ai_provider',plain.provider);
+ if(typeof window.skAfterKeysChange==='function'){try{window.skAfterKeysChange();}catch(e){}}
+ return came;
+}
+function skDeleteAll(){
+ Object.keys(SK_PROVIDERS).forEach(function(p){skStore('seraphiym_ai_key_'+p,'');});
+ skStore('seraphiym_ai_key','');
+ if(typeof window.skAfterKeysChange==='function'){try{window.skAfterKeysChange();}catch(e){}}
+}
+var skWaiters={},skSeq=0;
+if(typeof window!=='undefined'&&!window.__aiNativeDone){
+ window.__aiNativeDone=function(id,r){var w=skWaiters[id];if(w){delete skWaiters[id];w(r);}};
+}
+function skSend(url,headers,body){
+ if(window.AndroidAi&&window.__seraphiymBridgeToken&&typeof aiCall!=='function'){
+  return new Promise(function(resolve){
+   var id='sk'+(++skSeq)+Date.now();
+   var timer=setTimeout(function(){delete skWaiters[id];resolve({status:0,body:'{"message":"timed out"}'});},60000);
+   skWaiters[id]=function(r){clearTimeout(timer);try{resolve(JSON.parse(r));}catch(e){resolve({status:0,body:''});}};
+   try{AndroidAi.postJson(window.__seraphiymBridgeToken,id,url,JSON.stringify(headers),JSON.stringify(body));}
+   catch(e){clearTimeout(timer);delete skWaiters[id];resolve({status:0,body:JSON.stringify({message:String(e&&e.message||e)})});}
+  });
+ }
+ return fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)})
+  .then(async function(r){return {status:r.status,body:await r.text()};})
+  .catch(function(e){return {status:0,body:JSON.stringify({message:'network or browser block: '+(e&&e.message||e)})};});
+}
+async function skTestOne(p){
+ var key=skLoad('seraphiym_ai_key_'+p),label=SK_PROVIDERS[p].label;
+ if(!key)return label+': no key — skipped.';
+ if(typeof aiCall==='function'){ /* the app's own proven path (native bridge included) */
+  var r=await aiCall(p,'Answer with the single word: ready','Say ready.',16);
+  return r&&r.text?label+' answered. The key works.':label+': '+((r&&r.error)||'no answer.');
+ }
+ var model=skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,url=SK_PROVIDERS[p].url;
+ if(p==='custom'){var b=skLoad('seraphiym_ai_base_custom').replace(/\/+$/,'');
+  if(!b)return label+': no service address set yet.';
+  url=/\/chat\/completions$/.test(b)?b:b+'/chat/completions';}
+ if(!/^https:\/\//i.test(url))return label+': that address is not https, so the key was not sent.';
+ if(!model)return label+': no model name set yet.';
+ var headers={'Content-Type':'application/json'},body;
+ if(p==='Muse'){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';
+  headers['anthropic-dangerous-direct-browser-access']='true';
+  body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
+ else{headers['Authorization']='Bearer '+key;
+  body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
+ var res=await skSend(url,headers,body);
+ if(res.status>=200&&res.status<300)return label+' answered. The key works.';
+ var msg='';try{var j=JSON.parse(res.body);msg=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){}
+ return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,220):'.');
+}
+async function skTestAll(say){
+ var out=[];
+ for(var p of Object.keys(SK_PROVIDERS)){out.push(await skTestOne(p));if(say)say(out.join('\n'));}
+ return out;
+}
+function skMount(el){
+ if(!el)return;
+ el.innerHTML=
+ '<h3>Seraphiym Key — one key for every app</h3>'+
+ '<p class="small">Enter your provider keys once. Inside this app every room shares them live — music, Studio, and Family Studio read the same keys, nothing to transfer. Plain truth about separate apps: Android sandboxes every app, so no app can read another app\'s storage — anyone promising live sharing between separate apps is pretending. For a separate app or another phone, the bundle below is the one transfer: copy it here, paste it there, one passphrase, every key at once. Keys stay on this phone, are never shown in full, never logged, and go nowhere except each provider\'s own address.</p>'+
+ '<div id="skRows"></div>'+
+ '<h4>Copy my key bundle</h4>'+
+ '<label>Passphrase for the bundle (6+ characters, never stored) <input id="skPass1" type="password" autocomplete="new-password"></label>'+
+ '<label>Same passphrase again <input id="skPass2" type="password" autocomplete="new-password"></label>'+
+ '<div class="row"><button id="skCopy">Copy my key bundle</button></div>'+
+ '<label>Your bundle (also copied — you can copy it from here by hand) <textarea id="skBundleOut" rows="3" readonly></textarea></label>'+
+ '<h4>Paste key bundle</h4>'+
+ '<label>Bundle from the other app <textarea id="skBundleIn" rows="3" placeholder="SKB1.…"></textarea></label>'+
+ '<label>Its passphrase <input id="skPassIn" type="password" autocomplete="current-password"></label>'+
+ '<div class="row"><button id="skImport">Bring my keys in</button>'+
+ '<button class="secondary" id="skTest">Test all</button>'+
+ '<button class="secondary" id="skDelete">Delete all keys</button></div>'+
+ '<pre class="out" id="skStatus" style="white-space:pre-wrap"></pre>';
+ var $sk=function(id){return el.querySelector('#'+id);};
+ function say(t){$sk('skStatus').textContent=t;}
+ function rows(){
+  $sk('skRows').innerHTML=skStatus().map(function(r){
+   return '<p class="small"><b>'+r.label+'</b> — '+(r.set?'key set — ends ••••'+r.tail:'no key yet')+
+    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+'</p>';
+  }).join('');
+ }
+ rows();
+ $sk('skCopy').onclick=async function(){
+  var a=$sk('skPass1').value,b=$sk('skPass2').value;
+  if(a.length<6)return say('Choose a passphrase of at least 6 characters.');
+  if(a!==b)return say('The two passphrases do not match. No bundle was made.');
+  try{
+   var r=await skMakeBundle(a);
+   $sk('skBundleOut').value=r.bundle;
+   var copied=false;
+   try{await navigator.clipboard.writeText(r.bundle);copied=true;}catch(e){}
+   $sk('skPass1').value='';$sk('skPass2').value='';
+   say((copied?'Bundle copied. ':'Bundle made below — copy it by hand. ')+r.count+' key(s) inside, locked with your passphrase. Paste it into the other app\'s Seraphiym Key screen. Anyone with this bundle AND your passphrase has your keys — treat it so.');
+  }catch(e){say(e.message);}
+ };
+ $sk('skImport').onclick=async function(){
+  try{
+   var plain=await skOpenBundle($sk('skBundleIn').value,$sk('skPassIn').value);
+   var came=skApply(plain);
+   $sk('skBundleIn').value='';$sk('skPassIn').value='';rows();
+   say(came.length?('Keys brought in: '+came.join(', ')+'.'+(plain.made?' Bundle made '+String(plain.made).slice(0,10)+'.':'')+' They are live in every room of this app now. Tap Test all to prove them.'):'The bundle held no keys this app knows. Nothing was changed.');
+  }catch(e){say(e.message);}
+ };
+ $sk('skTest').onclick=async function(){say('Testing each key with one tiny real call…');await skTestAll(say);rows();};
+ var armed=false;
+ $sk('skDelete').onclick=function(){
+  if(!armed){armed=true;$sk('skDelete').textContent='Tap again — delete all keys for good';
+   say('This removes every provider key from THIS app only. Other apps keep theirs. Tap the button again to do it.');return;}
+  armed=false;$sk('skDelete').textContent='Delete all keys';skDeleteAll();rows();
+  say('All provider keys are gone from this app. Model names and your provider choice stayed — they are harmless without keys.');
+ };
+}
+/* ===== SERAPHYIM-KEY v1 END ===== */
+
+/* ===== UNIFIED-SHELL v1 START — Feed · Create · Bryar · Library · Profile =====
+   One tab language in My Music and Seraphiym Studio (UNIFIED-DESIGN.md).
+   Stations keep their own engines and storage keys; this shell only routes,
+   carries the song sheet between pages, and carries finished creations into
+   the real feed post. window.UNI = {app:'main'|'studio', admin, name, version, v} */
+(function(){
+var U=window.UNI||{app:'main',admin:false,name:'My Music Seraphiym',version:'',v:''};
+function el(id){return document.getElementById(id);}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var bar=document.createElement('nav');bar.id='uniBar';bar.setAttribute('aria-label','Seraphiym');
+bar.innerHTML=[['feed','⌂','Feed'],['create','＋','Create'],['bryar','B','Bryar'],
+ ['library','☰','Library'],['profile','◉','Profile']].map(function(t){
+  return '<button data-uni="'+t[0]+'"><span class="uni-ic">'+t[1]+'</span>'+t[2]+'</button>';}).join('');
+document.body.appendChild(bar);
+var scr=document.createElement('div');scr.id='uniScreen';document.body.appendChild(scr);
+function setOn(k){bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.uni===k);});}
+function closeHub(){scr.classList.remove('open');scr.innerHTML='';}
+window.uniCloseHub=closeHub;window.uniSetOn=setOn;
+
+/* ---- song sheet handoff between pages (same phone storage, no keys touched) ---- */
+function saveSheet(){
+ try{
+  var t=el('songTitle'),l=el('songLyrics'),s=el('songStyle');
+  if(!l||!l.value.trim())return;
+  localStorage.setItem('seraphiym_unify_sheet_v1',JSON.stringify(
+   {title:t?t.value:'',lyrics:l.value,style:s?s.value:'',at:Date.now()}));
+ }catch(e){}
+}
+function loadSheet(){
+ try{
+  var h=JSON.parse(localStorage.getItem('seraphiym_unify_sheet_v1')||'null');if(!h)return;
+  var l=el('songLyrics');if(!l||l.value.trim())return; /* never overwrite words already here */
+  l.value=h.lyrics||'';
+  if(el('songTitle')&&!el('songTitle').value)el('songTitle').value=h.title||'';
+  if(el('songStyle')&&!el('songStyle').value)el('songStyle').value=h.style||'';
+ }catch(e){}
+}
+window.uniSaveSheet=saveSheet;
+
+/* ---- pending creation blob, page to page (Studio visual -> the real feed) ---- */
+function uniDb(){return new Promise(function(res,rej){
+ var r=indexedDB.open('seraphiym_unify_v1',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('pending');};
+ r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+window.uniStash=async function(rec){
+ var db=await uniDb();
+ return new Promise(function(res,rej){
+  var tx=db.transaction('pending','readwrite');
+  tx.objectStore('pending').put(rec,'creation');
+  tx.oncomplete=function(){res(true);};tx.onerror=function(){rej(tx.error);};});};
+window.uniUnstash=async function(){
+ var db=await uniDb();
+ return new Promise(function(res){
+  var tx=db.transaction('pending','readwrite'),st=tx.objectStore('pending'),g=st.get('creation');
+  g.onsuccess=function(){var v=g.result||null;if(v)st.delete('creation');res(v);};
+  g.onerror=function(){res(null);};});};
+
+/* ---- hub screens ---- */
+function hub(tab,title,sub,blocks,note){
+ setOn(tab);scr.innerHTML='';scr.classList.add('open');scr.scrollTop=0;
+ var h=document.createElement('div');
+ h.innerHTML='<h2>'+esc(title)+'</h2>'+
+  '<p class="uni-sub">'+esc(sub)+'</p>';
+ scr.appendChild(h);
+ blocks.forEach(function(b){
+  if(!b.items.length)return;
+  if(b.h){var x=document.createElement('h3');x.textContent=b.h;scr.appendChild(x);}
+  var wrap=document.createElement('div');wrap.className=b.tiles?'uni-grid':'uni-list';
+  b.items.forEach(function(it){
+   if(!it)return;
+   var btn=document.createElement('button');
+   btn.className=b.tiles?'uni-tile':'uni-door';
+   btn.innerHTML=(b.tiles?'<span class="uni-ic">'+esc(it[0])+'</span><b>'+esc(it[1])+'</b><span>'+esc(it[2]||'')+'</span>'
+     :esc(it[0]+'  '+it[1])+(it[2]?'<span>'+esc(it[2])+'</span>':''));
+   btn.onclick=it[3];wrap.appendChild(btn);
+  });
+  scr.appendChild(wrap);
+ });
+ if(note){var n=document.createElement('p');n.className='uni-note';n.textContent=note;scr.appendChild(n);}
+}
+function keyScreen(back){
+ setOn('profile');scr.innerHTML='';scr.classList.add('open');scr.scrollTop=0;
+ var top=document.createElement('div');
+ top.innerHTML='<h2>Seraphiym Key'+'</h2>'+
+  '<p class="uni-sub">One key for every app.</p>';
+ scr.appendChild(top);
+ var box=document.createElement('div');box.className='uni-keybox';scr.appendChild(box);
+ skMount(box);
+ var b=document.createElement('button');b.className='uni-door';b.textContent='‹ Back to Profile';
+ b.onclick=back;var w=document.createElement('div');w.className='uni-list';w.appendChild(b);scr.appendChild(w);
+}
+window.uniHub=hub;window.uniKeyScreen=keyScreen;window.uniLoadSheet=loadSheet;
+
+var NOT_YET='Plain truth about this build: the five tabs, Create, Post on finished creations, and the Seraphiym Key are unified and working. Not merged yet, and not pretended: Studio\'s beat grid and the main band are still two engines; Studio\'s local feed room is still on-phone only (the Feed tab is the real feed); the mini player lives in Studio; My Songs lists in the two pages still read their own stores — your song sheet itself now travels with you. Nothing you saved was moved or deleted.';
+
+if(U.app==='main'){
+ /* ============ MY MUSIC ============ */
+ function feed(screen){closeHub();setOn(screen==='profile'||screen==='inbox'?'profile':'feed');
+  document.body.classList.add('tt-open');if(typeof ttRender==='function')ttRender();
+  if(typeof ttScreen==='function')ttScreen(screen||'home');}
+ function go(tab,on){closeHub();setOn(on||'create');document.body.classList.remove('tt-open');
+  if(typeof showTab==='function')showTab(tab);window.scrollTo(0,0);}
+ function studio(hash){saveSheet();location.href='studio.html?v='+U.v+(hash?'#'+hash:'');}
+ window.uniFeed=feed;window.uniGo=go;window.uniStudio=studio;
+ var studioName='Seraphiym Studio';
+ function createHub(){
+  hub('create','Create','Every making station, one tap from here. A finished creation posts straight to the feed — no Downloads round trip.',[
+   {tiles:true,items:[
+    ['♪','Song','Lyrics, band, and Bryar sings it',function(){go('Song');}],
+    ['♩','Beat','The full-chord band — instrumental',function(){go('Instrumental');}],
+    ['▣','Video','Clips, photos, music under, export',function(){go('Video');}],
+    ['▧','Picture','Light, color, crop, draw, words',function(){go('Picture');}],
+    ['✦','Visual','Drawn on this phone, in Studio',function(){studio('visuals');}],
+    ['🎙','Voice','Record your voice',function(){go('Voice');}],
+    ['＋','Post','Words, photo, video, or audio to the feed',function(){feed('create');setOn('create');}]
+   ]},
+   {h:'More stations',items:[
+    ['✂','Stems, Dissect & remix','Split a song file, in Studio',function(){studio('song');}],
+    ['✚','Multi','Combine music, video, and words, in Studio',function(){studio('multi');}],
+    ['▤','Book','Ebooks — write, read, export, in Studio',function(){studio('ebooks');}],
+    ['B','AI Tools & providers','Gemini, DeepSeek, Claude, custom — your keys',function(){go('AI Tools','bryar');}],
+    ['◎','Browser','The internet, in the app',function(){go('Browser','library');}],
+    ['♩',studioName,'The full studio — same five tabs',function(){studio('create');}],
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function libraryHub(){
+  hub('library','Library','Everything you keep, in words.',[
+   {items:[
+    ['♪','My Songs','Your songs, in the Song station',function(){go('Song','library');}],
+    ['◉','My posts, drafts & saved','On your feed profile',function(){feed('profile');}],
+    ['☰','Studio Library & sources','Personal library, offline storage, backup',function(){studio('library');}],
+    ['▤','Books','Ebooks, in Studio',function(){studio('ebooks');}],
+    ['🔗','Shortcuts','Your saved links, in Studio',function(){studio('shortcuts');}],
+    ['⌕','Explore','Genres and discovery, in Studio',function(){studio('explore');}],
+    ['⌂','Home Browser','Studio\'s start page',function(){studio('home');}],
+    ['◎','Browser','The internet, in the app',function(){go('Browser','library');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function profileHub(){
+  hub('profile','Profile',U.name+' '+U.version+' — your posts, your account, your key.',[
+   {items:[
+    ['◉','My profile','Posts, drafts, saved, liked',function(){feed('profile');}],
+    ['✉','Inbox','Activity and new followers',function(){feed('inbox');}],
+    ['♟','Friends','People you follow',function(){feed('friends');setOn('feed');}],
+    ['🔑','Seraphiym Key — one key for every app','Provider keys, bundle, test, delete',function(){keyScreen(profileHub);}],
+    ['B','AI Tools & providers','Choose who runs Bryar, paste keys',function(){go('AI Tools','profile');}],
+    ['↗','Share the app','The real Android share sheet',function(){go('Share','profile');}],
+    ['♩',studioName,'The full studio — same five tabs',function(){studio('profile-hub');}],
+    ['⚙','Studio settings','Wallpaper, ringtone, backup, in Studio',function(){studio('settings');}]
+   ].filter(Boolean)}
+  ],null);
+ }
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var k=b.dataset.uni;
+  if(k==='feed')feed('home');
+  else if(k==='create')createHub();
+  else if(k==='bryar')go('Bryar','bryar');
+  else if(k==='library')libraryHub();
+  else if(k==='profile')profileHub();
+ });
+ /* tap-the-feed-to-vanish keeps working: the one bar vanishes with it */
+ var tt=el('ttApp');
+ if(tt&&window.MutationObserver){
+  new MutationObserver(function(){
+   bar.classList.toggle('uni-vanish',tt.classList.contains('tt-tabs-hidden')&&document.body.classList.contains('tt-open'));
+  }).observe(tt,{attributes:true,attributeFilter:['class']});
+ }
+ setOn('feed');loadSheet();
+
+ /* ---- Post / Share / Save on every finished creation ---- */
+ var origSave=(typeof saveBlob==='function')?saveBlob:null, capture=null;
+ if(origSave){
+  saveBlob=function(blob,name,statusFn){
+   if(capture){var c=capture;capture=null;c({blob:blob,name:name});return;}
+   return origSave(blob,name,statusFn);
+  };
+ }
+ function captureFrom(fn){
+  return new Promise(async function(res){
+   var done=false;
+   capture=function(r){if(!done){done=true;res(r);}};
+   try{await fn();}catch(e){capture=null;if(!done){done=true;res({error:e});}return;}
+   setTimeout(function(){if(!done){done=true;capture=null;res(null);}},6000);
+  });
+ }
+ function firstLines(t,n){
+  return String(t||'').split('\n').map(function(x){return x.trim();})
+   .filter(function(x){return x&&!/^\[.*\]$/.test(x);}).slice(0,n||4).join('\n');
+ }
+ var cache={};
+ async function make(station,say){
+  var sig='',run=null,kind='audio',title='',text='';
+  if(station==='song'){
+   var lyrics=(el('songLyrics')&&el('songLyrics').value.trim())||(el('singLyrics')&&el('singLyrics').value.trim())||'';
+   if(!lyrics){say('Paste your lyrics first — then Post renders the whole sung song and carries it to the feed.');return null;}
+   title=(el('songTitle')&&el('songTitle').value.trim())||(el('instTitle')&&el('instTitle').value.trim())||'Untitled song';
+   text=firstLines(lyrics)||title;
+   sig=title+'|'+lyrics+'|'+(el('singVoice')?el('singVoice').value:'')+'|'+(el('bpm')?el('bpm').value:'')+'|'+(typeof singTake!=='undefined'?singTake:'')+'|'+(typeof bryarLastBuild!=='undefined'&&bryarLastBuild?JSON.stringify(bryarLastBuild.pattern||'')+String(bryarLastBuild.mood):'');
+   run=async function(){
+    if(typeof ensureAudio==='function'){ensureAudio();if(window.ctx||typeof ctx!=='undefined')try{ctx.resume();}catch(e){}}
+    if(el('singLyrics'))el('singLyrics').value=lyrics;
+    if(el('instTitle'))el('instTitle').value=title;
+    say('Rendering the whole song — band and voice — on this phone…');
+    await singExportWav();
+   };
+  }else if(station==='beat'){
+   title=(el('instTitle')&&el('instTitle').value.trim())||'Instrumental';
+   text=(el('instStyle')&&el('instStyle').value.trim())||'An instrumental made in '+U.name+'.';
+   sig=title+'|'+text+'|'+(el('bpm')?el('bpm').value:'')+'|'+(typeof bryarLastBuild!=='undefined'&&bryarLastBuild?JSON.stringify(bryarLastBuild.pattern||'')+String(bryarLastBuild.mood)+String(bryarLastBuild.style):'none');
+   run=async function(){say('Rendering the instrumental WAV on this phone…');await exportInstrumentalWav();};
+  }else if(station==='picture'){
+   kind='image';title='Picture';text='A picture made in '+U.name+'.';
+   if(typeof picImg==='undefined'||!picImg){say('Load a picture first — then Post carries the finished picture to the feed.');return null;}
+   return await new Promise(function(res){
+    if(typeof renderPic==='function')renderPic();
+    el('picCanvas').toBlob(function(b){res(b?{blob:b,name:'seraphiym-picture.png',kind:kind,title:title,text:text}:null);},'image/png');
+   });
+  }else if(station==='video'){
+   kind='video';title=(el('titleText')&&el('titleText').value.trim())||'Video';
+   text='A video made in '+U.name+'.';
+   if(typeof clips==='undefined'||!clips.length){say('Add at least one clip or photo first — then Post exports the video and carries it to the feed.');return null;}
+   sig='video|'+title+'|'+clips.length+'|'+Date.now(); /* video always renders fresh */
+   run=async function(){say('Exporting the video in real time — keep this screen open. It posts when the export finishes.');await runVideo(true);};
+  }else if(station==='voice'){
+   title='Voice recording';text='A voice recording from '+U.name+'.';
+   if(typeof voiceURL==='undefined'||!voiceURL){say('Record your voice first — then Post carries the recording to the feed.');return null;}
+   try{var b=await (await fetch(voiceURL)).blob();
+    return {blob:b,name:'seraphiym-voice.webm',kind:'audio',title:title,text:text};}
+   catch(e){say('The recording could not be read back: '+e.message);return null;}
+  }
+  if(cache[station]&&cache[station].sig===sig)return cache[station].rec;
+  var r=await captureFrom(run);
+  if(!r||r.error||!r.blob){say('Nothing was rendered'+(r&&r.error?': '+r.error.message:' — check the station status above, then try again.'));return null;}
+  var rec={blob:r.blob,name:r.name,kind:kind,title:title,text:text};
+  cache[station]={sig:sig,rec:rec};
+  return rec;
+ }
+ function openPost(rec,say){
+  if(!rec)return;
+  var url=URL.createObjectURL(rec.blob);
+  ttPendingMedia={kind:rec.kind,file:rec.blob,url:url,name:rec.name||''};
+  if(typeof ttEditingId!=='undefined')ttEditingId=null;
+  var f=el('ttPostFile');if(f)f.value='';
+  el('ttPostTitle').value=rec.title||'';
+  el('ttPostText').value=rec.text||'';
+  var pv=el('ttPostPreview');
+  if(pv)pv.innerHTML=rec.kind==='video'?'<video src="'+url+'" controls playsinline preload="metadata" style="width:100%;border-radius:12px"></video>'
+   :rec.kind==='audio'?'<audio src="'+url+'" controls preload="metadata" style="width:100%"></audio>'
+   :'<img src="'+url+'" style="width:100%;border-radius:12px">';
+  var pub=el('ttPublish');if(pub)pub.textContent='Publish to Seraphiym feed';
+  var mb=rec.blob.size/1048576;
+  var st=el('ttStatus');
+  if(st)st.textContent='Your '+rec.kind+' is attached ('+mb.toFixed(1)+' MB), title and words filled in. One tap on Publish puts it on the feed.'+
+   (mb>20?' Plain truth: over the server\'s 20 MB media cap, so it saves with the post on this phone and the server copy may carry the words without the file — Share or Save sends the whole file out.':'');
+  feed('create');setOn('create');
+ }
+ window.uniOpenPost=openPost;
+ async function shareRec(rec,say){
+  if(!rec)return;
+  try{
+   var file=new File([rec.blob],rec.name||'seraphiym',{type:rec.blob.type});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:rec.title,text:rec.text});say('Share sheet opened with the real file.');return;
+   }
+  }catch(e){if(e&&e.name==='AbortError'){say('Share cancelled.');return;}}
+  if(origSave)origSave(rec.blob,rec.name,say);
+  say('This view cannot hand a file to the Android share sheet, so the real file was saved to Downloads — share it from there. Not pretended.');
+ }
+ function creationRow(anchorId,station,label,play){
+  var a=el(anchorId);if(!a||el('uniRow-'+station+'-'+anchorId))return;
+  var say=function(t){a.textContent=t;};
+  var d=document.createElement('div');d.className='uni-creation';d.id='uniRow-'+station+'-'+anchorId;
+  d.innerHTML='<span class="uni-creation-h">'+esc(label)+' — finished work is never a dead end:</span>';
+  function btn(txt,cls,fn){var b=document.createElement('button');b.textContent=txt;
+   b.className=cls||'secondary';b.onclick=fn;d.appendChild(b);return b;}
+  if(play)btn(play[0],'secondary',play[1]);
+  btn('＋ Post to Feed','uni-post',async function(){openPost(await make(station,say),say);});
+  btn('↗ Share','secondary',async function(){shareRec(await make(station,say),say);});
+  btn('⬇ Save','secondary',async function(){var r=await make(station,say);
+   if(r&&origSave)origSave(r.blob,r.name,say);});
+  a.after(d);
+ }
+ creationRow('songStatus','song','Your sung song',['▶ Sing',function(){var b=el('renderSongBtn');if(b)b.click();}]);
+ creationRow('singStatus','song','Your sung song',null);
+ creationRow('instStatus','beat','Your instrumental',['▶ Play',function(){if(typeof startInstrumental==='function')startInstrumental();}]);
+ creationRow('picStatus','picture','Your picture',null);
+ creationRow('videoStatus','video','Your video',['▶ Play',function(){if(typeof runVideo==='function')runVideo(false);}]);
+ creationRow('voiceStatus','voice','Your voice recording',['▶ Play',function(){var b=el('playVoiceBtn');if(b)b.click();}]);
+
+ /* ---- arrivals from Studio / Family ---- */
+ var hash=(location.hash||'').replace('#','');
+ if(hash==='post-pending'){
+  window.uniUnstash().then(function(rec){
+   if(rec&&rec.blob)openPost(rec,function(){});
+   else{feed('create');var st=el('ttStatus');if(st)st.textContent='No creation was waiting — make one in Create, then tap Post to Feed.';}
+  });
+ }else if(hash==='post'){feed('create');setOn('create');}
+ else if(hash==='create')createHub();
+ else if(hash==='library')libraryHub();
+ else if(hash==='profile-hub')profileHub();
+ else if(hash==='key')keyScreen(profileHub);
+ else if(hash==='bryar')go('Bryar','bryar');
+ else if(hash&&typeof tabDefs!=='undefined'&&tabDefs.some(function(d){return d[0]===hash;}))go(hash);
+ if(hash)history.replaceState(null,'',location.pathname+location.search);
+ window.uniCreateHub=createHub;window.uniLibraryHub=libraryHub;window.uniProfileHub=profileHub;
+
+}else{
+ /* ============ SERAPHYIM STUDIO (inner) ============ */
+ function main(hash){saveSheet();location.href='index.html?v='+U.v+(hash?'#'+hash:'');}
+ function go(tab,on){closeHub();setOn(on||'create');if(typeof openTab==='function')openTab(tab);}
+ window.uniGo=go;window.uniMain=main;
+ function createHub(){
+  hub('create','Create','The same stations, the same five tabs. Singing and the real feed live in My Music — your sheet travels with you.',[
+   {tiles:true,items:[
+    ['♪','Song','Song sheet, stems, Dissect, remix',function(){go('song');}],
+    ['♩','Beat','Tap the beat — the step grid',function(){go('studio');}],
+    ['▣','Video','Camera and clips',function(){go('video');}],
+    ['▧','Picture','Camera, light, words',function(){go('picture');}],
+    ['✦','Visual','Drawn on this phone — not an AI photo',function(){go('visuals');}],
+    ['🎙','Voice','Record in My Music',function(){main('Voice');}],
+    ['＋','Post','To the real feed in My Music',function(){main('post');}]
+   ]},
+   {h:'More stations',items:[
+    ['▶','Sing my song','Bryar sings it in My Music — sheet carried over',function(){main('Song');}],
+    ['♩','Full-chord band','The main instrumental engine',function(){main('Instrumental');}],
+    ['✚','Multi','Combine music, video, and words',function(){go('multi');}],
+    ['▤','Book','Ebooks — write, read, export',function(){go('ebooks');}],
+    ['⌂','Home Browser','Search and the start page',function(){go('home','library');}],
+    ['⌂','Back to '+U.musicName,'The feed, the band, Bryar singing',function(){main('');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function libraryHub(){
+  hub('library','Library','Everything you keep, in words.',[
+   {items:[
+    ['☰','Library & sources','Personal library, offline storage, backup',function(){go('library','library');}],
+    ['♪','My Songs','In the Song station, with playlists',function(){go('song','library');}],
+    ['▤','Books','Ebooks',function(){go('ebooks','library');}],
+    ['🔗','Shortcuts','Your saved links',function(){go('shortcuts','library');}],
+    ['⌕','Explore','Genres and discovery',function(){go('explore','library');}],
+    ['⌂','Home Browser','The start page',function(){go('home','library');}],
+    ['♡','On-phone feed room','Local only — the Feed tab is the real feed',function(){go('public','library');}]
+   ].filter(Boolean)}
+  ],NOT_YET);
+ }
+ function profileHub(){
+  hub('profile','Profile',U.name+' '+U.version+' — your profile, settings, and key.',[
+   {items:[
+    ['◉','My profile','Picture, albums, creators',function(){go('profile','profile');}],
+    ['🔑','Seraphiym Key — one key for every app','The same keys My Music uses, live',function(){keyScreen(profileHub);}],
+    ['⚙','Settings','Wallpaper, ringtone, layout, backup',function(){go('settings','profile');}],
+    ['⌂','Back to '+U.musicName,'The feed, the band, Bryar singing',function(){main('');}]
+   ].filter(Boolean)}
+  ],null);
+ }
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var k=b.dataset.uni;
+  if(k==='feed')main('');            /* the real server feed, never a local copy */
+  else if(k==='create')createHub();
+  else if(k==='bryar')go('bryar','bryar');
+  else if(k==='library')libraryHub();
+  else if(k==='profile')profileHub();
+ });
+ setOn('create');loadSheet();
+ /* finished creations post to the REAL feed: blob stashed on-phone, carried over */
+ function canvasRow(anchorId,canvasId,label,titleFn,textFn,name){
+  var a=el(anchorId);if(!a)return;
+  var d=document.createElement('div');d.className='uni-creation';
+  d.innerHTML='<span class="uni-creation-h">'+esc(label)+' — finished work is never a dead end:</span>';
+  var b=document.createElement('button');b.className='uni-post';b.textContent='＋ Post to Feed';
+  b.onclick=function(){
+   var c=el(canvasId);if(!c)return;
+   c.toBlob(async function(blob){
+    if(!blob){a.textContent='Nothing to post yet — create it first.';return;}
+    try{
+     await window.uniStash({blob:blob,kind:'image',name:name,title:titleFn(),text:textFn()});
+     main('post-pending');
+    }catch(e){a.textContent='The creation could not be carried over: '+e.message;}
+   },'image/png');
+  };
+  d.appendChild(b);
+  var s=document.createElement('span');s.className='uni-creation-h';
+  s.textContent='Save and Share stay on the station\'s own buttons above.';
+  d.appendChild(s);a.after(d);
+ }
+ canvasRow('visualStatus','visualCanvas','Your visual (the frame shown)',
+  function(){return (el('visualTitle')&&el('visualTitle').value.trim())||'Visual';},
+  function(){return (el('visualPrompt')&&el('visualPrompt').value.trim())||'A visual drawn on this phone in Seraphiym Studio.';},
+  'seraphiym-visual.png');
+ canvasRow('picStatus','picCanvas','Your picture',
+  function(){return 'Picture';},
+  function(){return 'A picture made in Seraphiym Studio.';},
+  'seraphiym-picture.png');
+ var hash=(location.hash||'').replace('#','');
+ if(hash==='create')createHub();
+ else if(hash==='library-hub')libraryHub();
+ else if(hash==='profile-hub')profileHub();
+ else if(hash==='key')keyScreen(profileHub);
+ else if(hash&&el('tab-'+hash))go(hash,['library','ebooks','shortcuts','explore','home','vaults'].indexOf(hash)>=0?'library':hash==='settings'||hash==='profile'||hash==='plans'?'profile':'create');
+ if(hash)history.replaceState(null,'',location.pathname+location.search);
+ window.uniCreateHub=createHub;window.uniLibraryHub=libraryHub;window.uniProfileHub=profileHub;
+}
+})();
+/* ===== UNIFIED-SHELL v1 END ===== */
 
 </script>
 </body>

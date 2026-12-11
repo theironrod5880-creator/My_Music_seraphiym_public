@@ -4163,7 +4163,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.6", "v": 16, "musicName": "My Music Seraphiym"};
+window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.7", "v": 17, "musicName": "My Music Seraphiym"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -5942,5 +5942,561 @@ if(S.active&&mine()&&(S.resume||/#steps/.test(location.hash))){
 }
 })();
 </script>
+<style>
+/* ===== 2026-12-11 FOLD + SIDEBAR (2026-12-11 ruling: eternal-scroll tools become folded steps; sidebar/dropdown nav) =====
+   Fold: one panel open per station, rest collapsed; completed steps collapse to a header summary.
+   The fold bar and headers live in-flow inside main (top 75%). The dock (bottom 25%) is untouched:
+   studio keeps its 25% in-flow dock, My Music keeps its bottom bar. Nothing here is position:fixed
+   except the sidebar itself, which is an overlay menu, not a dock. */
+.fold-bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line,#352f5c);border-radius:14px;background:rgba(17,14,38,.98);color:var(--cream,#f5efe0)}
+.fold-bar .fold-where{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;overflow-wrap:anywhere;text-align:center}
+.fold-bar button{flex:0 0 auto;min-width:48px;min-height:48px;border-radius:12px;font-size:16px;font-weight:950;padding:8px 12px}
+.fold-bar button:disabled{opacity:.38}
+.fold-head{display:flex;gap:8px;align-items:baseline;width:100%;min-height:48px;margin:6px 0 0;padding:10px 12px;border:1px solid var(--line,#352f5c);border-radius:12px;background:var(--panel2,#17112f);color:var(--cream,#f5efe0);font-size:16px;font-weight:850;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.fold-head .fold-chev{flex:0 0 auto;font-weight:950}
+.fold-head .fold-ttl{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.fold-head .fold-sum{flex:0 1 auto;font-size:13px;font-weight:600;color:var(--muted,#b9b1d6);overflow-wrap:anywhere}
+.fold-head[aria-expanded="true"]{background:var(--accent,#e6b94f);color:#17112f;border-color:transparent}
+.fold-head[aria-expanded="true"] .fold-sum{color:#3d2f10}
+.fold-card.fold-closed>:not(.fold-head){display:none!important}
+/* --- Sidebar / dropdown nav: hamburger in the centered top bar; slide-in from the left;
+   overlay; closes on tap-out, Esc, or the X; tab list in accordion groups (dropdown menus on
+   desktop: hover opens a group at 900px and up). It is NOT hidden by AI mode: no ai-mode rule
+   touches #sideBar, #sideBackdrop or #sideBurger, and the hamburger sits in #topTitle/header,
+   never inside a .top-side that AI mode hides. --- */
+header{position:relative}
+header h1{padding-left:56px;padding-right:56px}
+#navBar{position:relative}
+#topTitle{position:relative;padding-left:52px;box-sizing:border-box}
+#sideBurger{position:absolute;left:10px;top:10px;z-index:20;min-width:48px;min-height:48px;border-radius:12px;font-size:21px;font-weight:950;padding:8px 12px;cursor:pointer}
+#topTitle #sideBurger{left:2px;top:50%;transform:translateY(-50%)}
+#sideBackdrop{position:fixed;inset:0;z-index:9989;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+#sideBackdrop.open{opacity:1;pointer-events:auto}
+#sideBar{position:fixed;left:0;top:0;bottom:0;z-index:9990;width:min(320px,86vw);background:#14102a;color:#f4f1ff;border-right:1px solid var(--line,#352f5c);box-shadow:8px 0 30px rgba(0,0,0,.5);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto;padding:12px 12px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+#sideBar.open{transform:translateX(0);visibility:visible}
+.side-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.side-top b{flex:1;font-size:17px}
+#sideClose{min-width:48px;min-height:48px;border-radius:12px;font-size:18px;cursor:pointer}
+.side-group{border:1px solid var(--line,#352f5c);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.side-group-head{display:flex;gap:8px;width:100%;min-height:48px;padding:10px 12px;background:var(--panel2,#1d1538);color:#f4f1ff;font-size:16px;font-weight:850;text-align:left;cursor:pointer;border:0}
+.side-group-head .chev{margin-left:auto}
+.side-group-list{display:none;list-style:none;margin:0;padding:4px}
+.side-group.open .side-group-list{display:block}
+.side-group-list button{display:block;width:100%;min-height:48px;margin:2px 0;padding:10px 12px;text-align:left;border-radius:10px;font-size:16px;background:transparent;color:#f4f1ff;border:1px solid transparent;cursor:pointer}
+.side-group-list button:hover,.side-group-list button:focus-visible{border-color:var(--accent,#e6b94f)}
+.side-hide-row{display:flex;gap:8px;align-items:center;border:1px solid var(--line,#352f5c);border-radius:12px;padding:10px 12px;margin-top:10px}
+.side-hide-row span{flex:1;font-size:15.5px;font-weight:800}
+#sideHideTabs{min-height:48px;border-radius:999px;padding:8px 14px;font-weight:950;cursor:pointer}
+.side-note{font-size:13.5px;line-height:1.45;color:var(--muted,#b9b1d6);margin:10px 2px 0;overflow-wrap:anywhere}
+#dockTabsToggle{min-height:40px;border-radius:999px;padding:7px 12px;font-weight:950;white-space:nowrap;cursor:pointer}
+body.tabs-hidden-all #tabBar,body.tabs-hidden-all .top-tabs-row,body.tabs-hidden-all #topTabsPanel,body.tabs-hidden-all #topMainTabs{display:none!important}
+@media (min-width:900px){#sideBar{width:360px}}
+</style>
+<script>
+/* ===== FOLD + SIDEBAR 2026-12-11 (2026-12-11 ruling) =====
+   One module, both pages (My Music = index.html, Seraphiym Studio = studio.html).
+   It only folds, routes and hides tab strips. No engine, storage key, handler or
+   dock rule is replaced; the step workflow, AI/Manual modes, voice nav, merge door
+   and the 25% dock are all left exactly as built. Public-clean: no names, no sealed
+   material anywhere in this block. */
+(function(){
+'use strict';
+var studio=!!document.getElementById('controlCenter');
+function el(id){return document.getElementById(id);}
+function say(t){var s=el('dockVoiceStatus'); if(s) s.textContent=t;}
+
+/*FOLD-PURE-START*/
+function foldKind(it){
+  var t=String(it.tag||'').toLowerCase();
+  var c=' '+String(it.cls||'')+' ';
+  if(t==='h2')return 'title';
+  if(t==='h3')return 'head';
+  if(t==='div'&&/(^|\s)(card|panel)(\s|$)/.test(c))return 'card';
+  if(t==='canvas'||t==='iframe'||t==='select')return 'landmark';
+  if(t==='label')return 'label';
+  return 'body';
+}
+function foldPartition(items){
+  var steps=[]; var cur=null; var seenTitle=false; var prevK='';
+  function titleFor(it){
+    var s=String(it.text||'').replace(/\s+/g,' ').trim();
+    if(s)return s.slice(0,48);
+    if(it.tag==='canvas')return 'Picture';
+    if(it.tag==='iframe')return 'Browser';
+    if(it.tag==='select')return 'Choices';
+    return 'Step';
+  }
+  function start(it,i){cur={title:titleFor(it),idxs:[i]}; steps.push(cur);}
+  for(var i=0;i<items.length;i++){
+    var it=items[i]; var k=foldKind(it); var pk=prevK; prevK=k;
+    if(k==='title'){if(!seenTitle){seenTitle=true; continue;} start(it,i); continue;}
+    if(k==='head'||k==='card'){start(it,i); continue;}
+    if(k==='landmark'){if(cur){start(it,i);}else{start({tag:it.tag,text:'Start'},i);} continue;}
+    if(k==='label'){if(cur&&cur.idxs.length>=3&&pk!=='label'){start(it,i);}else if(!cur){start({tag:it.tag,text:'Start'},i);}else{cur.idxs.push(i);} continue;}
+    if(!cur){start({tag:it.tag,text:'Start'},i);}else{cur.idxs.push(i);}
+  }
+  return steps;
+}
+function foldSummary(vals){
+  for(var i=0;i<vals.length;i++){
+    var v=String(vals[i]||'').replace(/\s+/g,' ').trim();
+    if(v)return v.slice(0,48);
+  }
+  return '';
+}
+/*FOLD-PURE-END*/
+
+/*SIDEBAR-PURE-START*/
+var SIDEBAR_MAIN_LIST=[['Bryar','Bryar'],['Picture','Picture'],['Video','Video'],['Song','Song'],['Voiceover','Voice'],['Browser','Browser'],['Instrumental','Instrumental'],['AI Tools','AI Tools'],['Share','Share']];
+var SIDEBAR_STUDIO_LIST=[['Home','home'],['Bryar','bryar'],['Song','song'],['Beat','studio'],['Video','video'],['Picture','picture'],['Visuals','visuals'],['Multi','multi'],['Library','library'],['Ebooks','ebooks'],['Explore','explore'],['Profile','profile'],['Settings','settings']];
+var SIDEBAR_APPS=[['My Music','index.html?v=16'],['Seraphiym Studio','studio.html?v=16'],['Seraphiym Test','test.html']];
+/*SIDEBAR-PURE-END*/
+
+/* ================= FOLD ================= */
+var LS_FOLD='seraphiym_fold_v1';
+var F={units:[],current:0,stationKey:'',bar:null,armed:false,armAt:0,lastManual:0,lastStepWhere:''};
+function foldStore(){try{return JSON.parse(localStorage.getItem(LS_FOLD)||'{}');}catch(e){return {};}}
+function foldSaveStore(o){try{localStorage.setItem(LS_FOLD,JSON.stringify(o));}catch(e){}}
+function visibleStation(){
+  var main=document.querySelector('main'); if(!main)return null;
+  var cands=main.querySelectorAll('section.panel, section.tab');
+  for(var i=0;i<cands.length;i++){var c=cands[i];
+    if(c.classList.contains('active'))return c;
+    if(c.style.display!=='none'&&c.getClientRects().length>0)return c;}
+  return cands.length?cands[0]:null;
+}
+function stationKey(c){
+  if(!c)return '';
+  if(c.id)return c.id;
+  var h=c.querySelector('h2'); return h?h.textContent.trim():'station';
+}
+function stationTitle(c){
+  var h=c.querySelector('h2'); return h?h.textContent.trim():'Station';
+}
+function clsOf(n){return (n&&typeof n.className==='string')?n.className:'';}
+function isCardEl(n){return n&&n.tagName==='DIV'&&/(^|\s)(card|panel)(\s|$)/.test(' '+clsOf(n)+' ');}
+function flowItems(container){
+  var out=[];
+  Array.prototype.forEach.call(container.children,function(ch){
+    if(ch.nodeType!==1)return;
+    if(ch.tagName==='SCRIPT'||ch.tagName==='STYLE')return;
+    if(ch.classList.contains('fold-bar')||ch.classList.contains('fold-head'))return;
+    if(ch.tagName==='DIV'&&!isCardEl(ch)&&ch.querySelector('div.card,div.panel,h3')){
+      Array.prototype.forEach.call(ch.children,function(g){
+        if(g.nodeType===1&&g.tagName!=='SCRIPT'&&g.tagName!=='STYLE'&&!g.classList.contains('fold-bar'))out.push(g);
+      });
+    }else out.push(ch);
+  });
+  return out;
+}
+function itemDesc(n){
+  var t='';
+  if(n.tagName==='H2'||n.tagName==='H3'){t=n.textContent;}
+  else{var h=n.querySelector?n.querySelector('h2,h3'):null;
+    if(h)t=h.textContent;
+    else if(n.tagName==='LABEL')t=n.textContent;
+    else t='';}
+  t=(t||'').replace(/\s+/g,' ').trim();
+  return {tag:n.tagName.toLowerCase(),cls:clsOf(n),id:n.id||'',text:t.slice(0,80)};
+}
+function foldBodyEls(u){
+  var out=[];
+  if(u.card){Array.prototype.forEach.call(u.card.children,function(c){if(c!==u.head)out.push(c);});}
+  u.els.forEach(function(e){if(e!==u.card)out.push(e);});
+  return out;
+}
+function unitDone(u){
+  var roots=foldBodyEls(u);
+  var statusRx={'songStatus':/^(Singing take|Song finished|Song WAV exported)/,
+    'videoStatus':/^(Playing|Done\.|Saved to your Downloads|Downloaded:)/,
+    'ebookStatus':/^EPUB exported/};
+  var vals=[];
+  for(var i=0;i<roots.length;i++){
+    var r=roots[i];
+    if(r.textContent&&r.textContent.length<30000&&r.textContent.indexOf('Published to the feed')>=0)
+      return {done:true,summary:'Posted to the feed'};
+    var nodes=[];
+    if(r.id&&statusRx[r.id])nodes.push(r);
+    if(r.querySelectorAll){
+      var found=r.querySelectorAll('#songStatus,#videoStatus,#ebookStatus');
+      for(var q=0;q<found.length;q++)nodes.push(found[q]);
+    }
+    for(var s=0;s<nodes.length;s++){
+      var tx=(nodes[s].textContent||'').trim();
+      if(statusRx[nodes[s].id]&&statusRx[nodes[s].id].test(tx))
+        return {done:true,summary:foldSummary([tx])};
+    }
+    var fields=[];
+    if(r.matches&&(r.matches('input,textarea,select')))fields.push(r);
+    if(r.querySelectorAll){
+      var fs=r.querySelectorAll('input,textarea,select');
+      for(var f=0;f<fs.length;f++)fields.push(fs[f]);
+    }
+    for(var k=0;k<fields.length;k++){
+      var fd=fields[k];
+      if(fd.type==='file'){if(fd.files&&fd.files.length)vals.push(fd.files[0].name);}
+      else if(fd.type==='checkbox'||fd.type==='radio'){if(fd.checked)vals.push(fd.id||fd.name||'Picked');}
+      else if(String(fd.value||'').trim()){vals.push(fd.value);}
+    }
+  }
+  var sum=foldSummary(vals);
+  return {done:!!sum,summary:sum};
+}
+function applyFold(){
+  if(!F.units.length)return;
+  F.units.forEach(function(u,n){
+    var open=(n===F.current);
+    u.head.setAttribute('aria-expanded',open?'true':'false');
+    var chev=u.head.querySelector('.fold-chev'); if(chev)chev.textContent=open?'\u25BE':'\u25B8';
+    var sum=u.head.querySelector('.fold-sum');
+    if(sum)sum.textContent=u.done?('\u2713 '+(u.summary||'Done')):'';
+    if(u.card){u.card.classList.toggle('fold-card',true); u.card.classList.toggle('fold-closed',!open);}
+    foldBodyEls(u).forEach(function(b){
+      if(open){
+        if(b.getAttribute('data-fold-hid')==='1'){b.style.display=''; b.removeAttribute('data-fold-hid');}
+      }else{
+        if(b.style.display!=='none'){b.setAttribute('data-fold-hid','1'); b.style.display='none';}
+      }
+    });
+  });
+  if(F.bar){
+    var w=F.bar.querySelector('.fold-where');
+    if(w)w.textContent='Step '+(F.current+1)+' of '+F.units.length+' \u2014 '+F.units[F.current].title;
+    var bk=F.bar.querySelector('.fold-back'); if(bk)bk.disabled=(F.current===0);
+    var nx=F.bar.querySelector('.fold-next'); if(nx)nx.disabled=(F.current>=F.units.length-1);
+  }
+}
+function openUnit(i,manual,scroll){
+  if(!F.units.length)return;
+  i=Math.max(0,Math.min(i,F.units.length-1));
+  F.current=i;
+  if(manual)F.lastManual=Date.now();
+  F.armed=false;
+  var st=foldStore(); st[F.stationKey]=i; foldSaveStore(st);
+  applyFold();
+  if(scroll){var u=F.units[i]; if(u&&u.head){try{u.head.scrollIntoView({block:'nearest'});}catch(e){}}}
+}
+function buildFold(){
+  var c=visibleStation(); if(!c)return;
+  var key=stationKey(c);
+  var olds=c.querySelectorAll('.fold-head,.fold-bar');
+  for(var i=olds.length-1;i>=0;i--){var o=olds[i]; if(o.parentNode)o.parentNode.removeChild(o);}
+  var closed=c.querySelectorAll('.fold-card.fold-closed');
+  for(var j=0;j<closed.length;j++)closed[j].classList.remove('fold-closed','fold-card');
+  var items=flowItems(c);
+  var descs=items.map(itemDesc);
+  var start=0;
+  if(descs.length&&descs[0].tag==='h2')start=1;
+  var steps=foldPartition(descs.slice(start));
+  F.units=[]; F.bar=null; F.stationKey=key;
+  if(!steps.length)return;
+  var bar=document.createElement('div'); bar.className='fold-bar';
+  bar.innerHTML='<button type="button" class="fold-back">\u2039 Back</button><span class="fold-where"></span><button type="button" class="fold-next">Next \u203A</button>';
+  var h2=null;
+  Array.prototype.forEach.call(c.children,function(ch){if(!h2&&ch.tagName==='H2')h2=ch;});
+  if(h2&&h2.nextSibling)c.insertBefore(bar,h2.nextSibling);
+  else if(c.firstChild)c.insertBefore(bar,c.firstChild);
+  else c.appendChild(bar);
+  F.bar=bar;
+  bar.querySelector('.fold-back').addEventListener('click',function(){openUnit(F.current-1,true,true);});
+  bar.querySelector('.fold-next').addEventListener('click',function(){openUnit(F.current+1,true,true);});
+  var title=stationTitle(c);
+  steps.forEach(function(stp,si){
+    var els=stp.idxs.map(function(ix){return items[start+ix];});
+    var ttl=stp.title;
+    if(si===0&&ttl==='Start')ttl=title;
+    var head=document.createElement('button');
+    head.type='button'; head.className='fold-head'; head.setAttribute('aria-expanded','false');
+    head.innerHTML='<span class="fold-chev">\u25B8</span><span class="fold-ttl"></span><span class="fold-sum"></span>';
+    head.querySelector('.fold-ttl').textContent=ttl;
+    var first=els[0];
+    var inCard=first&&isCardEl(first);
+    if(inCard){first.insertBefore(head,first.firstChild);}
+    else if(first&&first.parentNode){first.parentNode.insertBefore(head,first);}
+    else{c.appendChild(head);}
+    var u={title:ttl,head:head,els:els,card:inCard?first:null,done:false,summary:''};
+    head.addEventListener('click',function(){openUnit(si,true,true);});
+    F.units.push(u);
+  });
+  F.units.forEach(function(u){var d=unitDone(u); u.done=d.done; u.summary=d.summary;});
+  var stored=foldStore()[key];
+  if(typeof stored==='number'&&stored>=0&&stored<F.units.length){F.current=stored;}
+  else{var firstOpen=0; for(var n=0;n<F.units.length;n++){if(!F.units[n].done){firstOpen=n; break;} firstOpen=n;}
+    F.current=firstOpen;}
+  applyFold();
+  F.lastStepWhere='';
+  syncFromStepBar();
+}
+function foldBecameDone(u){
+  var idx=F.units.indexOf(u);
+  if(idx!==F.current||idx>=F.units.length-1)return;
+  var ae=document.activeElement; var inside=false;
+  if(ae){var roots=foldBodyEls(u);
+    for(var i=0;i<roots.length;i++){if(roots[i]===ae||(roots[i].contains&&roots[i].contains(ae))){inside=true; break;}}}
+  if(inside)return;
+  if(Date.now()-F.lastManual<3000)return;
+  setTimeout(function(){
+    if(F.units[F.current]===u&&u.done&&F.current<F.units.length-1)openUnit(F.current+1,false,true);
+  },800);
+}
+function foldPoll(){
+  if(!F.units.length)return;
+  var changed=false;
+  F.units.forEach(function(u){
+    var d=unitDone(u);
+    if(d.done!==u.done){u.done=d.done; u.summary=d.summary; changed=true; if(d.done)foldBecameDone(u);}
+    else if(d.done&&d.summary!==u.summary){u.summary=d.summary; changed=true;}
+  });
+  if(changed)applyFold();
+  if(F.armed&&F.units[F.current]&&F.units[F.current].done&&Date.now()-F.armAt<60000
+     &&Date.now()-F.lastManual>3000){
+    var ae=document.activeElement; var inside=false;
+    if(ae){var roots=foldBodyEls(F.units[F.current]);
+      for(var i=0;i<roots.length;i++){if(roots[i]===ae||(roots[i].contains&&roots[i].contains(ae))){inside=true; break;}}}
+    if(!inside&&F.current<F.units.length-1){F.armed=false; openUnit(F.current+1,false,true);}
+  }
+}
+function syncFromStepBar(){
+  var bar=el('stepBar'); if(!bar)return;
+  var w=bar.querySelector('.step-where'); if(!w)return;
+  var txt=w.textContent||'';
+  if(txt===F.lastStepWhere)return; F.lastStepWhere=txt;
+  var m=txt.match(/Step\s+(\d+)\s+of\s+(\d+)/); if(!m)return;
+  var n=parseInt(m[1],10);
+  var tasks=window.__stepTasks; if(!tasks)return;
+  var key=null;
+  Object.keys(tasks).forEach(function(k){if(txt.indexOf(tasks[k].label)>=0)key=k;});
+  if(!key)return;
+  var step=tasks[key].steps[n-1]; if(!step||!step.field)return;
+  var field=el(step.field); if(!field)return;
+  for(var i=0;i<F.units.length;i++){
+    var roots=foldBodyEls(F.units[i]);
+    for(var j=0;j<roots.length;j++){
+      if(roots[j]===field||(roots[j].contains&&roots[j].contains(field))){
+        if(i!==F.current)openUnit(i,false,false);
+        setTimeout(function(){try{field.scrollIntoView({block:'center'});}catch(e){}},120);
+        return;
+      }
+    }
+  }
+}
+
+/* ================= SIDEBAR ================= */
+var LS_HIDE='seraphiym_hide_tabs_v1';
+var hideTabs=false;
+try{hideTabs=localStorage.getItem(LS_HIDE)==='1';}catch(e){}
+function sideNote(t){var n=document.querySelector('#sideBar .side-note'); if(n)n.textContent=t;}
+function applyHideTabs(){
+  document.body.classList.toggle('tabs-hidden-all',hideTabs);
+  try{localStorage.setItem(LS_HIDE,hideTabs?'1':'0');}catch(e){}
+  var s=el('sideHideTabs');
+  if(s){s.setAttribute('aria-pressed',hideTabs?'true':'false'); s.textContent=hideTabs?'Show all tabs':'Hide all tabs';}
+  var d=el('dockTabsToggle');
+  if(d)d.setAttribute('aria-pressed',hideTabs?'true':'false');
+}
+function toggleHideTabs(){
+  hideTabs=!hideTabs; applyHideTabs();
+  say(hideTabs?'All tabs hidden. The menu is still here \u2014 open it any time.':'All tabs are back.');
+}
+function sideOpen(){
+  var n=el('sideBar'),b=el('sideBackdrop'),g=el('sideBurger'); if(!n)return;
+  n.classList.add('open'); if(b)b.classList.add('open');
+  if(g)g.setAttribute('aria-expanded','true');
+  var c=el('sideClose'); if(c)c.focus();
+}
+function sideClose(){
+  var n=el('sideBar'),b=el('sideBackdrop'),g=el('sideBurger'); if(!n)return;
+  n.classList.remove('open'); if(b)b.classList.remove('open');
+  if(g){g.setAttribute('aria-expanded','false'); g.focus();}
+}
+function goStation(name){
+  if(studio){
+    if(typeof window.openTab==='function'){window.openTab(name); return true;}
+    if(name==='home'){var h=el('navHome'); if(h){h.click(); return true;}}
+    if(name==='bryar'){var br=el('navBryar'); if(br){br.click(); return true;}}
+    var b=document.querySelector('[data-open="'+name+'"]');
+    if(b){b.click(); return true;}
+    return false;
+  }
+  if(typeof window.uniGo==='function'){window.uniGo(name); return true;}
+  var b2=document.querySelector('#tabBar button[data-tab="'+name+'"]');
+  if(b2){b2.click(); return true;}
+  if(typeof window.showTab==='function'){window.showTab(name); return true;}
+  return false;
+}
+function sideGo(act){
+  var parts=String(act||'').split(':'); var kind=parts[0]; var name=parts.slice(1).join(':');
+  var ok=false;
+  try{
+    if(kind==='hub'){
+      if(studio){
+        if(name==='feed'){location.href='index.html?v=16'; ok=true;}
+        else if(name==='create'){location.href='index.html?v=16#create'; ok=true;}
+        else if(name==='bryar'){ok=goStation('bryar');}
+        else if(name==='library'){ok=goStation('library');}
+        else if(name==='profile'){ok=goStation('profile');}
+      }else{
+        if(name==='feed'&&typeof window.uniFeed==='function'){window.uniFeed('home'); ok=true;}
+        else if(name==='create'&&typeof window.uniCreateHub==='function'){window.uniCreateHub(); ok=true;}
+        else if(name==='bryar'){ok=goStation('Bryar');}
+        else if(name==='library'&&typeof window.uniLibraryHub==='function'){window.uniLibraryHub(); ok=true;}
+        else if(name==='profile'&&typeof window.uniProfileHub==='function'){window.uniProfileHub(); ok=true;}
+        if(!ok){var ub=document.querySelector('#uniBar button[data-uni="'+name+'"]'); if(ub){ub.click(); ok=true;}}
+      }
+    }else if(kind==='station'){ok=goStation(name);}
+    else if(kind==='page'){location.href=name; ok=true;}
+  }catch(e){ok=false;}
+  if(ok){sideClose();}
+  else{sideNote('That door is not on this page.');}
+  return ok;
+}
+function buildSidebar(){
+  if(el('sideBar'))return;
+  var list=studio?SIDEBAR_STUDIO_LIST:SIDEBAR_MAIN_LIST;
+  var groups=[
+    {id:'hubs',title:'Hubs',items:[
+      {label:'Feed',act:'hub:feed'},{label:'Create',act:'hub:create'},{label:'Bryar',act:'hub:bryar'},
+      {label:'Library',act:'hub:library'},{label:'Profile',act:'hub:profile'}]},
+    {id:'stations',title:'Stations',items:list.map(function(p){return {label:p[0],act:'station:'+p[1]};})},
+    {id:'apps',title:'Apps',items:SIDEBAR_APPS.map(function(p){return {label:p[0],act:'page:'+p[1]};})}
+  ];
+  var backdrop=document.createElement('div'); backdrop.id='sideBackdrop';
+  var nav=document.createElement('nav'); nav.id='sideBar'; nav.setAttribute('aria-label','Menu');
+  var html='<div class="side-top"><b>Menu</b><button type="button" id="sideClose" aria-label="Close menu">\u2715</button></div>';
+  groups.forEach(function(g,gi){
+    html+='<div class="side-group'+(gi===0?' open':'')+'" data-group="'+g.id+'">'
+      +'<button type="button" class="side-group-head" aria-expanded="'+(gi===0?'true':'false')+'">'
+      +g.title+'<span class="chev">\u25BE</span></button><ul class="side-group-list">';
+    g.items.forEach(function(it){
+      html+='<li><button type="button" data-act="'+it.act+'">'+it.label+'</button></li>';
+    });
+    html+='</ul></div>';
+  });
+  html+='<div class="side-hide-row"><span>Tab strips</span><button type="button" id="sideHideTabs" aria-pressed="false">Hide all tabs</button></div>'
+    +'<p class="side-note">Tabs hide, the menu stays. In AI mode this menu is the way back to any station.</p>';
+  nav.innerHTML=html;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(nav);
+  var burger=document.createElement('button');
+  burger.type='button'; burger.id='sideBurger';
+  burger.setAttribute('aria-label','Open menu'); burger.setAttribute('aria-expanded','false');
+  burger.textContent='\u2630';
+  var placed=false;
+  if(studio){var tt=el('topTitle'); if(tt){tt.insertBefore(burger,tt.firstChild); placed=true;}}
+  if(!placed){var hdr=document.querySelector('header'); if(hdr){hdr.insertBefore(burger,hdr.firstChild); placed=true;}}
+  if(!placed){document.body.insertBefore(burger,document.body.firstChild);
+    burger.style.position='fixed'; burger.style.left='10px'; burger.style.top='10px'; burger.style.zIndex='9991';}
+  burger.addEventListener('click',function(){
+    if(el('sideBar').classList.contains('open'))sideClose(); else sideOpen();
+  });
+  backdrop.addEventListener('click',sideClose);
+  el('sideClose').addEventListener('click',sideClose);
+  el('sideHideTabs').addEventListener('click',toggleHideTabs);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&el('sideBar').classList.contains('open'))sideClose();});
+  Array.prototype.forEach.call(nav.querySelectorAll('.side-group'),function(g){
+    var head=g.querySelector('.side-group-head');
+    function openGroup(){
+      Array.prototype.forEach.call(nav.querySelectorAll('.side-group'),function(o){
+        o.classList.remove('open');
+        var oh=o.querySelector('.side-group-head'); if(oh)oh.setAttribute('aria-expanded','false');
+      });
+      g.classList.add('open'); head.setAttribute('aria-expanded','true');
+    }
+    head.addEventListener('click',function(){
+      if(g.classList.contains('open')){
+        g.classList.remove('open'); head.setAttribute('aria-expanded','false');
+      }else openGroup();
+    });
+    head.addEventListener('mouseenter',function(){
+      if(window.matchMedia&&window.matchMedia('(min-width:900px)').matches)openGroup();
+    });
+  });
+  Array.prototype.forEach.call(nav.querySelectorAll('[data-act]'),function(b){
+    b.addEventListener('click',function(){sideGo(b.getAttribute('data-act'));});
+  });
+}
+var dockTries=0;
+function buildDockToggle(){
+  if(el('dockTabsToggle'))return;
+  if(studio){
+    var handle=document.querySelector('#controlCenter .control-handle');
+    if(handle){
+      var btn=document.createElement('button');
+      btn.type='button'; btn.id='dockTabsToggle'; btn.textContent='Tabs';
+      btn.setAttribute('aria-label','Hide or show all tabs'); btn.title='Hide or show all tabs';
+      btn.addEventListener('click',toggleHideTabs);
+      var mt=el('modeToggle');
+      if(mt&&mt.nextSibling)handle.insertBefore(btn,mt.nextSibling);
+      else handle.appendChild(btn);
+      return;
+    }
+  }else{
+    var bar=el('uniBar');
+    if(bar){
+      var b2=document.createElement('button');
+      b2.type='button'; b2.id='dockTabsToggle'; b2.setAttribute('data-uni','tabs');
+      b2.setAttribute('aria-label','Hide or show all tabs'); b2.title='Hide or show all tabs';
+      b2.innerHTML='<span class="uni-ic">\u2630</span>Tabs';
+      b2.addEventListener('click',toggleHideTabs);
+      bar.appendChild(b2);
+      bar.style.gridTemplateColumns='repeat(6,1fr)';
+      return;
+    }
+  }
+  if(dockTries++<8)setTimeout(buildDockToggle,500);
+}
+
+/* ================= INIT ================= */
+try{buildSidebar();}catch(e){}
+try{buildDockToggle();}catch(e){}
+try{applyHideTabs();}catch(e){}
+try{buildFold();}catch(e){}
+try{
+  var mainEl=document.querySelector('main');
+  var rebuildTimer=null;
+  function scheduleRebuild(){if(rebuildTimer)return;
+    rebuildTimer=setTimeout(function(){rebuildTimer=null; buildFold();},200);}
+  if(mainEl&&window.MutationObserver){
+    new MutationObserver(function(muts){
+      var need=false;
+      for(var i=0;i<muts.length;i++){var m=muts[i];
+        if(m.type==='attributes'&&m.target&&m.target.matches&&m.target.matches('section.panel, section.tab'))need=true;
+        if(m.type==='childList'){
+          var nodes=[];
+          for(var a=0;a<m.addedNodes.length;a++)nodes.push(m.addedNodes[a]);
+          for(var r=0;r<m.removedNodes.length;r++)nodes.push(m.removedNodes[r]);
+          for(var k=0;k<nodes.length;k++){var nd=nodes[k];
+            if(nd.nodeType===1&&!(nd.classList&&(nd.classList.contains('fold-head')||nd.classList.contains('fold-bar'))))need=true;}
+        }
+      }
+      var c=visibleStation(); if(c&&stationKey(c)!==F.stationKey)need=true;
+      if(need)scheduleRebuild();
+    }).observe(mainEl,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true});
+    mainEl.addEventListener('click',function(e){
+      var t=e.target; if(!t||!t.closest)return;
+      var btn=t.closest('button'); if(!btn)return;
+      if(btn.classList.contains('fold-head')||btn.closest('.fold-bar'))return;
+      var txt=btn.textContent||'';
+      if(/make|render|sing|save|export|add|post|create|play|done|apply|generate/i.test(txt)){
+        if(!F.units.length)return;
+        var roots=foldBodyEls(F.units[F.current]);
+        for(var i=0;i<roots.length;i++){
+          if(roots[i]===btn||(roots[i].contains&&roots[i].contains(btn))){F.armed=true; F.armAt=Date.now(); break;}
+        }
+      }
+    });
+  }
+  var stepBar=el('stepBar');
+  if(stepBar&&window.MutationObserver){
+    new MutationObserver(function(){syncFromStepBar();})
+      .observe(stepBar,{childList:true,characterData:true,subtree:true});
+  }
+  setInterval(foldPoll,1500);
+}catch(e){}
+window.__fold={openUnit:openUnit,current:function(){return F.current;},units:function(){return F.units.length;},version:'2026-12-11-fold-sidebar-1'};
+window.__sideBar={open:sideOpen,close:sideClose,go:sideGo,hideTabs:toggleHideTabs,version:'2026-12-11-fold-sidebar-1'};
+})();
+</script>
+
 </body>
 </html>

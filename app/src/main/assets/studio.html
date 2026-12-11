@@ -1443,7 +1443,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 
 <script>
 /* ===== Open style prompt, Style Library, station clipboards, deleted-post
-   memory (Earl's orders, 2026-12-11) =====
+   memory (2026-12-11) =====
    One shared block in index.html and studio.html, private and public, so a
    style or a clip saved at one station is there at every other station on
    this phone (same on-device storage keys). The style prompt itself starts
@@ -4141,26 +4141,68 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.4", "v": 14, "musicName": "My Music Seraphiym"};
+window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.5", "v": 15, "musicName": "My Music Seraphiym"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
    seraphiym_ai_base_custom. Bundle: "SKB1."+b64(JSON{v:1,salt,iv,ct}),
    PBKDF2-SHA256 310k -> AES-GCM 256. Keys never logged, never shown in full. */
 var SK_PROVIDERS={
- gemini:{label:'Gemini',model:'gemini-2.5-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
- deepseek:{label:'DeepSeek',model:'deepseek-chat',url:'https://api.deepseek.com/chat/completions'},
- claude:{label:'Claude',model:'claude-sonnet-4-5',url:'https://api.anthropic.com/v1/messages'},
+ gemini:{label:'Gemini',model:'gemini-3.8-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
+ deepseek:{label:'DeepSeek',model:'deepseek-flash',url:'https://api.deepseek.com/chat/completions'},
+ claude:{label:'Claude',model:'claude-sonnet-5-5',url:'https://api.anthropic.com/v1/messages'},
  custom:{label:'Custom',model:'',url:''}};
 function skLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function skStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+/* Model names heal here too (2026-12-11): a box that did not hold a
+   model name, a retired DeepSeek name, or the gemini-2.5-flash an
+   earlier build wrongly wrote over gemini-3.8-flash. The bad value is
+   never echoed — it might be a key. */
+var skModelFixed={};
+function skModelShaped(p,v){
+ v=String(v||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,99}$/.test(v))return false;
+ if(p==='gemini')return /^(gemini|gemma)-/.test(v);
+ if(p==='deepseek')return /^deepseek-/.test(v);
+ if(p==='claude')return /^claude-/.test(v);
+ return true;
+}
+function skCleanModel(p,v){
+ v=String(v||'').trim().replace(/^models\//,'');
+ var def=SK_PROVIDERS[p].model||'';
+ if(!v)return [def,''];
+ if(p==='deepseek'&&(v==='deepseek-chat'||v==='deepseek-reasoner'))return ['deepseek-flash','retired'];
+ if(p==='gemini'&&v==='gemini-2.5-flash'&&!skLoad('seraphiym_ai_model_gemini_25_moved')){
+  skStore('seraphiym_ai_model_gemini_25_moved','1');return [def,'migrated'];}
+ if(!skModelShaped(p,v))return [def,'invalid'];
+ return [v,''];
+}
+function skModelOf(p){
+ var r=skCleanModel(p,skLoad('seraphiym_ai_model_'+p)||(p==='gemini'?skLoad('seraphiym_ai_model'):''));
+ if(r[1]){skStore('seraphiym_ai_model_'+p,r[0]);
+  skModelFixed[p]=r[1]==='invalid'?(r[0]?'the saved model box did not hold a model name, so Bryar put back '+r[0]+'; your key was not touched':'the saved model box did not hold a model name, so it was cleared')
+   :r[1]==='retired'?'DeepSeek retired that model name, so Bryar moved you to '+r[0]
+   :'an earlier build wrongly wrote gemini-2.5-flash, which Google now answers 404 on some keys, so Bryar put back '+r[0];}
+ return r[0];
+}
+function skErrorDetail(bodyText){
+ var t=String(bodyText||'').trim();if(!t)return '';
+ var d='';
+ try{var j=JSON.parse(t);
+  if(Array.isArray(j))j=j.find(function(x){return x&&(x.error||x.message);})||j[0]||{};
+  d=(j.error&&(j.error.message||j.error.status||j.error.type))||j.message||j.detail||'';
+  if(d&&typeof d!=='string')d=JSON.stringify(d);
+ }catch(e){d=t;}
+ return String(d).replace(/AIza[0-9A-Za-z_-]{10,}/g,'[key hidden]').replace(/sk-[0-9A-Za-z_-]{10,}/g,'[key hidden]')
+  .replace(/([?&]key=)[^&\s"']+/g,'$1[key hidden]').slice(0,400);
+}
 function skB64(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
 function skUnb64(t){var s=atob(t),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o;}
 function skStatus(){
  return Object.keys(SK_PROVIDERS).map(function(p){
   var key=skLoad('seraphiym_ai_key_'+p);
   return {id:p,label:SK_PROVIDERS[p].label,set:!!key,
-   tail:key?key.slice(-4):'',model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,
+   tail:key?key.slice(-4):'',model:skModelOf(p),fixed:skModelFixed[p]||'',
    chosen:skLoad('seraphiym_ai_provider')===p};
  });
 }
@@ -4168,7 +4210,7 @@ function skPlain(){
  var providers={};
  Object.keys(SK_PROVIDERS).forEach(function(p){
   var key=skLoad('seraphiym_ai_key_'+p); if(!key)return;
-  providers[p]={key:key,model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model};
+  providers[p]={key:key,model:skModelOf(p)};
   if(p==='custom')providers[p].url=skLoad('seraphiym_ai_base_custom');
  });
  var handle='';
@@ -4209,7 +4251,7 @@ function skApply(plain){
  Object.keys(SK_PROVIDERS).forEach(function(p){
   var e=plain.providers[p]; if(!e||!e.key)return;
   skStore('seraphiym_ai_key_'+p,String(e.key));
-  if(e.model)skStore('seraphiym_ai_model_'+p,String(e.model));
+  if(e.model)skStore('seraphiym_ai_model_'+p,skCleanModel(p,String(e.model))[0]);
   if(p==='custom'&&e.url)skStore('seraphiym_ai_base_custom',String(e.url).replace(/\/+$/,''));
   came.push(SK_PROVIDERS[p].label);
  });
@@ -4247,7 +4289,7 @@ async function skTestOne(p){
   var r=await aiCall(p,'Answer with the single word: ready','Say ready.',16);
   return r&&r.text?label+' answered. The key works.':label+': '+((r&&r.error)||'no answer.');
  }
- var model=skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,url=SK_PROVIDERS[p].url;
+ var model=skModelOf(p),url=SK_PROVIDERS[p].url;
  if(p==='custom'){var b=skLoad('seraphiym_ai_base_custom').replace(/\/+$/,'');
   if(!b)return label+': no service address set yet.';
   url=/\/chat\/completions$/.test(b)?b:b+'/chat/completions';}
@@ -4261,8 +4303,8 @@ async function skTestOne(p){
   body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
  var res=await skSend(url,headers,body);
  if(res.status>=200&&res.status<300)return label+' answered. The key works.';
- var msg='';try{var j=JSON.parse(res.body);msg=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){}
- return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,220):'.');
+ var msg=skErrorDetail(res.body);
+ return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,400):'.');
 }
 async function skTestAll(say){
  var out=[];
@@ -4292,7 +4334,7 @@ function skMount(el){
  function rows(){
   $sk('skRows').innerHTML=skStatus().map(function(r){
    return '<p class="small"><b>'+r.label+'</b> — '+(r.set?'key set — ends ••••'+r.tail:'no key yet')+
-    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+'</p>';
+    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+(r.fixed?'<br>'+r.fixed+'.':'')+'</p>';
   }).join('');
  }
  rows();

@@ -357,21 +357,21 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 <p class="small">Free tier: a key from Google AI Studio costs nothing to start, with daily free limits. Past those limits Google bills you, not this app.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Gemini itself. Never paste a key in chat.</p>
 <label>Gemini key (on this phone only) <input id="aiKey_gemini" type="password" autocomplete="off" placeholder="Paste your Gemini key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_gemini" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash"></label>
+<label>Model (you can change this) <input id="aiModel_gemini" type="text" value="gemini-3.8-flash" placeholder="gemini-3.8-flash"></label>
 <div class="row"><button id="aiTest_gemini">Test connection</button><button class="secondary" id="aiShow_gemini">Show key</button><button class="secondary" id="aiDelete_gemini">Delete key</button><button class="secondary" id="aiGetKey_gemini">Get a free Gemini key (Google AI Studio)</button></div>
 <p class="small" id="aiTestOut_gemini">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_deepseek" style="margin-top:10px"><h3>DeepSeek</h3>
 <p class="small">Pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; no real free tier.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to DeepSeek itself. Never paste a key in chat.</p>
 <label>DeepSeek key (on this phone only) <input id="aiKey_deepseek" type="password" autocomplete="off" placeholder="Paste your DeepSeek key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_deepseek" type="text" value="deepseek-chat" placeholder="deepseek-chat"></label>
+<label>Model (you can change this) <input id="aiModel_deepseek" type="text" value="deepseek-flash" placeholder="deepseek-flash"></label>
 <div class="row"><button id="aiTest_deepseek">Test connection</button><button class="secondary" id="aiShow_deepseek">Show key</button><button class="secondary" id="aiDelete_deepseek">Delete key</button><button class="secondary" id="aiGetKey_deepseek">Get a DeepSeek key (platform.deepseek.com)</button></div>
 <p class="small" id="aiTestOut_deepseek">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_claude" style="margin-top:10px"><h3>Claude</h3>
 <p class="small">Paid API, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.</p>
 <p class="small"><b>Your key stays on this phone only</b> — saved in this app on this device, never in the app code, never sent anywhere except to Claude itself. Never paste a key in chat.</p>
 <label>Claude key (on this phone only) <input id="aiKey_claude" type="password" autocomplete="off" placeholder="Paste your Claude key here — never in chat"></label>
-<label>Model (you can change this) <input id="aiModel_claude" type="text" value="claude-sonnet-4-5" placeholder="claude-sonnet-4-5"></label>
+<label>Model (you can change this) <input id="aiModel_claude" type="text" value="claude-sonnet-5-5" placeholder="claude-sonnet-5-5"></label>
 <div class="row"><button id="aiTest_claude">Test connection</button><button class="secondary" id="aiShow_claude">Show key</button><button class="secondary" id="aiDelete_claude">Delete key</button><button class="secondary" id="aiGetKey_claude">Get a Claude API key (console.anthropic.com)</button></div>
 <p class="small" id="aiTestOut_claude">Not tested yet. Test connection makes one tiny real call with your key.</p></div>
 <div class="panel" id="aiBox_custom" style="margin-top:10px"><h3>Custom (OpenAI-compatible)</h3>
@@ -402,7 +402,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
 </main>
 <script>
 /* ===== Open style prompt, Style Library, station clipboards, deleted-post
-   memory (Earl's orders, 2026-12-11) =====
+   memory (2026-12-11) =====
    One shared block in index.html and studio.html, private and public, so a
    style or a clip saved at one station is there at every other station on
    this phone (same on-device storage keys). The style prompt itself starts
@@ -832,7 +832,7 @@ function playKit(kind,t,vel){
 // fiddle double-stops, violin pads, walking bass, root-fifth tuba, full
 // kit groove with fills. Humanized timing/velocity, section dynamics,
 // close-position voicings for smooth voice leading. The same event list
-// drives live play and WAV export, so what Earl hears is what exports.
+// drives live play and WAV export, so what you hear is what exports.
 let instBar=0,instSectionName='Verse',instSectionBars=2,instBarInSection=0;
 const instNoteNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 function instMidiFreq(m){return 440*Math.pow(2,(m-69)/12);}
@@ -1338,11 +1338,11 @@ function aiSongText(t){return `SONG LINES — ${t}\n\nVerse: I walked through ${
 function aiPlanText(t){return `EDIT PLAN — ${t}\n\n1. Put your best clip first (2 seconds hook).\n2. Trim every clip to only the good part.\n3. Photos: 4 seconds each.\n4. Music low under the voice; instrumental only where there is no talking.\n5. Title on the video: short, big, plain.\n6. Export wide for YouTube, tall for phone feeds.`;}
 
 // ===== Bryar music builder// ===== Bryar music builder — plain words build real music =====
-// Earl describes music in plain words and Bryar builds it with the instrumental
+// You describe music in plain words and Bryar builds it with the instrumental
 // maker's own sounds: the grid, the mixer, and the instrument voices.
 // This is on-device WebAudio synthesis — beats and melodies from the beat
 // maker, not a Suno render. Sung vocals here are the device voice pitched
-// to the melody, or Earl's own verified recording reshaped note by note.
+// to the melody, or your own verified recording reshaped note by note.
 // A real AI sung voice still comes from Suno, with the Suno sheet.
 let bryarMelody=[];
 let bryarSongQueue=[];
@@ -1493,7 +1493,7 @@ function bryarFullSongSeconds(built,bpm,longSong){
 // ===== Bryar sung vocals =====
 // Two real on-device ways to sing, and neither is Suno or a cloned voice:
 // (1) the device voice speaks the lyrics word by word, pitched note by note
-// to the melody; (2) Earl's own verified recording, reshaped note by note
+// to the melody; (2) your own verified recording, reshaped note by note
 // to the melody. A real AI sung voice still comes from Suno, with the sheet.
 let verifiedVoice=null;
 let verifiedVoiceBuf=null;
@@ -1610,7 +1610,7 @@ async function bryarVerifyVoice(){
      verifiedVoice=Object.assign({},analysis,{audio:reader.result});
      verifiedVoiceBuf=buf;
      verifyVoiceStatus('Voice verified on this phone — checked '+new Date(verifiedVoice.date).toLocaleDateString()+', pitch around '+a.medianPitch+' Hz. It never leaves this phone. Say: sing it in my voice.');
-     bryarSay('Your voice is verified, Earl — saved on this phone only. Say: sing it in my voice.');
+     bryarSay('Your voice is verified — saved on this phone only. Say: sing it in my voice.');
     };
     reader.readAsDataURL(blob);
    }catch(e){verifyVoiceStatus('The check did not work: '+(e&&e.message?e.message:'try again.'));}
@@ -2691,7 +2691,7 @@ function singPlay(){
  const _st=document.getElementById('songTitle'),_ss=document.getElementById('songStyle'),_it=document.getElementById('instTitle');
  const _keepT=_st?_st.value:'',_keepS=_ss?_ss.value:'';
  if(_keepT.trim()&&_it)_it.value=_keepT; // the song title names the song, not the instrumental maker
- createInstrumental(); // note: it rewrites songTitle/songStyle -- put Earl's words back
+ createInstrumental(); // note: it rewrites songTitle/songStyle -- put your words back
  if(_st&&_keepT)_st.value=_keepT; if(_ss)_ss.value=_keepS; /* blank stays blank */
  const built=bryarLastBuild;
  bryarSongQueue=[{name:'Intro',pattern:built.pattern,volumes:built.volumes,melody:[],bars:plan.introBars}]
@@ -2794,7 +2794,7 @@ async function singExportWav(){
 const MV_PITCHES={low:110,mid:164.8,high:220};
 const MV_VOWELS={a:'ah',e:'eh',i:'ee',o:'oh',u:'oo'};
 let mvSamples={},mvBuffers={},mvSpokenPlayed={},bvSamples={};
-function mvAccount(){try{const a=currentAccount();return (a&&a.handle)||'earl';}catch(e){return 'earl';}}
+function mvAccount(){try{const a=currentAccount();return (a&&a.handle)||'me';}catch(e){return 'me';}}
 function mvDb(){return new Promise((res,rej)=>{const r=indexedDB.open('seraphiym_my_voice',1);
  r.onupgradeneeded=()=>r.result.createObjectStore('samples'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
 async function mvPut(key,blob){const db=await mvDb();return new Promise((res,rej)=>{const tx=db.transaction('samples','readwrite');tx.objectStore('samples').put(blob,mvAccount()+'|'+key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
@@ -2802,7 +2802,9 @@ async function mvLoadAll(){
  try{const db=await mvDb();const store=db.transaction('samples').objectStore('samples');
   const keys=await new Promise(r=>{const q=store.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);});
   mvSamples={};
-  for(const k of keys){if(!String(k).startsWith(mvAccount()+'|'))continue;
+  const _mine=keys.filter(k=>String(k).startsWith(mvAccount()+'|'));
+  const _use=_mine.length?_mine:keys.filter(k=>!String(k).startsWith('bryar|')); // older builds saved under a different default
+  for(const k of _use){
    const blob=await new Promise(r=>{const q=db.transaction('samples').objectStore('samples').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});
    if(blob)mvSamples[String(k).split('|')[1]]=await blob.arrayBuffer();}
  }catch(e){}
@@ -3111,13 +3113,13 @@ document.getElementById('aiPlanBtn').onclick=()=>{aiOut.textContent=`EDIT PLAN �
 const BRYAR_FLOOR="You host songs and testimony from the man born in the mud. Be honest and plain: never invent citations or sources, say plainly when you do not know, and keep the credit 'the man born in the mud' on anything public.";
 const AI_MUSIC_TAB="Instrumental";
 const AI_PROVIDERS={
- gemini:{label:'Gemini',kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.5-flash',needsKey:true,
+ gemini:{label:'Gemini',kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-3.8-flash',needsKey:true,
   cost:'Gemini has a free tier — a key from Google AI Studio costs nothing to start, with daily free limits. Heavy use past the free limits is billed by Google, not by this app.',
   keyUrl:'https://aistudio.google.com/apikey',keyWhere:'Google AI Studio (aistudio.google.com/apikey)'},
- deepseek:{label:'DeepSeek',kind:'openai',url:'https://api.deepseek.com/chat/completions',model:'deepseek-chat',needsKey:true,
+ deepseek:{label:'DeepSeek',kind:'openai',url:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',needsKey:true,
   cost:'DeepSeek is pay-as-you-go and cheap — ordinary questions cost pennies. You load a small balance on their site first; there is no free tier to speak of.',
   keyUrl:'https://platform.deepseek.com/api_keys',keyWhere:'platform.deepseek.com'},
- claude:{label:'Claude',kind:'anthropic',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-4-5',needsKey:true,
+ claude:{label:'Claude',kind:'anthropic',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',needsKey:true,
   cost:'Claude API is paid, and it is separate money from a claude.ai subscription — a claude.ai plan does not include API credit. You buy API credit on the Anthropic console.',
   keyUrl:'https://console.anthropic.com/settings/keys',keyWhere:'console.anthropic.com'},
  custom:{label:'Custom (OpenAI-compatible)',kind:'openai',url:'',model:'',needsKey:true,
@@ -3151,7 +3153,168 @@ function aiProvider(){const el=aiEl('aiProvider');return (el&&AI_PROVIDERS[el.va
 function aiStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
 function aiLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function aiKeyOf(p){const el=aiEl('aiKey_'+p);return el?el.value.trim():aiLoad('seraphiym_ai_key_'+p);}
-function aiModelOf(p){const el=aiEl('aiModel_'+p);const v=el?el.value.trim():aiLoad('seraphiym_ai_model_'+p);return v||AI_PROVIDERS[p].model||'';}
+/* Model boxes are dropdowns, not free text (2026-12-11). A free-text box
+   let "Gemini API Key" be saved as a model name, and an earlier build
+   wrongly "corrected" gemini-3.8-flash to gemini-2.5-flash — 3.8 Flash
+   is real and stable in Google's own docs, and 2.5 now 404s on some
+   keys. Lists checked against the providers' own docs 2026-12-11;
+   "Find my models" replaces Gemini's list with what Google says THIS
+   key can use. Invalid saved values heal to the default with a plain
+   notice, and the bad value is never echoed back (it might be a key). */
+const AI_MODELS={
+ gemini:[['gemini-3.8-flash','Gemini 3.8 Flash, stable (default)'],['gemini-flash-latest','Flash latest — Google moves this alias'],['gemini-4-hydrogen','Gemini 4 Hydrogen'],['gemini-3.6-flash','Gemini 3.6 Flash'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite, cheapest'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite']],
+ deepseek:[['deepseek-flash','DeepSeek Flash (default)'],['deepseek-v4-pro','DeepSeek V4 Pro, costs more']],
+ claude:[['claude-sonnet-5-5','Claude Sonnet 5.5 (default)'],['claude-haiku-5-5','Claude Haiku 5.5, fastest and cheapest'],['claude-opus-5-5','Claude Opus 5.5, costs more'],['claude-sonnet-5','Claude Sonnet 5'],['claude-sonnet-4-6','Claude Sonnet 4.6']],
+ custom:[]};
+function aiModelShaped(p,v){
+ v=String(v||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,99}$/.test(v))return false;
+ if(p==='gemini')return /^(gemini|gemma)-/.test(v);
+ if(p==='deepseek')return /^deepseek-/.test(v);
+ if(p==='claude')return /^claude-/.test(v);
+ return true;
+}
+/* Returns [model, why] — why is '' when nothing had to change. */
+function aiCleanModel(p,v){
+ v=String(v||'').trim().replace(/^models\//,'');
+ const def=AI_PROVIDERS[p].model||'';
+ if(!v)return [def,''];
+ if(p==='deepseek'&&(v==='deepseek-chat'||v==='deepseek-reasoner'))return ['deepseek-flash','retired'];
+ if(p==='gemini'&&v==='gemini-2.5-flash'&&!aiLoad('seraphiym_ai_model_gemini_25_moved')){
+  aiStore('seraphiym_ai_model_gemini_25_moved','1');return [def,'migrated'];}
+ if(!aiModelShaped(p,v))return [def,'invalid'];
+ return [v,''];
+}
+function aiModelFixedWords(p,model,why){
+ if(why==='invalid')return model?('That model box did not hold a model name, so Bryar put back '+model+'. Your key was not touched.')
+  :'That model box did not hold a model name, so it was cleared — type the service’s model name.';
+ if(why==='retired')return 'DeepSeek retired that model name in July 2026, so Bryar moved you to '+model+'.';
+ if(why==='migrated')return 'An earlier build of this app wrongly changed your Gemini model to gemini-2.5-flash, which Google now answers 404 on some keys. Bryar put back '+model+' — or tap Find my models and Google will list what your key can really use.';
+ return '';
+}
+function aiModelSay(p,t){const n=aiEl('aiModelNote_'+p);if(n)n.textContent=t||'';}
+function aiModelList(p){
+ if(p==='gemini'){try{const f=JSON.parse(aiLoad('seraphiym_ai_models_gemini')||'[]');
+  const ok=(Array.isArray(f)?f:[]).filter(x=>Array.isArray(x)&&aiModelShaped(p,x[0]));
+  if(ok.length)return ok;}catch(e){}}
+ return AI_MODELS[p]||[];
+}
+function aiFillModelSelect(p){
+ const sel=aiEl('aiModel_'+p);if(!sel||sel.tagName!=='SELECT')return;
+ sel.innerHTML='';
+ aiModelList(p).forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label?(id+' — '+label):id;sel.appendChild(o);});
+ const c=document.createElement('option');c.value='__custom';c.textContent=AI_MODELS[p]&&AI_MODELS[p].length?'Another model — type it myself':'Type the service’s model name';sel.appendChild(c);
+}
+function aiSetModelField(p,v){
+ const sel=aiEl('aiModel_'+p);if(!sel)return;
+ if(sel.tagName!=='SELECT'){sel.value=v||'';return;}
+ const cust=aiEl('aiModelCustom_'+p);
+ if(v&&[...sel.options].some(o=>o.value===v)){sel.value=v;if(cust)cust.style.display='none';}
+ else{sel.value='__custom';if(cust){cust.value=v||'';cust.style.display='';}}
+}
+function aiSetupModelField(p){
+ const old=aiEl('aiModel_'+p);if(!old)return;
+ if(old.tagName!=='SELECT'){
+  const sel=document.createElement('select');sel.id='aiModel_'+p;
+  old.replaceWith(sel);
+  const anchor=sel.closest('label')||sel;
+  const cust=document.createElement('input');cust.id='aiModelCustom_'+p;cust.type='text';
+  cust.placeholder='Exact model name, like '+(AI_PROVIDERS[p].model||'the-service-model');cust.style.display='none';
+  const note=document.createElement('p');note.id='aiModelNote_'+p;note.className='small';
+  anchor.after(note);anchor.after(cust);
+  if(p==='gemini'){
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.id='aiFindModels_gemini';
+   b.textContent='Find my models (ask Google what my key can use)';
+   note.after(b);b.onclick=()=>aiFindGeminiModels();
+  }
+  aiFillModelSelect(p);
+  sel.addEventListener('change',()=>{
+   const c=aiEl('aiModelCustom_'+p);
+   if(sel.value==='__custom'){if(c){c.style.display='';c.focus();}return;}
+   if(c)c.style.display='none';
+   aiStore('seraphiym_ai_model_'+p,sel.value);aiModelSay(p,'');
+   if(typeof aiRefreshProvider==='function')aiRefreshProvider();});
+  cust.addEventListener('change',()=>{aiModelOf(p);if(typeof aiRefreshProvider==='function')aiRefreshProvider();});
+ }
+ const raw=aiLoad('seraphiym_ai_model_'+p)||(p==='gemini'?aiLoad('seraphiym_ai_model'):'')||AI_PROVIDERS[p].model||'';
+ const [model,why]=aiCleanModel(p,raw);
+ if(why){aiStore('seraphiym_ai_model_'+p,model);aiModelSay(p,aiModelFixedWords(p,model,why));}
+ aiSetModelField(p,model);
+}
+function aiModelOf(p){
+ const el=aiEl('aiModel_'+p);let raw='';
+ if(el&&el.tagName==='SELECT'){
+  if(el.value==='__custom'){const c=aiEl('aiModelCustom_'+p);raw=c?c.value.trim():'';if(!raw)return '';}
+  else raw=el.value;
+ }else if(el)raw=el.value.trim();
+ if(!raw)raw=aiLoad('seraphiym_ai_model_'+p)||(p==='gemini'?aiLoad('seraphiym_ai_model'):'');
+ const [model,why]=aiCleanModel(p,raw);
+ if(why){aiStore('seraphiym_ai_model_'+p,model);aiSetModelField(p,model);aiModelSay(p,aiModelFixedWords(p,model,why));}
+ return model;
+}
+/* The provider's OWN words. Google sometimes wraps its error in an
+   array — the old parser missed that and showed no reason at all. */
+function aiErrorDetail(bodyText){
+ const t=String(bodyText||'').trim();if(!t)return '';
+ let d='';
+ try{let j=JSON.parse(t);
+  if(Array.isArray(j))j=j.find(x=>x&&(x.error||x.message))||j[0]||{};
+  d=(j.error&&(j.error.message||j.error.status||j.error.type))||j.message||j.detail||'';
+  if(d&&typeof d!=='string')d=JSON.stringify(d);
+ }catch(e){d=t;}
+ return String(d).replace(/AIza[0-9A-Za-z_-]{10,}/g,'[key hidden]').replace(/sk-[0-9A-Za-z_-]{10,}/g,'[key hidden]')
+  .replace(/([?&]key=)[^&\s"']+/g,'$1[key hidden]').slice(0,400);
+}
+function aiGet(url,headers){
+ if(window.AndroidAi&&AndroidAi.getJson&&window.__seraphiymBridgeToken){
+  return new Promise(resolve=>{
+   const id='ai'+(++aiNativeSeq)+Date.now();
+   const timer=setTimeout(()=>{delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:'timed out after 60 seconds'})});},60000);
+   aiNativeWaiters[id]=r=>{clearTimeout(timer);try{resolve(JSON.parse(r));}catch(e){resolve({status:0,body:''});}};
+   try{AndroidAi.getJson(window.__seraphiymBridgeToken,id,url,JSON.stringify(headers));}
+   catch(e){clearTimeout(timer);delete aiNativeWaiters[id];resolve({status:0,body:JSON.stringify({message:String(e&&e.message||e)})});}
+  });
+ }
+ return fetch(url,{method:'GET',headers:headers})
+  .then(async r=>({status:r.status,body:await r.text()}))
+  .catch(e=>({status:0,body:JSON.stringify({message:'network or browser block: '+(e&&e.message||e)})}));
+}
+/* Reality over any list we ship: ask Google what THIS key can use.
+   The key goes in a header, only to Google's own address, never in a URL. */
+async function aiFindGeminiModels(){
+ const key=aiKeyOf('gemini');
+ if(!key){aiModelSay('gemini','Paste your Gemini key first — Google will only list models for a key. It stays on this phone and goes only to Google.');return;}
+ aiModelSay('gemini','Asking Google what your key can use…');
+ let all=[],token='';
+ for(let page=0;page<5;page++){
+  const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(token?'&pageToken='+encodeURIComponent(token):'');
+  const res=await aiGet(url,{'x-goog-api-key':key});
+  if(res.status<200||res.status>=300){
+   aiModelSay('gemini','Google did not list your models ('+(res.status||'no connection')+').'+(aiErrorDetail(res.body)?' Google said: '+aiErrorDetail(res.body):''));
+   return;}
+  let j;try{j=JSON.parse(res.body);}catch(e){aiModelSay('gemini','Google answered, but not in a form the app can read.');return;}
+  all=all.concat(j.models||[]);token=j.nextPageToken||'';if(!token)break;
+ }
+ const seen={},list=[];
+ all.forEach(m=>{
+  const id=String((m&&m.name)||'').replace(/^models\//,'');
+  const ways=(m&&m.supportedGenerationMethods)||[];
+  if(!id||seen[id]||!ways.includes('generateContent'))return;
+  if(/(tts|image|live|embedding|transcribe|nano-banana|omni|genie|veo|imagen|aqa|audio)/i.test(id))return;
+  seen[id]=1;list.push([id,String(m.displayName||'')]);
+ });
+ if(!list.length){aiModelSay('gemini','Google answered, but listed no chat models for this key. Nothing was changed.');return;}
+ aiStore('seraphiym_ai_models_gemini',JSON.stringify(list));
+ aiFillModelSelect('gemini');
+ const have=id=>list.some(x=>x[0]===id);
+ const before=aiLoad('seraphiym_ai_model_gemini');
+ const pick=(before&&have(before)&&before!=='gemini-2.5-flash')?before
+  :['gemini-3.8-flash','gemini-flash-latest','gemini-3.6-flash','gemini-4-hydrogen'].find(have)
+  ||(list.find(x=>/flash/.test(x[0]))||list[0])[0];
+ aiStore('seraphiym_ai_model_gemini',pick);aiSetModelField('gemini',pick);
+ aiModelSay('gemini','Google says your key can use '+list.length+' chat models — the dropdown is that real list now, kept on this phone. Bryar picked '+pick+'. Tap Test connection to prove it.');
+ if(typeof aiRefreshProvider==='function')aiRefreshProvider();
+}
 function aiUrlOf(p){
  if(p!=='custom')return AI_PROVIDERS[p].url;
  const el=aiEl('aiBase_custom');let u=(el?el.value.trim():aiLoad('seraphiym_ai_base_custom')).replace(/\/+$/,'');
@@ -3175,12 +3338,12 @@ function aiExtractText(p,j){
 }
 function aiPlainError(p,status,bodyText){
  const name=AI_PROVIDERS[p].label;let detail='';
- try{const j=JSON.parse(bodyText||'{}');detail=(j.error&&(j.error.message||j.error.type))||j.message||'';}catch(e){}
+ detail=aiErrorDetail(bodyText);
  if(status===401||status===403)return name+' refused the key ('+status+'). The key is wrong, revoked, or not an API key for '+name+'. Check it at '+AI_PROVIDERS[p].keyWhere+', then paste it again.'+(detail?' They said: '+detail:'');
- if(status===402)return name+' says the account has no balance (402). Add credit on their site, then try again.';
+ if(status===402)return name+' says the account has no balance (402). Add credit on their site, then try again.'+(detail?' They said: '+detail:'');
  if(status===429)return name+' says slow down (429) — the free limit or rate limit is hit for now. Wait a bit, or check your quota on their site.'+(detail?' They said: '+detail:'');
  if(status===400||status===404)return name+' did not accept the request ('+status+') — most often the model name is wrong. Check the model box; the app default is '+(AI_PROVIDERS[p].model||'(none — type your service’s model)')+'.'+(detail?' They said: '+detail:'');
- if(status>=500)return name+' had a server problem ('+status+'). That is on their side — try again in a few minutes.';
+ if(status>=500)return name+' had a server problem ('+status+'). That is on their side — try again in a few minutes.'+(detail?' They said: '+detail:'');
  if(!status)return 'Could not reach '+name+'. Check the phone’s internet, then try again.'+(detail?' ('+detail+')':'');
  return name+' answered '+status+'.'+(detail?' They said: '+detail:'');
 }
@@ -3311,11 +3474,9 @@ async function aiBryarFallback(cmd){
  const oldKey=aiLoad('seraphiym_ai_key'),oldModel=aiLoad('seraphiym_ai_model');
  if(oldKey&&!aiLoad('seraphiym_ai_key_gemini'))aiStore('seraphiym_ai_key_gemini',oldKey);
  if(oldModel&&!aiLoad('seraphiym_ai_model_gemini'))aiStore('seraphiym_ai_model_gemini',oldModel);
- // A model name Google does not sell only ever errors; put the real default back.
- if(aiLoad('seraphiym_ai_model_gemini')==='gemini-3.8-flash')aiStore('seraphiym_ai_model_gemini','gemini-2.5-flash');
  Object.keys(AI_PROVIDERS).forEach(p=>{
   const k=aiEl('aiKey_'+p);if(k){k.value=aiLoad('seraphiym_ai_key_'+p);k.addEventListener('change',()=>{aiStore('seraphiym_ai_key_'+p,k.value.trim());aiRefreshProvider();});}
-  const m=aiEl('aiModel_'+p);if(m){m.value=aiLoad('seraphiym_ai_model_'+p)||AI_PROVIDERS[p].model||'';m.addEventListener('change',()=>{aiStore('seraphiym_ai_model_'+p,m.value.trim());aiRefreshProvider();});}
+  aiSetupModelField(p);
   const show=aiEl('aiShow_'+p);if(show&&k)show.onclick=()=>{k.type=(k.type==='password')?'text':'password';show.textContent=(k.type==='password')?'Show key':'Hide key';};
   const del=aiEl('aiDelete_'+p);if(del)del.onclick=()=>{if(k)k.value='';aiStore('seraphiym_ai_key_'+p,'');if(p==='gemini')aiStore('seraphiym_ai_key','');const o=aiEl('aiTestOut_'+p);if(o)o.textContent=AI_PROVIDERS[p].label+' key deleted from this phone.';aiRefreshProvider();};
   const get=aiEl('aiGetKey_'+p);if(get&&AI_PROVIDERS[p].keyUrl)get.onclick=()=>{if(typeof window.openExternal==='function')window.openExternal(AI_PROVIDERS[p].keyUrl);else window.open(AI_PROVIDERS[p].keyUrl,'_blank');};
@@ -3400,26 +3561,68 @@ main{padding-bottom:calc(20px + var(--uni-bar))!important}
 
 </style>
 <script>
-window.UNI={"app": "main", "admin": false, "name": "My Music Seraphiym", "version": "1.4", "v": 14};
+window.UNI={"app": "main", "admin": false, "name": "My Music Seraphiym", "version": "1.5", "v": 15};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
    seraphiym_ai_base_custom. Bundle: "SKB1."+b64(JSON{v:1,salt,iv,ct}),
    PBKDF2-SHA256 310k -> AES-GCM 256. Keys never logged, never shown in full. */
 var SK_PROVIDERS={
- gemini:{label:'Gemini',model:'gemini-2.5-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
- deepseek:{label:'DeepSeek',model:'deepseek-chat',url:'https://api.deepseek.com/chat/completions'},
- claude:{label:'Claude',model:'claude-sonnet-4-5',url:'https://api.anthropic.com/v1/messages'},
+ gemini:{label:'Gemini',model:'gemini-3.8-flash',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'},
+ deepseek:{label:'DeepSeek',model:'deepseek-flash',url:'https://api.deepseek.com/chat/completions'},
+ claude:{label:'Claude',model:'claude-sonnet-5-5',url:'https://api.anthropic.com/v1/messages'},
  custom:{label:'Custom',model:'',url:''}};
 function skLoad(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function skStore(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+/* Model names heal here too (2026-12-11): a box that did not hold a
+   model name, a retired DeepSeek name, or the gemini-2.5-flash an
+   earlier build wrongly wrote over gemini-3.8-flash. The bad value is
+   never echoed — it might be a key. */
+var skModelFixed={};
+function skModelShaped(p,v){
+ v=String(v||'').trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9._:\/-]{1,99}$/.test(v))return false;
+ if(p==='gemini')return /^(gemini|gemma)-/.test(v);
+ if(p==='deepseek')return /^deepseek-/.test(v);
+ if(p==='claude')return /^claude-/.test(v);
+ return true;
+}
+function skCleanModel(p,v){
+ v=String(v||'').trim().replace(/^models\//,'');
+ var def=SK_PROVIDERS[p].model||'';
+ if(!v)return [def,''];
+ if(p==='deepseek'&&(v==='deepseek-chat'||v==='deepseek-reasoner'))return ['deepseek-flash','retired'];
+ if(p==='gemini'&&v==='gemini-2.5-flash'&&!skLoad('seraphiym_ai_model_gemini_25_moved')){
+  skStore('seraphiym_ai_model_gemini_25_moved','1');return [def,'migrated'];}
+ if(!skModelShaped(p,v))return [def,'invalid'];
+ return [v,''];
+}
+function skModelOf(p){
+ var r=skCleanModel(p,skLoad('seraphiym_ai_model_'+p)||(p==='gemini'?skLoad('seraphiym_ai_model'):''));
+ if(r[1]){skStore('seraphiym_ai_model_'+p,r[0]);
+  skModelFixed[p]=r[1]==='invalid'?(r[0]?'the saved model box did not hold a model name, so Bryar put back '+r[0]+'; your key was not touched':'the saved model box did not hold a model name, so it was cleared')
+   :r[1]==='retired'?'DeepSeek retired that model name, so Bryar moved you to '+r[0]
+   :'an earlier build wrongly wrote gemini-2.5-flash, which Google now answers 404 on some keys, so Bryar put back '+r[0];}
+ return r[0];
+}
+function skErrorDetail(bodyText){
+ var t=String(bodyText||'').trim();if(!t)return '';
+ var d='';
+ try{var j=JSON.parse(t);
+  if(Array.isArray(j))j=j.find(function(x){return x&&(x.error||x.message);})||j[0]||{};
+  d=(j.error&&(j.error.message||j.error.status||j.error.type))||j.message||j.detail||'';
+  if(d&&typeof d!=='string')d=JSON.stringify(d);
+ }catch(e){d=t;}
+ return String(d).replace(/AIza[0-9A-Za-z_-]{10,}/g,'[key hidden]').replace(/sk-[0-9A-Za-z_-]{10,}/g,'[key hidden]')
+  .replace(/([?&]key=)[^&\s"']+/g,'$1[key hidden]').slice(0,400);
+}
 function skB64(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
 function skUnb64(t){var s=atob(t),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o;}
 function skStatus(){
  return Object.keys(SK_PROVIDERS).map(function(p){
   var key=skLoad('seraphiym_ai_key_'+p);
   return {id:p,label:SK_PROVIDERS[p].label,set:!!key,
-   tail:key?key.slice(-4):'',model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,
+   tail:key?key.slice(-4):'',model:skModelOf(p),fixed:skModelFixed[p]||'',
    chosen:skLoad('seraphiym_ai_provider')===p};
  });
 }
@@ -3427,7 +3630,7 @@ function skPlain(){
  var providers={};
  Object.keys(SK_PROVIDERS).forEach(function(p){
   var key=skLoad('seraphiym_ai_key_'+p); if(!key)return;
-  providers[p]={key:key,model:skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model};
+  providers[p]={key:key,model:skModelOf(p)};
   if(p==='custom')providers[p].url=skLoad('seraphiym_ai_base_custom');
  });
  var handle='';
@@ -3468,7 +3671,7 @@ function skApply(plain){
  Object.keys(SK_PROVIDERS).forEach(function(p){
   var e=plain.providers[p]; if(!e||!e.key)return;
   skStore('seraphiym_ai_key_'+p,String(e.key));
-  if(e.model)skStore('seraphiym_ai_model_'+p,String(e.model));
+  if(e.model)skStore('seraphiym_ai_model_'+p,skCleanModel(p,String(e.model))[0]);
   if(p==='custom'&&e.url)skStore('seraphiym_ai_base_custom',String(e.url).replace(/\/+$/,''));
   came.push(SK_PROVIDERS[p].label);
  });
@@ -3506,7 +3709,7 @@ async function skTestOne(p){
   var r=await aiCall(p,'Answer with the single word: ready','Say ready.',16);
   return r&&r.text?label+' answered. The key works.':label+': '+((r&&r.error)||'no answer.');
  }
- var model=skLoad('seraphiym_ai_model_'+p)||SK_PROVIDERS[p].model,url=SK_PROVIDERS[p].url;
+ var model=skModelOf(p),url=SK_PROVIDERS[p].url;
  if(p==='custom'){var b=skLoad('seraphiym_ai_base_custom').replace(/\/+$/,'');
   if(!b)return label+': no service address set yet.';
   url=/\/chat\/completions$/.test(b)?b:b+'/chat/completions';}
@@ -3520,8 +3723,8 @@ async function skTestOne(p){
   body={model:model,max_tokens:16,messages:[{role:'user',content:'Say ready.'}]};}
  var res=await skSend(url,headers,body);
  if(res.status>=200&&res.status<300)return label+' answered. The key works.';
- var msg='';try{var j=JSON.parse(res.body);msg=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){}
- return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,220):'.');
+ var msg=skErrorDetail(res.body);
+ return label+' did not accept it ('+(res.status||'no connection')+')'+(msg?': '+String(msg).slice(0,400):'.');
 }
 async function skTestAll(say){
  var out=[];
@@ -3551,7 +3754,7 @@ function skMount(el){
  function rows(){
   $sk('skRows').innerHTML=skStatus().map(function(r){
    return '<p class="small"><b>'+r.label+'</b> — '+(r.set?'key set — ends ••••'+r.tail:'no key yet')+
-    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+'</p>';
+    (r.model?' · model '+r.model:'')+(r.chosen?' · chosen provider':'')+(r.fixed?'<br>'+r.fixed+'.':'')+'</p>';
   }).join('');
  }
  rows();

@@ -2797,7 +2797,10 @@ async function singExportWav(){
 // Subscriber samples never leave the phone unless the owner exports a pack.
 const MV_PITCHES={low:110,mid:164.8,high:220};
 const MV_VOWELS={a:'ah',e:'eh',i:'ee',o:'oh',u:'oo'};
-let mvSamples={},mvBuffers={},mvSpokenPlayed={},bvSamples={};
+let mvSamples={},mvBuffers={},mvSpokenPlayed={},bvSamples={},bvPitch={},bvUse={},bvKind={};
+// bvPitch/bvUse/bvKind: measured pitch (Hz) + use + kind per Bryar sample,
+// from the pack's sample_info (pack v3). v3 samples are never shifted
+// from assumed pitches.
 function mvAccount(){try{const a=currentAccount();return (a&&a.handle)||'me';}catch(e){return 'me';}}
 function mvDb(){return new Promise((res,rej)=>{const r=indexedDB.open('seraphiym_my_voice',1);
  r.onupgradeneeded=()=>r.result.createObjectStore('samples'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
@@ -2829,14 +2832,23 @@ async function bvLoadPack(){
    const blob=await new Promise(r=>{const q=db.transaction('samples').objectStore('samples').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});
    if(blob)bvSamples[String(k).split('|')[1]]=await blob.arrayBuffer();}
  }catch(e){}
- if(!Object.keys(bvSamples).length){
-  try{const pack=await (await fetch('bryar-voice-pack.json')).json();
-   for(const k of Object.keys(pack.samples||{})){const bin=atob(pack.samples[k]),b=new Uint8Array(bin.length);
+ let packMeta=null;
+ try{packMeta=await (await fetch('bryar-voice-pack.json')).json();}catch(e){}
+ if(!Object.keys(bvSamples).length&&packMeta){
+  try{
+   for(const k of Object.keys(packMeta.samples||{})){const bin=atob(packMeta.samples[k]),b=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); bvSamples[k]=b.buffer;}
   }catch(e){}
  }
+ // Measured pitch + use per sample (pack v3 sample_info). Read for every
+ // loaded sample, including ones stored on this phone from an earlier
+ // import — v3 samples are never pitched from the assumed 110/164.8/220 Hz
+ // registers; those stay only for My Voice vowel captures and packs
+ // without sample_info.
+ if(packMeta&&packMeta.sample_info){for(const k of Object.keys(bvSamples)){const info=packMeta.sample_info[k];
+  if(info&&typeof info.pitch_hz==='number'){bvPitch[k]=info.pitch_hz;bvUse[k]=info.use||'';bvKind[k]=info.kind||'';}}}
  const e=document.getElementById('bvState');
- if(e)e.textContent=Object.keys(bvSamples).length?('Bryar\u2019s voice is loaded — '+Object.keys(bvSamples).length+' samples. Choose Bryar in the Voice list.'):'Bryar\u2019s voice pack is not in this build yet — Bryar sings with the synth singer until his pack is loaded.';
+ if(e)e.textContent=Object.keys(bvSamples).length?('Bryar\u2019s voice is loaded — '+Object.keys(bvSamples).length+' samples'+(packMeta&&packMeta.version?' (pack '+packMeta.version+')':'')+'. Choose Bryar in the Voice list.'):'Bryar\u2019s voice pack is not in this build yet — Bryar sings with the synth singer until his pack is loaded.';
  return bvSamples;
 }
 function mvStatus(t){const e=document.getElementById('mvStatus');if(e)e.textContent=t;}
@@ -2874,21 +2886,35 @@ singNote=function(ac,dest,n,t0,voice){
  // Actual recorded announcement / closing, once per line
  if(n.spoken){
   const key=/arriving soon/i.test(line)?'closing':'announcement';
-  if(_set[key]){
+  // Pack v3 names the announcement takes announcement-a/b; the whole-file
+  // announcement is announcement-b, so it stands in for 'announcement'.
+  const useKey=_set[key]?key:(key==='announcement'&&_set['announcement-b']?'announcement-b':key);
+  if(_set[useKey]){
    if(mvSpokenPlayed[n.line]===t0)return; mvSpokenPlayed[n.line]=t0;
-   mvDecode(ac,key,_set).then(buf=>{if(!buf)return;const s=ac.createBufferSource();s.buffer=buf;
+   mvDecode(ac,useKey,_set).then(buf=>{if(!buf)return;const s=ac.createBufferSource();s.buffer=buf;
     const g=ac.createGain();g.gain.value=1;s.connect(g);g.connect(dest);s.start(Math.max(ac.currentTime||0,t0+n.t));});
    return;
   }
   return _singNoteSynth(ac,dest,n,t0,'deep');
  }
  const freq=instMidiFreq(n.midi);
- // Nearest captured pitch for this vowel = least shifting, most like him
+ // Nearest captured pitch = least shifting, most like him
  let best=null;
- Object.keys(MV_PITCHES).forEach(p=>{const k=n.vowel+'-'+p; if(_set[k]){const d=Math.abs(Math.log2(freq/MV_PITCHES[p])); if(!best||d<best.d)best={key:k,f:MV_PITCHES[p],d:d};}});
- if(!best){ // any vowel beats no voice
-  const any=Object.keys(_set).find(k=>/^[aeiou]-/.test(k));
-  if(any)best={key:any,f:MV_PITCHES[any.split('-')[1]]||164.8,d:9};
+ if(voice==='bryar'&&Object.keys(bvPitch).length){
+  // Pack v3: measured pitch per sample. Nearest SUNG lead sample wins —
+  // spoken lead samples only if no sung sample is loaded. The assumed
+  // 110/164.8/220 Hz registers are never used for v3 samples, and
+  // timbre/exercise samples are never lead singing.
+  for(let pass=0;pass<2&&!best;pass++){
+   for(const k of Object.keys(_set)){if(bvPitch[k]&&!(bvUse[k]||'').startsWith('timbre')&&(pass===1||bvKind[k]==='sung')){const d=Math.abs(Math.log2(freq/bvPitch[k]));if(!best||d<best.d)best={key:k,f:bvPitch[k],d:d};}}
+  }
+ }
+ if(!best){
+  Object.keys(MV_PITCHES).forEach(p=>{const k=n.vowel+'-'+p; if(_set[k]){const d=Math.abs(Math.log2(freq/MV_PITCHES[p])); if(!best||d<best.d)best={key:k,f:MV_PITCHES[p],d:d};}});
+  if(!best){ // any vowel beats no voice
+   const any=Object.keys(_set).find(k=>/^[aeiou]-/.test(k));
+   if(any)best={key:any,f:MV_PITCHES[any.split('-')[1]]||164.8,d:9};
+  }
  }
  if(!best)return _singNoteSynth(ac,dest,n,t0,'deep');
  const ck=(ac===ctx?'live':'off')+_pre+best.key, buf=mvBuffers[ck];
@@ -2991,6 +3017,7 @@ singPlay=async function(){
   try{const pack=JSON.parse(await file.text());const db=await mvDb();
    for(const k of Object.keys(pack.samples||{})){const bin=atob(pack.samples[k]),b=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i); bvSamples[k]=b.buffer;
+    if(pack.sample_info&&pack.sample_info[k]&&typeof pack.sample_info[k].pitch_hz==='number'){bvPitch[k]=pack.sample_info[k].pitch_hz;bvUse[k]=pack.sample_info[k].use||'';bvKind[k]=pack.sample_info[k].kind||'';}
     await new Promise(r=>{const tx=db.transaction('samples','readwrite');tx.objectStore('samples').put(new Blob([b]),'bryar|'+k);tx.oncomplete=r;tx.onerror=r;});}
    mvBuffers={}; bvLoadPack(); mvStatus('Bryar\u2019s voice pack loaded on this phone.');
   }catch(err){mvStatus('That pack could not be read: '+err.message);}

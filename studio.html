@@ -350,7 +350,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <div class="header-actions"><button id="accountAvatarBtn" class="account-avatar" aria-label="Account">P</button></div>
 </header>
 <section id="topMainTabs" aria-label="Main tabs">
-  <button data-open="home">Home</button><button data-open="bryar">Bryar</button><button data-open="song">Song</button><button data-open="studio">Beat</button><button data-open="video">Video</button><button data-open="visuals">Visuals</button><button data-open="multi">Multi</button><button data-open="library">Library</button><button data-open="ebooks">Ebooks</button><button data-open="public">Feed room</button><button data-open="profile">Profile</button><button data-open="settings">Settings</button>
+  <button data-open="home">Home</button><button data-open="bryar">Bryar</button><button data-open="song">Song</button><button data-open="studio">Beat</button><button data-open="video">Video</button><button data-open="visuals">Visuals</button><button data-open="multi">Multi</button><button data-open="library">Library</button><button data-open="files">Files</button><button data-open="ebooks">Ebooks</button><button data-open="public">Feed room</button><button data-open="profile">Profile</button><button data-open="settings">Settings</button>
 </section>
 <section id="accountMenu" aria-label="Account menu">
   <div class="row"><div class="profile-avatar" id="accountMenuAvatar">P</div><div style="flex:1"><strong id="accountMenuName">Praise Jah Productions</strong><br><small>@borninthemud</small></div><span class="badge" id="planBadge">Free</span><button id="accountMenuClose">Close</button></div>
@@ -437,13 +437,13 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">Directory</h3><button id="directoryClose">Close</button></div>
   <p class="small">Back returns to the previous screen. Directory opens every Seraphiym window.</p>
   <h4>Create</h4><div class="directory-grid"><button data-open="song">Song</button><button data-open="studio">Beat Studio</button><button data-open="video">Video</button><button data-open="visuals">Visuals</button><button data-open="picture">Picture</button><button data-open="multi">Multi Studio</button></div>
-  <h4>Study and sources</h4><div class="directory-grid"><button data-open="bryar">Bryar</button><button data-open="library">Library</button><button data-open="song">Song</button><button data-open="ebooks">Ebooks</button><button data-open="explore">Explore</button><button data-open="home">Home Browser</button></div>
+  <h4>Study and sources</h4><div class="directory-grid"><button data-open="bryar">Bryar</button><button data-open="library">Library</button><button data-open="files">Files</button><button data-open="song">Song</button><button data-open="ebooks">Ebooks</button><button data-open="explore">Explore</button><button data-open="home">Home Browser</button></div>
   <h4>Public and system</h4><div class="directory-grid"><button data-open="public">On-phone feed room</button><button data-open="profile">Profile</button><button data-open="shortcuts">Shortcuts</button><button data-open="settings">Plans</button><button data-open="settings">Settings</button><button data-open="home">Home</button></div>
 </section>
 <div id="navBar" role="navigation" aria-label="Seraphiym navigation">
   <div class="top-main">
     <div class="top-side top-left">
-      <a id="myMusicPill" href="index.html?v=16">← My Music</a>
+      <a id="myMusicPill" href="index.html?v=19">← My Music</a>
       <button id="navBack">‹ Back</button>
     </div>
     <div id="topTitle"><span id="topTitleName">Bryar</span><span id="topTitleStation">Seraphiym Studio</span></div>
@@ -462,6 +462,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
     <button data-open="visuals">Visuals</button>
     <button data-open="multi">Multi</button>
     <button data-open="library">Library</button>
+    <button data-open="files">Files</button>
     <button data-open="ebooks">Ebooks</button>
     <button id="navBryar">Bryar</button>
   </div>
@@ -1458,6 +1459,95 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e
     <div class="daily-head"><h2>Recent Songs</h2><button data-open="library">More ›</button></div>
     <div id="profileRecentSongs"></div>
   </section>
+<section class="tab" id="tab-files"><h2>File Manager</h2>
+<div class="card"><h3>Files inbox</h3>
+<p class="small">Pick files from Downloads or any folder Android shows you. They land in this inbox on this phone. Nothing is uploaded. APK, JSON, MP3, MP4 and TXT are routed below; other files can still be saved or shared back out.</p>
+<div class="row fm-type-row">
+<button type="button" data-fm-accept=".apk,application/vnd.android.package-archive">Pick APK</button>
+<button type="button" data-fm-accept=".json,application/json">Pick JSON</button>
+<button type="button" data-fm-accept=".mp3,audio/mpeg,audio/*">Pick MP3</button>
+<button type="button" data-fm-accept=".mp4,video/mp4,video/*">Pick MP4</button>
+<button type="button" data-fm-accept=".txt,text/plain,text/*">Pick TXT</button>
+<button type="button" id="fmPickBtn">Pick any file</button>
+</div>
+<label>Files <input id="fmPick" type="file" multiple accept=".apk,.json,.mp3,.mp4,.txt,application/vnd.android.package-archive,application/json,audio/*,video/*,text/*"></label>
+<p class="small" id="fmStatus" role="status">Inbox is empty. Pick a file, or share one to this app from another app.</p>
+<div id="fmInboxList" class="fm-list"></div>
+<div id="fmPreview" class="fm-preview" aria-live="polite"></div>
+<div class="row"><button type="button" class="secondary" id="fmClearBtn">Clear inbox</button></div>
+<p class="small">Plain truth: the inbox keeps picked files in this app's on-phone storage when the phone allows it, so they are still here after a restart. Clearing the inbox removes only this app's copies, never the original in Downloads.</p></div>
+<div class="card"><h3>Pick, save and import by type</h3>
+<p class="small"><b>APK</b> — pick it to see its name and size, save a copy, share it, or open it with Android's system installer from the preview. This app holds no install permission; the system installer does the installing, after you allow installs from this app if Android asks. See Permissions below.</p>
+<p class="small"><b>JSON</b> — preview the text here, copy it, or send it to Ask Bryar. Backup and key files are private: never share a key bundle with anyone.</p>
+<p class="small"><b>MP3</b> — play it in the inbox preview. To build with it, pick the same file again inside Song or Media; Android does not let one picker hand a file to another picker.</p>
+<p class="small"><b>MP4</b> — watch it in the inbox preview. To edit or post it, pick the same file again inside Video or the feed Create screen.</p>
+<p class="small"><b>TXT</b> — read it here, copy it, or send it to Ask Bryar.</p>
+<p class="small"><b>Saving out</b> — Save a copy puts the file in Downloads (or your browser's download folder). From there a file manager can move, rename or share it anywhere.</p>
+<label>Note name <input id="fmNoteName" type="text" value="seraphiym-note.txt"></label>
+<label>Note words <textarea id="fmNoteText" rows="4" placeholder="Write a note, then save or share it as a .txt file"></textarea></label>
+<div class="row"><button type="button" id="fmSaveNoteBtn">Save note .txt</button><button type="button" class="secondary" id="fmShareNoteBtn">Share note .txt</button></div></div>
+<div class="card"><h3>Receiving shares</h3>
+<p class="small">This app is an Android share target: in another app, tap Share and choose this app, and the file lands in the Files inbox above. APK, JSON, MP3, MP4, TXT, audio, video and pictures are accepted. The Downloads path still works too:</p>
+<p class="small">1. In the other app (messages, email, browser, Drive), download or save the attachment. It lands in Downloads.<br>
+2. Come back here, tap Pick, and choose it from Downloads. It enters the Files inbox above.<br>
+3. Nearby Share / Quick Share, Bluetooth and USB work the same way: receive into Downloads first, then pick it here.</p>
+<p class="small">Sending out works now: every inbox file has Share. If this view cannot hand a file to the Android share sheet, the app saves the real file to Downloads and says so, so you can share it from a file manager. It never pretends.</p>
+<div class="row"><button type="button" id="fmShareTestBtn">Test sharing a small .txt</button></div>
+<p class="small" id="fmShareStatus" role="status"></p></div>
+<div class="card"><h3>Permissions and prompts</h3>
+<p class="small"><b>Picking files (SAF)</b> — the Pick buttons open Android's own file picker (the Storage Access Framework). You choose the file, so the app needs no broad storage permission and cannot see the rest of your folders. If you cancel, nothing is read. Change your mind any time by picking a different file; there is no permission to revoke because none was granted.</p>
+<div class="row"><button type="button" id="fmSafBtn">Open the Android file picker</button></div>
+<p class="small"><b>Sending a share</b> — Share opens Android's share sheet. You pick the receiving app; this app never chooses for you and never sends anything on its own.</p>
+<p class="small"><b>Receiving a share</b> — declared in this build (ACTION_SEND / ACTION_SEND_MULTIPLE). Shared files are copied into this app's own storage and appear in the Files inbox. No permission prompt is involved; you chose the file in the other app's share sheet.</p>
+<p class="small"><b>Installing an APK</b> — the preview's installer button hands the APK to Android's system installer. Android asks per app: allow installs from this app (or your file manager or browser) under Settings, Apps, Special app access, Install unknown apps. Allow only the one app you trust, install, then turn it back off if you like. This app does not hold install permission and cannot install packages itself.</p>
+<div class="row"><button type="button" class="secondary" id="fmInstallBtn">Show install steps</button></div>
+<p class="small"><b>Microphone</b> — asked only when you tap the mic or record. It is for voice typing and recording your voice on this phone. Deny it and typing still works everywhere. Change it in Settings, Apps, this app, Permissions, Microphone.</p>
+<div class="row"><button type="button" class="secondary" id="fmMicBtn">Test the microphone prompt</button></div>
+<p class="small" id="fmPermStatus" role="status"></p>
+<details><summary><b>Build notes: manifest and intents</b></summary>
+<pre class="fm-pre">Manifest (1.9): INTERNET, CAMERA, RECORD_AUDIO
+(runtime, on mic tap), MODIFY_AUDIO_SETTINGS,
+wallpaper/bluetooth/foreground-service.
+Share-receive: ACTION_SEND + ACTION_SEND_MULTIPLE,
+category DEFAULT, audio/*, video/*, image/*,
+text/plain, application/json,
+application/vnd.android.package-archive.
+EXTRA_STREAM files are copied into app storage
+(inbox_received/) and shown in the Files inbox;
+persistable URI permission taken where offered.
+Queries declare SEND so the sheet resolves.
+FileProvider: ShareFileProvider (framework
+ContentProvider, no AndroidX download) +
+res/xml/file_paths.xml, authority
+&lt;package&gt;.fileprovider, exported=false,
+grantUriPermissions=true. Outgoing shares and
+APK hand-off use content:// URIs with
+FLAG_GRANT_READ_URI_PERMISSION, never file://.
+SAF: ACTION_OPEN_DOCUMENT picker; no broad
+storage permission. No REQUEST_INSTALL_PACKAGES:
+APKs go to the system installer by VIEW intent
+with the package-archive mime type.</pre></details></div>
+<div class="card"><h3>Recommended file managers</h3>
+<p class="small">Honest picks. Search the Play Store by the exact name and check the developer before installing; names get copied. No app here pays for this list.</p>
+<p class="small"><b>Files by Google</b> — Pro: simple, safe, already on many phones, good Downloads view and cleanup. Con: limited rename, zip and folder control; hides some folders.</p>
+<p class="small"><b>Samsung My Files</b> — Pro: excellent on Samsung phones, categories, USB and network storage. Con: Samsung only.</p>
+<p class="small"><b>Solid Explorer</b> — Pro: two-pane browsing, cloud and network storage, strong rename and zip. Con: paid after a trial.</p>
+<p class="small"><b>MiXplorer</b> — Pro: very powerful, tabs, servers, deep file tools. Con: learning curve; get it only from its official source, copies exist.</p>
+<p class="small"><b>Total Commander</b> — Pro: free, powerful, plugins for cloud and zip. Con: dated look, takes learning.</p>
+<p class="small"><b>Amaze</b> — Pro: free and open source, clean and light. Con: fewer cloud and power tools.</p>
+<p class="small">Most people: Files by Google, or My Files on a Samsung. Power work: Solid Explorer or MiXplorer.</p></div>
+<div class="card"><h3>Default apps and handlers</h3>
+<p class="small">This app cannot set itself or any other app as your default. Android keeps that choice in your hands:</p>
+<p class="small"><b>Open-with default</b> — in your file manager, tap a file, choose Open with, pick the app, then Always. Next time that file type opens there. MP3 to your player, MP4 to your video app, TXT and JSON to your editor, APK to the package installer.</p>
+<p class="small"><b>Change a default</b> — Settings, Apps, the app that opens now, Open by default, Clear defaults. Then open the file again and choose anew. If Always is missing, clear the current handler's defaults first.</p>
+<p class="small"><b>System defaults</b> — Settings, Apps, Default apps: browser, phone, messages, home app and more, each in one place.</p>
+<p class="small"><b>Installs</b> — the installer choice and the allow-installs switch live per app under Settings, Apps, Special app access, Install unknown apps.</p></div>
+<div class="card"><h3>Safety checks</h3>
+<p class="small"><b>APK</b> — install only from a source you trust, check the name and size look right, let Play Protect scan, and never install from a pop-up or an unexpected message. An update should come from the same source as the original.</p>
+<p class="small"><b>JSON and backups</b> — treat key bundles and backups as private. Preview before you import, and never share them to prove a point.</p>
+<p class="small"><b>MP3, MP4, TXT</b> — preview here first. A file that will not preview is a file to question before sending it on.</p>
+<p class="small"><b>Any file</b> — if you did not expect it, do not open, install or forward it. Delete it from Downloads and from this inbox.</p></div>
+</section>
 </main>
 
 <script>
@@ -1878,7 +1968,7 @@ const aiGuides = {
   shortcuts:'Shortcuts guide: save project websites and links, then open them in Browser, copy them, add them to Library, or delete them.',
   bryar:'Bryar window guide: ask in plain words. Bryar answers here and can open the right app window with the steps highlighted.',
 };
-function tabLabel(name){ return ({home:'Home',explore:'Explore',profile:'Profile',studio:'Beat Studio',song:'Song Studio',video:'Video',visuals:'Visuals',picture:'Picture',library:'Library',ebooks:'Ebooks',browser:'Home Browser',shortcuts:'Shortcuts',multi:'Multi Studio',bryar:'Bryar',settings:'Settings'})[name] || name; }
+function tabLabel(name){ return ({home:'Home',explore:'Explore',profile:'Profile',studio:'Beat Studio',song:'Song Studio',video:'Video',visuals:'Visuals',picture:'Picture',library:'Library',ebooks:'Ebooks',browser:'Home Browser',shortcuts:'Shortcuts',multi:'Multi Studio',bryar:'Bryar',settings:'Settings',files:'File Manager'})[name] || name; }
 function collectContext(tab){
   tab = tab || currentTab;
   if(tab === 'studio') return 'Beat Studio. Mix: ' + $('beatMix').value + '. Tempo: ' + $('tempo').value + ' BPM. Pattern: ' + tracks.map(tr => tr + '=' + pattern[tr].join('')).join('; ');
@@ -4163,7 +4253,7 @@ nav[aria-label="Studio tabs"],#googleBottomBar{display:none!important}
 
 </style>
 <script>
-window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.7", "v": 17, "musicName": "My Music Seraphiym"};
+window.UNI={"app": "studio", "admin": false, "name": "Seraphiym Studio", "version": "in My Music Seraphiym 1.9", "v": 19, "musicName": "My Music Seraphiym"};
 /* ===== SERAPHYIM-KEY v1 START — spec: my-music-seraphiym-work/SERAPHYIM-KEY.md =====
    One key for every app. Canonical localStorage keys (never rename):
    seraphiym_ai_provider, seraphiym_ai_key_<p>, seraphiym_ai_model_<p>,
@@ -4736,7 +4826,8 @@ if(U.app==='main'){
     ['🔗','Shortcuts','Your saved links',function(){go('shortcuts','library');}],
     ['⌕','Explore','Genres and discovery',function(){go('explore','library');}],
     ['⌂','Home Browser','The start page',function(){go('home','library');}],
-    ['♡','On-phone feed room','Local only — the Feed tab is the real feed',function(){go('public','library');}]
+    ['♡','On-phone feed room','Local only — the Feed tab is the real feed',function(){go('public','library');}],
+    ['🗂','File Manager','Files inbox: APK, JSON, MP3, MP4, TXT',function(){go('files','library');}]
    ].filter(Boolean)}
   ],NOT_YET);
  }
@@ -4990,7 +5081,7 @@ body #slyShelf{padding-bottom:calc(var(--dock-h) + 14px)}
    +'<span id="dockTime">0:00 / 0:00</span>';
  if(controls) controls.before(seekRow);
  var note=document.createElement('p'); note.id='dockMediaNote';
- note.textContent='Seek, pause and time drive the playlist song or the video. The beat grid and remix play live — no playhead, so Stop and Play are their controls. Playlist and files are below, scroll the dock.';
+ note.textContent='Seek, pause and time drive the playlist song or the video. The beat grid and remix play live — no playhead, so Stop and Play are their controls. Playlist and files are in this dock; scroll the dock body.';
  if(controls) controls.after(note);
  var pauseBtn=document.createElement('button'); pauseBtn.id='dockPause'; pauseBtn.type='button';
  pauseBtn.textContent='⏸'; pauseBtn.setAttribute('aria-label','Pause');
@@ -5774,7 +5865,7 @@ function applyMode(speak){
  if(speak)announce(studio
   ?(mode==='ai'?'AI mode. Tabs are hidden — Bryar, your steps and the dock lead. Say "manual mode" any time and every tab comes back.'
                :'Manual mode. Every tab and control is back, exactly as built.')
-  :('My Music keeps its one bottom bar in both modes, so the full-screen feed can never trap you. '+
+  :('My Music keeps its one top dock in both modes, so the full-screen feed can never trap you. '+
     (mode==='ai'?'AI':'Manual')+' mode is remembered and Studio will open that way.'));
 }
 if(studio){
@@ -6048,8 +6139,8 @@ function foldSummary(vals){
 
 /*SIDEBAR-PURE-START*/
 var SIDEBAR_MAIN_LIST=[['Bryar','Bryar'],['Picture','Picture'],['Video','Video'],['Song','Song'],['Voiceover','Voice'],['Browser','Browser'],['Instrumental','Instrumental'],['AI Tools','AI Tools'],['Share','Share']];
-var SIDEBAR_STUDIO_LIST=[['Home','home'],['Bryar','bryar'],['Song','song'],['Beat','studio'],['Video','video'],['Picture','picture'],['Visuals','visuals'],['Multi','multi'],['Library','library'],['Ebooks','ebooks'],['Explore','explore'],['Profile','profile'],['Settings','settings']];
-var SIDEBAR_APPS=[['My Music','index.html?v=16'],['Seraphiym Studio','studio.html?v=16'],['Seraphiym Test','test.html']];
+var SIDEBAR_STUDIO_LIST=[['Home','home'],['Bryar','bryar'],['Song','song'],['Beat','studio'],['Video','video'],['Picture','picture'],['Visuals','visuals'],['Multi','multi'],['Library','library'],['Files','files'],['Ebooks','ebooks'],['Explore','explore'],['Profile','profile'],['Settings','settings']];
+var SIDEBAR_APPS=[['My Music','index.html?v=19'],['Seraphiym Studio','studio.html?v=19'],['Seraphiym Test','test.html']];
 /*SIDEBAR-PURE-END*/
 
 /* ================= FOLD ================= */
@@ -6330,8 +6421,8 @@ function sideGo(act){
   try{
     if(kind==='hub'){
       if(studio){
-        if(name==='feed'){location.href='index.html?v=16'; ok=true;}
-        else if(name==='create'){location.href='index.html?v=16#create'; ok=true;}
+        if(name==='feed'){location.href='index.html?v=19'; ok=true;}
+        else if(name==='create'){location.href='index.html?v=19#create'; ok=true;}
         else if(name==='bryar'){ok=goStation('bryar');}
         else if(name==='library'){ok=goStation('library');}
         else if(name==='profile'){ok=goStation('profile');}
@@ -6498,5 +6589,753 @@ window.__sideBar={open:sideOpen,close:sideClose,go:sideGo,hideTabs:toggleHideTab
 })();
 </script>
 
+<style>
+/* ===== 1.9 TOP DOCK + FOLDING SCREENS + FILE MANAGER (2026-12-11 ruling) =====
+   Top 25% is a stationary overlay: centered title/Bryar, tabs and controls
+   beside it, Ask Bryar + mic, media controls, workflow, AI/Manual and the
+   hamburger all live in it, moved never copied, so every ID and handler is
+   the real one. It collapses to a thin bar. Content scrolls in the bottom
+   75% with padding-top:25dvh, so nothing written sits under the overlay.
+   Screens fold one panel at a time: feed posts, hub/library panels, the
+   on-phone feed room and station panels. Next tap, Back tap, swipe left
+   for Next and right for Back (feed also swipes up/down at the post edge).
+   No eternal scroll. The top overlay stays through all of it. */
+:root{--top-dock-h:25dvh}
+body{padding-top:25dvh!important;box-sizing:border-box}
+body.topdock-collapsed{--top-dock-h:54px;padding-top:54px!important}
+#topDock{position:fixed;top:0;left:0;right:0;height:25dvh;height:var(--top-dock-h);z-index:950;
+ display:flex;flex-direction:column;background:rgba(13,11,29,.99);color:var(--cream,#f5efe0);
+ border-bottom:2px solid var(--line,#352f5c);box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden}
+.topdock-head{flex:0 0 auto;display:flex;gap:6px;align-items:center;
+ padding:calc(5px + env(safe-area-inset-top)) 8px 4px;min-height:50px}
+#topDockTitle{flex:1 1 auto;min-width:0;text-align:center}
+#topDockTitle header{padding:0;text-align:center}
+#topDockTitle header h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}
+#topDockTitle header p.sub{font-size:12px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.topdock-collapsed #topDockTitle header p.sub{display:none}
+#topDockTitle #topTitle{padding-left:0!important;max-width:100%;text-align:center}
+#topDock #sideBurger{position:static!important;transform:none!important;flex:0 0 auto;min-width:46px;min-height:46px}
+#topDockToggle,#topDock #modeToggle{flex:0 0 auto;white-space:nowrap;min-height:42px;border-radius:999px;
+ padding:7px 12px;font-weight:950;font-size:13.5px}
+#topDock #ttOpen{flex:0 0 auto;margin:0;min-height:42px;padding:7px 12px}
+.topdock-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+ padding:2px 8px 8px;-webkit-overflow-scrolling:touch}
+body.topdock-collapsed .topdock-body{display:none}
+#topDock #uniBar{position:static!important;left:auto;right:auto;bottom:auto;display:grid;
+ grid-template-columns:repeat(5,1fr);padding:2px;border-top:0;background:transparent}
+#topDock #uniBar button{min-height:44px;min-width:0;padding:2px 1px;font-size:12px;line-height:1.12;gap:1px}
+#topDock #uniBar button .uni-ic{font-size:18px}
+body.ai-mode #topDock #uniBar{display:none!important}
+#topDock #ttBottom{position:static;height:auto;min-height:52px;padding:2px;border-top:0;background:transparent}
+body:not(.tt-open) #topDock #ttBottom{display:none!important}
+body.tt-open:has(#ttApp.tt-tabs-hidden) #topDock #ttBottom{display:none!important}
+#topDock #bryarBar{position:static!important;left:auto;right:auto;bottom:auto;margin:4px 0}
+#topDock #stepBar{margin:4px 0}
+#topDock #previewWrap{padding:4px}
+#topDock #previewWrap canvas{max-height:16dvh}
+#topDock #navBar,body.nav-action #topDock #navBar{position:static!important;margin:4px 0}
+#topDock #controlCenter,body.nav-action #topDock #controlCenter,
+body.bryar-style-floating #topDock #controlCenter,body.bryar-style-split #topDock #controlCenter,
+body.controls-open #topDock #controlCenter,body.control-open #topDock #controlCenter{
+ position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ width:auto!important;flex:0 0 auto;height:auto;max-height:none!important;margin:4px 0;
+ border-radius:16px;box-shadow:none}
+body.dock-typing #topDock #controlCenter{flex:0 0 auto;height:auto}
+#topDock #controlCenter .control-layer{max-height:none;overflow:visible}
+body main{padding-bottom:24px!important;scroll-padding-top:8px;scroll-padding-bottom:24px}
+body #uniScreen{top:var(--top-dock-h);bottom:0;padding-top:14px}
+body #ttApp{top:var(--top-dock-h);padding-bottom:0!important}
+body.tt-open #ttApp.tt-tabs-hidden{padding-bottom:0}
+body #directoryPanel,body #topTabsPanel,body #accountMenu{
+ top:calc(var(--top-dock-h) + 8px)!important;bottom:auto!important;
+ max-height:calc(100dvh - var(--top-dock-h) - 16px)}
+body #slyToast{top:calc(var(--top-dock-h) + 10px);bottom:auto!important}
+body #slyShelf{padding-top:calc(var(--top-dock-h) + 14px);padding-bottom:14px}
+/* folding screens */
+.screenfold-bar{position:sticky;top:0;z-index:6;display:flex;gap:8px;align-items:center;
+ margin:0 0 8px;padding:7px 9px;border:1px solid var(--line,#352f5c);border-radius:14px;
+ background:rgba(17,14,38,.98);color:var(--cream,#f5efe0)}
+.screenfold-bar .screenfold-where{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;
+ overflow-wrap:anywhere;text-align:center}
+.screenfold-bar button{flex:0 0 auto;min-width:52px;min-height:46px;border-radius:12px;
+ font-size:16px;font-weight:950;padding:8px 12px}
+.screenfold-bar button:disabled{opacity:.38}
+.tt-feed{overflow:hidden!important;scroll-snap-type:none!important}
+.tt-card{display:none!important}
+.tt-card.screenfold-open{display:flex!important;height:100%;min-height:0;overflow-y:auto}
+.tt-screen .screenfold-hide{display:none!important}
+.screenfold-panel{display:none}
+.screenfold-panel.screenfold-open{display:block}
+#publicFeed .feed-card{display:none}
+#publicFeed .feed-card.screenfold-open{display:block;min-height:0;max-height:62dvh;overflow-y:auto}
+/* file manager */
+.fm-type-row button{min-height:46px}
+.fm-list{display:grid;gap:8px;margin:10px 0}
+.fm-item{border:1px solid var(--line,#352f5c);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.fm-item b{display:block;font-size:16px}
+.fm-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.fm-actions button{min-height:44px;padding:8px 12px}
+.fm-preview{margin:10px 0;overflow-wrap:anywhere}
+.fm-preview pre{white-space:pre-wrap;max-height:40dvh;overflow:auto}
+.fm-preview audio,.fm-preview video{width:100%;max-height:45dvh}
+.fm-pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.45}
+</style>
+<script>
+/* ===== TOP DOCK + FOLDING SCREENS + FILE MANAGER 1.9 =====
+   Moves the real title, tabs, Ask Bryar + mic, media, workflow, AI/Manual
+   and hamburger nodes into one fixed top-quarter overlay. Folds feed,
+   hub/library and station screens one panel at a time. Wires the File
+   Manager station. No engine, storage key or handler is replaced. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id);}
+var studio=!!el('controlCenter');
+
+/*TOPDOCK-PURE-START*/
+function sfNext(cur,delta,n){if(!n)return 0;return Math.max(0,Math.min(n-1,cur+delta));}
+function sfSwipe(dx,dy,allowVertical){
+  var ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax>=56&&ax>ay*1.4)return dx<0?1:-1;
+  if(allowVertical&&ay>=64&&ay>ax*1.4)return dy<0?1:-1;
+  return 0;}
+function fmKind(name,type){
+  var n=String(name||'').toLowerCase(),t=String(type||'').toLowerCase();
+  if(/\.apk$/.test(n)||t==='application/vnd.android.package-archive')return 'apk';
+  if(/\.json$/.test(n)||t==='application/json')return 'json';
+  if(/\.mp3$/.test(n)||t.indexOf('audio/')===0)return 'mp3';
+  if(/\.mp4$/.test(n)||t.indexOf('video/')===0)return 'mp4';
+  if(/\.txt$/.test(n)||t.indexOf('text/')===0)return 'txt';
+  return 'file';}
+function fmRoute(kind){
+  return {apk:'Android installer, through a file manager — this app cannot install it',
+   json:'Preview, copy, or send to Ask Bryar',
+   mp3:'Play here; pick it again in Song or Media to build with it',
+   mp4:'Watch here; pick it again in Video or Create to edit or post it',
+   txt:'Read here, copy, or send to Ask Bryar',
+   file:'Save a copy or share it back out'}[kind]||'Save a copy or share it back out';}
+function fmSize(bytes){
+  var b=Number(bytes)||0;
+  if(b<1024)return b+' B';
+  if(b<1048576)return (b/1024).toFixed(1)+' KB';
+  if(b<1073741824)return (b/1048576).toFixed(1)+' MB';
+  return (b/1073741824).toFixed(2)+' GB';}
+/*TOPDOCK-PURE-END*/
+
+/* ---------- the top dock ---------- */
+var dock=document.createElement('section');dock.id='topDock';
+dock.setAttribute('aria-label','Top dock: title, tabs, Ask Bryar, media and workflow');
+var head=document.createElement('div');head.className='topdock-head';
+var titleBox=document.createElement('div');titleBox.id='topDockTitle';
+var dockBody=document.createElement('div');dockBody.className='topdock-body';
+head.appendChild(titleBox);dock.appendChild(head);dock.appendChild(dockBody);
+document.body.insertBefore(dock,document.body.firstChild);
+
+var burger=el('sideBurger');
+if(burger)head.insertBefore(burger,titleBox);
+if(studio){
+  var tt=el('topTitle');if(tt)titleBox.appendChild(tt);
+  ['navBar','stepBar','controlCenter'].forEach(function(id){
+    var n=el(id);if(n)dockBody.appendChild(n);});
+}else{
+  var hdr=document.querySelector('header');if(hdr)titleBox.appendChild(hdr);
+  var ttOpen=el('ttOpen');if(ttOpen)head.appendChild(ttOpen);
+  ['uniBar','ttBottom','bryarBar','stepBar','previewWrap'].forEach(function(id){
+    var n=el(id);if(n)dockBody.appendChild(n);});
+}
+
+/* AI / Manual in the dock head on both pages. Studio already has the real
+   button (moved, handler kept); My Music gets the same switch on the same
+   remembered key, so the mode is one choice across the apps. */
+var modeBtn=el('modeToggle');
+if(modeBtn){head.appendChild(modeBtn);}
+else{
+  modeBtn=document.createElement('button');modeBtn.id='modeToggle';modeBtn.type='button';
+  modeBtn.setAttribute('aria-label','AI mode or Manual mode — tabs hide or appear');
+  var mode='ai';
+  try{var mm=localStorage.getItem('seraphiym_nav_mode_v1');
+    if(mm==='ai'||mm==='manual')mode=mm;}catch(e){}
+  function paintMode(){
+    document.body.classList.toggle('ai-mode',mode==='ai');
+    modeBtn.textContent=mode==='ai'?'🤖 AI':'🎛 Manual';
+    modeBtn.setAttribute('aria-pressed',mode==='ai'?'true':'false');
+    modeBtn.title=mode==='ai'
+      ?'AI mode: tabs hidden, Bryar and the steps lead. Tap for Manual — every tab back.'
+      :'Manual mode: every tab and control as built. Tap for AI — tabs hide.';
+    try{localStorage.setItem('seraphiym_nav_mode_v1',mode);}catch(e){}
+  }
+  modeBtn.addEventListener('click',function(){
+    mode=(mode==='ai')?'manual':'ai';paintMode();
+    var st=el('dockVoiceStatus');
+    if(st)st.textContent=mode==='ai'
+      ?'AI mode. Tabs are hidden — Bryar, your steps and the top dock lead. Tap Manual and every tab comes back.'
+      :'Manual mode. Every tab and control is back, exactly as built.';
+  });
+  paintMode();head.appendChild(modeBtn);
+}
+
+/* collapse to a thin bar, remembered */
+var tog=document.createElement('button');tog.id='topDockToggle';tog.type='button';
+tog.setAttribute('aria-label','Collapse or expand the top dock');
+var dockOpen=true;
+try{var ds=JSON.parse(localStorage.getItem('seraphiym_top_dock_v1')||'null');
+  if(ds)dockOpen=ds.open!==false;}catch(e){}
+function applyDock(){
+  document.body.classList.toggle('topdock-collapsed',!dockOpen);
+  tog.textContent=dockOpen?'▴ Hide dock':'▾ Top dock';
+  tog.setAttribute('aria-expanded',dockOpen?'true':'false');
+  try{localStorage.setItem('seraphiym_top_dock_v1',JSON.stringify({open:dockOpen}));}catch(e){}
+}
+tog.addEventListener('click',function(){dockOpen=!dockOpen;applyDock();});
+head.appendChild(tog);applyDock();
+window.__topDock={toggle:function(){dockOpen=!dockOpen;applyDock();},
+  open:function(){return dockOpen;},version:'1.9-top-dock'};
+
+/* ---------- folding screens ---------- */
+function makeBar(){
+  var bar=document.createElement('div');bar.className='screenfold-bar';
+  bar.innerHTML='<button type="button" class="screenfold-back">‹ Back</button>'+
+    '<span class="screenfold-where"></span>'+
+    '<button type="button" class="screenfold-next">Next ›</button>';
+  return bar;
+}
+function controller(bar,panelsFn,labelFn,applyFn){
+  var c={cur:0,bar:bar,
+    panels:panelsFn,
+    apply:function(){
+      var ps=panelsFn();c.cur=sfNext(c.cur,0,ps.length);
+      ps.forEach(function(p,i){applyFn(p,i===c.cur);});
+      bar.style.display=ps.length>1?'':'none';
+      var w=bar.querySelector('.screenfold-where');
+      if(w)w.textContent=ps.length?(labelFn(ps[c.cur],c.cur,ps.length)):'';
+      bar.querySelector('.screenfold-back').disabled=c.cur<=0;
+      bar.querySelector('.screenfold-next').disabled=c.cur>=ps.length-1;
+    },
+    go:function(d){var ps=panelsFn();var n=sfNext(c.cur,d,ps.length);
+      if(n!==c.cur){c.cur=n;c.apply();}return c.cur;}
+  };
+  bar.querySelector('.screenfold-back').addEventListener('click',function(){c.go(-1);});
+  bar.querySelector('.screenfold-next').addEventListener('click',function(){c.go(1);});
+  return c;
+}
+function swipeOn(node,getController,allowVertical,edgeCheck){
+  if(!node)return;
+  var sx=0,sy=0,active=false;
+  node.addEventListener('touchstart',function(e){
+    var t=e.target;
+    if(t&&t.closest&&t.closest('input,textarea,select,.screenfold-bar')){active=false;return;}
+    var p=e.changedTouches&&e.changedTouches[0];if(!p)return;
+    sx=p.clientX;sy=p.clientY;active=true;
+  },{passive:true});
+  node.addEventListener('touchend',function(e){
+    if(!active)return;active=false;
+    var p=e.changedTouches&&e.changedTouches[0];if(!p)return;
+    var d=sfSwipe(p.clientX-sx,p.clientY-sy,allowVertical);
+    if(!d)return;
+    if(edgeCheck&&!edgeCheck(d,p.clientX-sx,p.clientY-sy))return;
+    var c=getController();if(c&&c.go(d)!==undefined){
+      var suppress=function(ev){ev.preventDefault();ev.stopPropagation();
+        document.removeEventListener('click',suppress,true);};
+      document.addEventListener('click',suppress,true);
+      setTimeout(function(){document.removeEventListener('click',suppress,true);},350);
+    }
+  },{passive:true});
+}
+
+/* feed screens: posts fold one at a time; other screens fold their panels */
+var ttControllers={};
+document.querySelectorAll('.tt-screen').forEach(function(screen){
+  var feed=screen.querySelector('.tt-feed');
+  var bar=makeBar();screen.insertBefore(bar,screen.firstChild);
+  var c=controller(bar,
+    function(){
+      if(feed)return Array.prototype.slice.call(feed.querySelectorAll('.tt-card'));
+      return Array.prototype.filter.call(screen.children,function(ch){
+        return ch!==bar&&!ch.classList.contains('tt-stories');});
+    },
+    function(p,i,n){
+      var h=p.querySelector('h3,h2');
+      var name=h?h.textContent.trim():(feed?'Post':'Panel');
+      return (feed?'Post ':'Panel ')+(i+1)+' of '+n+' — '+name;
+    },
+    function(p,open){
+      p.classList.toggle('screenfold-open',open);
+      if(!feed)p.classList.toggle('screenfold-hide',!open);
+    });
+  ttControllers[screen.id]=c;c.apply();
+  if(feed&&window.MutationObserver){
+    new MutationObserver(function(){c.apply();}).observe(feed,{childList:true});
+  }
+});
+var ttApp=el('ttApp');
+if(ttApp){
+  swipeOn(ttApp,function(){
+    var s=ttApp.querySelector('.tt-screen.active');
+    return s?ttControllers[s.id]:null;
+  },true,function(d,dx,dy){
+    if(Math.abs(dx)>=Math.abs(dy))return true; /* sideways always folds */
+    var card=ttApp.querySelector('.tt-card.screenfold-open');
+    if(!card)return true;
+    if(d>0)return card.scrollTop+card.clientHeight>=card.scrollHeight-4;
+    return card.scrollTop<=4;
+  });
+}
+
+/* hub / library screens: one block open, Next folds it and opens the next */
+var uni=el('uniScreen'),uniCtl=null;
+function groupUni(){
+  if(!uni||uni.querySelector('.screenfold-bar'))return;
+  var kids=Array.prototype.slice.call(uni.children);
+  if(kids.length<2)return;
+  var bar=makeBar();uni.insertBefore(bar,uni.firstChild);
+  var panels=[],cur=null;
+  kids.forEach(function(ch,i){
+    if(i===0&&ch.querySelector('h2'))return; /* hub title stays */
+    if(ch.tagName==='H3'||!cur||ch.classList.contains('uni-note')||
+       ch.classList.contains('uni-keybox')||
+       (cur.querySelector('.uni-list,.uni-grid,.uni-keybox')&&
+        (ch.classList.contains('uni-list')||ch.classList.contains('uni-grid')))){
+      cur=document.createElement('div');cur.className='screenfold-panel';
+      uni.insertBefore(cur,ch);panels.push(cur);
+    }
+    cur.appendChild(ch);
+  });
+  uniCtl=controller(bar,
+    function(){return Array.prototype.slice.call(uni.querySelectorAll('.screenfold-panel'));},
+    function(p,i,n){
+      var h=p.querySelector('h3');
+      var b=p.querySelector('button');
+      var name=h?h.textContent.trim():(b?b.textContent.trim().slice(0,40):'Panel');
+      return 'Panel '+(i+1)+' of '+n+' — '+name;
+    },
+    function(p,open){p.classList.toggle('screenfold-open',open);});
+  uniCtl.apply();
+}
+if(uni){
+  if(window.MutationObserver)new MutationObserver(function(){groupUni();})
+    .observe(uni,{childList:true});
+  swipeOn(uni,function(){return uniCtl;},false,null);
+  groupUni();
+}
+
+/* on-phone feed room (Studio): posts fold one at a time */
+var pubFeed=el('publicFeed'),pubCtl=null;
+if(pubFeed){
+  var pubBar=makeBar();pubFeed.parentNode.insertBefore(pubBar,pubFeed);
+  pubCtl=controller(pubBar,
+    function(){return Array.prototype.slice.call(pubFeed.querySelectorAll('.feed-card'));},
+    function(p,i,n){
+      var h=p.querySelector('strong,h3,h2');
+      return 'Post '+(i+1)+' of '+n+(h?' — '+h.textContent.trim():'');
+    },
+    function(p,open){p.classList.toggle('screenfold-open',open);});
+  pubCtl.apply();
+  if(window.MutationObserver)new MutationObserver(function(){pubCtl.apply();})
+    .observe(pubFeed,{childList:true});
+  swipeOn(pubFeed,function(){return pubCtl;},true,function(d,dx,dy){
+    if(Math.abs(dx)>=Math.abs(dy))return true;
+    var card=pubFeed.querySelector('.feed-card.screenfold-open');
+    if(!card)return true;
+    if(d>0)return card.scrollTop+card.clientHeight>=card.scrollHeight-4;
+    return card.scrollTop<=4;
+  });
+}
+
+/* stations: the fold bar's Next/Back, by swipe left/right or arrow keys */
+function stationFoldBtn(next){
+  var bars=document.querySelectorAll('main .fold-bar');
+  for(var i=0;i<bars.length;i++){
+    if(bars[i].getClientRects().length)
+      return bars[i].querySelector(next?'.fold-next':'.fold-back');
+  }
+  return null;
+}
+var mainEl=document.querySelector('main');
+if(mainEl){
+  var msx=0,msy=0,mActive=false;
+  mainEl.addEventListener('touchstart',function(e){
+    var t=e.target;
+    if(t&&t.closest&&t.closest('input,textarea,select,button,a,label,canvas,.fold-bar,.screenfold-bar')){
+      mActive=false;return;}
+    var p=e.changedTouches&&e.changedTouches[0];if(!p)return;
+    msx=p.clientX;msy=p.clientY;mActive=true;
+  },{passive:true});
+  mainEl.addEventListener('touchend',function(e){
+    if(!mActive)return;mActive=false;
+    var p=e.changedTouches&&e.changedTouches[0];if(!p)return;
+    var d=sfSwipe(p.clientX-msx,p.clientY-msy,false);
+    if(!d)return;
+    var b=stationFoldBtn(d>0);if(b&&!b.disabled)b.click();
+  },{passive:true});
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  var t=e.target;
+  if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
+  var d=e.key==='ArrowRight'?1:-1;
+  if(uni&&uni.classList.contains('open')&&uniCtl){uniCtl.go(d);return;}
+  if(document.body.classList.contains('tt-open')){
+    var s=ttApp&&ttApp.querySelector('.tt-screen.active');
+    if(s&&ttControllers[s.id]){ttControllers[s.id].go(d);return;}
+  }
+  var b=stationFoldBtn(d>0);if(b&&!b.disabled)b.click();
+});
+window.__screenFold={feed:ttControllers,uni:function(){return uniCtl;},
+  publicFeed:function(){return pubCtl;},version:'1.9-folding-screens'};
+
+/* ---------- File Manager ---------- */
+var fmPick=el('fmPick');
+if(fmPick){
+  var inbox=[],previewUrl=null;
+  function fmSay(t){var s=el('fmStatus');if(s)s.textContent=t;}
+  function fmPermSay(t){var s=el('fmPermStatus');if(s)s.textContent=t;}
+  function saveOut(blob,name){
+    if(typeof saveBlob==='function'){saveBlob(blob,name,fmSay);return;}
+    if(typeof saveBlobFile==='function'){saveBlobFile(name,blob);
+      fmSay('Saved to Downloads: '+name);return;}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=name;document.body.appendChild(a);a.click();a.remove();
+    fmSay('Downloaded: '+name);
+  }
+  function idb(){
+    return new Promise(function(res,rej){
+      if(!window.indexedDB){rej(new Error('no IndexedDB'));return;}
+      var r=indexedDB.open('seraphiym_files_v1',1);
+      r.onupgradeneeded=function(){r.result.createObjectStore('inbox',{keyPath:'id'});};
+      r.onsuccess=function(){res(r.result);};
+      r.onerror=function(){rej(r.error);};
+    });
+  }
+  function idbPut(rec){
+    return idb().then(function(db){return new Promise(function(res,rej){
+      var tx=db.transaction('inbox','readwrite');
+      tx.objectStore('inbox').put(rec);
+      tx.oncomplete=function(){res(true);};
+      tx.onerror=function(){rej(tx.error);};
+    });});
+  }
+  function idbAll(){
+    return idb().then(function(db){return new Promise(function(res,rej){
+      var rq=db.transaction('inbox','readonly').objectStore('inbox').getAll();
+      rq.onsuccess=function(){res(rq.result||[]);};
+      rq.onerror=function(){rej(rq.error);};
+    });});
+  }
+  function idbDel(id){
+    return idb().then(function(db){return new Promise(function(res){
+      var tx=db.transaction('inbox','readwrite');
+      tx.objectStore('inbox').delete(id);
+      tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};
+    });}).catch(function(){return false;});
+  }
+  function renderInbox(){
+    var list=el('fmInboxList');if(!list)return;
+    list.innerHTML='';
+    if(!inbox.length){
+      fmSay('Inbox is empty. Pick a file, or share one to this app from another app.');
+      return;
+    }
+    inbox.forEach(function(rec){
+      var kind=fmKind(rec.name,rec.type);
+      var item=document.createElement('div');item.className='fm-item';
+      var b=document.createElement('b');b.textContent=rec.name;item.appendChild(b);
+      var meta=document.createElement('span');meta.className='small';
+      meta.textContent=kind.toUpperCase()+' · '+fmSize(rec.size)+' · '+fmRoute(kind)+
+        (rec.stored?' · kept in this app':' · this session only');
+      item.appendChild(meta);
+      var acts=document.createElement('div');acts.className='fm-actions';
+      [['preview','Preview'],['save','Save a copy'],['share','Share'],['remove','Remove']]
+      .forEach(function(pair){
+        var btn=document.createElement('button');btn.type='button';
+        btn.className='secondary';btn.textContent=pair[1];
+        btn.setAttribute('data-fm-act',pair[0]);
+        btn.addEventListener('click',function(){fmAction(pair[0],rec);});
+        acts.appendChild(btn);
+      });
+      item.appendChild(acts);list.appendChild(item);
+    });
+    fmSay(inbox.length+(inbox.length===1?' file':' files')+' in the inbox.');
+  }
+  function fmPreview(rec){
+    var box=el('fmPreview');if(!box)return;
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
+    box.innerHTML='';
+    var kind=fmKind(rec.name,rec.type);
+    var head=document.createElement('p');head.className='small';
+    head.textContent=rec.name+' — '+fmRoute(kind);box.appendChild(head);
+    if(kind==='txt'||kind==='json'){
+      rec.blob.text().then(function(text){
+        var pre=document.createElement('pre');pre.className='out';
+        pre.textContent=text.slice(0,20000)+
+          (text.length>20000?'\n… preview stops at 20,000 characters; the file itself is whole.':'');
+        box.appendChild(pre);
+        var row=document.createElement('div');row.className='row';
+        var copy=document.createElement('button');copy.type='button';
+        copy.className='secondary';copy.textContent='Copy text';
+        copy.addEventListener('click',function(){
+          if(navigator.clipboard)navigator.clipboard.writeText(text)
+            .then(function(){fmSay('Copied '+rec.name+'.');});
+        });
+        var send=document.createElement('button');send.type='button';
+        send.textContent='Send to Ask Bryar';
+        send.addEventListener('click',function(){
+          var input=el('bryarInput')||el('bryarBarInput');
+          if(input){input.value=text.slice(0,4000);input.focus();
+            fmSay('Words are in Ask Bryar, in the top dock. Check them, then send.');}
+        });
+        row.appendChild(copy);row.appendChild(send);box.appendChild(row);
+      }).catch(function(e){fmSay('That file could not be read: '+e.message);});
+    }else if(kind==='mp3'){
+      previewUrl=URL.createObjectURL(rec.blob);
+      var au=document.createElement('audio');au.controls=true;au.src=previewUrl;
+      box.appendChild(au);
+    }else if(kind==='mp4'){
+      previewUrl=URL.createObjectURL(rec.blob);
+      var vi=document.createElement('video');vi.controls=true;vi.playsInline=true;
+      vi.src=previewUrl;box.appendChild(vi);
+    }else if(kind==='apk'){
+      var p=document.createElement('p');p.className='small';
+      p.textContent='An APK is an Android install package. This app holds no install '+
+        'permission: the button below hands it to Android\'s system installer, which '+
+        'asks whether installs from this app are allowed. Only install from a source '+
+        'you trust, and let Play Protect scan it.';
+      box.appendChild(p);
+      var irow=document.createElement('div');irow.className='row';
+      var ibtn=document.createElement('button');ibtn.type='button';
+      ibtn.textContent='Open with system installer';
+      ibtn.addEventListener('click',function(){
+        if(window.AndroidFileShare&&AndroidFileShare.finishInstall){
+          fmSay('Handing '+rec.name+' to the system installer…');
+          fmStage(rec,function(staged){
+            if(staged&&AndroidFileShare.finishInstall(fmTok(),staged)==='opened'){
+              fmSay('System installer opened with '+rec.name+
+                '. Android may ask to allow installs from this app first.');return;
+            }
+            fmSay('Could not hand the APK to the installer. Save a copy and open it from your file manager instead.');
+          });
+        }else{
+          saveOut(rec.blob,rec.name);
+          fmSay(rec.name+' was saved to Downloads — open it from your file manager to install. Not pretended.');
+        }
+      });
+      irow.appendChild(ibtn);box.appendChild(irow);
+    }else{
+      var p2=document.createElement('p');p2.className='small';
+      p2.textContent='No preview for this kind here. Save a copy or share it to an app that opens it.';
+      box.appendChild(p2);
+    }
+  }
+  function fmTok(){return window.__seraphiymBridgeToken||'';}
+  function fmStage(rec,done){
+    // Stage the blob into app storage in chunks, then let Android share
+    // it (or install it) through the FileProvider content:// URI.
+    if(!window.AndroidFileShare||!AndroidFileShare.beginStage){done(null);return;}
+    var staged=AndroidFileShare.beginStage(fmTok(),rec.name);
+    if(!staged){done(null);return;}
+    var CH=262144,off=0;
+    function step(){
+      if(off>=rec.blob.size){done(staged);return;}
+      rec.blob.slice(off,off+CH).arrayBuffer().then(function(buf){
+        var bytes=new Uint8Array(buf),bin='';
+        for(var i=0;i<bytes.length;i+=8192)
+          bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+        if(!AndroidFileShare.appendStage(fmTok(),staged,btoa(bin))){done(null);return;}
+        off+=CH;step();
+      }).catch(function(){done(null);});
+    }
+    if(rec.blob.size===0){done(staged);return;}
+    step();
+  }
+  function fmShare(rec){
+    if(window.AndroidFileShare&&AndroidFileShare.finishShare){
+      fmSay('Opening the Android share sheet with '+rec.name+'…');
+      fmStage(rec,function(staged){
+        if(staged&&AndroidFileShare.finishShare(fmTok(),staged,rec.name,
+            rec.type||rec.blob.type||'')==='opened'){
+          fmSay('Share sheet opened with '+rec.name+'.');return;
+        }
+        fmShareWeb(rec);
+      });
+      return;
+    }
+    fmShareWeb(rec);
+  }
+  function fmShareWeb(rec){
+    var file;
+    try{file=new File([rec.blob],rec.name,{type:rec.type||rec.blob.type||''});}
+    catch(e){file=null;}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:rec.name})
+        .then(function(){fmSay('Share sheet opened with '+rec.name+'.');})
+        .catch(function(e){if(e&&e.name!=='AbortError')
+          fmSay('Sharing stopped: '+e.message);});
+      return;
+    }
+    saveOut(rec.blob,rec.name);
+    fmSay('This view cannot hand a file to the Android share sheet, so '+rec.name+
+      ' was saved to Downloads — share it from your file manager. Not pretended.');
+  }
+  function fmAction(act,rec){
+    if(act==='preview')fmPreview(rec);
+    else if(act==='save')saveOut(rec.blob,rec.name);
+    else if(act==='share')fmShare(rec);
+    else if(act==='remove'){
+      inbox=inbox.filter(function(r){return r.id!==rec.id;});
+      idbDel(rec.id);renderInbox();
+      fmSay('Removed '+rec.name+' from this inbox. The original file was not touched.');
+    }
+  }
+  function addFiles(files){
+    var added=0;
+    Array.prototype.forEach.call(files,function(f){
+      var rec={id:'fm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+        name:f.name,size:f.size,type:f.type,lastModified:f.lastModified||0,
+        blob:f,stored:false};
+      inbox.unshift(rec);added++;
+      idbPut({id:rec.id,name:rec.name,size:rec.size,type:rec.type,
+        lastModified:rec.lastModified,blob:f})
+        .then(function(){rec.stored=true;renderInbox();})
+        .catch(function(){renderInbox();});
+    });
+    if(added)renderInbox();
+  }
+  fmPick.addEventListener('change',function(){
+    if(fmPick.files&&fmPick.files.length)addFiles(fmPick.files);
+    fmPick.value='';
+  });
+  document.querySelectorAll('[data-fm-accept]').forEach(function(b){
+    b.addEventListener('click',function(){
+      fmPick.setAttribute('accept',b.getAttribute('data-fm-accept'));
+      fmSay('Android picker opening. Choose the file; only that file is read.');
+      fmPick.click();
+    });
+  });
+  var pickBtn=el('fmPickBtn');
+  if(pickBtn)pickBtn.addEventListener('click',function(){
+    fmPick.setAttribute('accept','.apk,.json,.mp3,.mp4,.txt,application/vnd.android.package-archive,application/json,audio/*,video/*,text/*');
+    fmSay('Android picker opening. Choose the file; only that file is read.');
+    fmPick.click();
+  });
+  var safBtn=el('fmSafBtn');
+  if(safBtn)safBtn.addEventListener('click',function(){if(pickBtn)pickBtn.click();});
+  var clearBtn=el('fmClearBtn');
+  if(clearBtn)clearBtn.addEventListener('click',function(){
+    var ids=inbox.map(function(r){return r.id;});
+    inbox=[];ids.forEach(idbDel);renderInbox();
+    var box=el('fmPreview');if(box)box.innerHTML='';
+    fmSay('Inbox cleared. Originals in Downloads were not touched.');
+  });
+  function noteFile(){
+    var name=(el('fmNoteName')&&el('fmNoteName').value.trim())||'seraphiym-note.txt';
+    if(!/\.txt$/i.test(name))name+='.txt';
+    var text=(el('fmNoteText')&&el('fmNoteText').value)||'';
+    return {name:name,blob:new Blob([text],{type:'text/plain;charset=utf-8'})};
+  }
+  var saveNote=el('fmSaveNoteBtn');
+  if(saveNote)saveNote.addEventListener('click',function(){
+    var n=noteFile();saveOut(n.blob,n.name);});
+  var shareNote=el('fmShareNoteBtn');
+  if(shareNote)shareNote.addEventListener('click',function(){
+    var n=noteFile();
+    fmShare({name:n.name,type:'text/plain',blob:n.blob});});
+  var shareTest=el('fmShareTestBtn');
+  if(shareTest)shareTest.addEventListener('click',function(){
+    var rec={name:'seraphiym-share-test.txt',type:'text/plain',
+      blob:new Blob(['Share test from My Music Seraphiym.\n'],
+        {type:'text/plain;charset=utf-8'})};
+    var st=el('fmShareStatus');
+    var file=null;
+    try{file=new File([rec.blob],rec.name,{type:'text/plain'});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:rec.name})
+        .then(function(){if(st)st.textContent='Share sheet opened with the test file.';})
+        .catch(function(e){if(st&&e.name!=='AbortError')
+          st.textContent='Sharing stopped: '+e.message;});
+    }else{
+      saveOut(rec.blob,rec.name);
+      if(st)st.textContent='This view cannot open the Android share sheet with a file, '+
+        'so the test file was saved to Downloads instead. Not pretended.';
+    }
+  });
+  var installBtn=el('fmInstallBtn');
+  if(installBtn)installBtn.addEventListener('click',function(){
+    fmPermSay('Install steps: 1) Preview the APK in the inbox and tap Open with system '+
+      'installer (or save it to Downloads and open it in your file manager). 2) If '+
+      'Android asks, allow installs from that one app (Settings, Apps, Special app '+
+      'access, Install unknown apps). 3) Install, then turn the allowance back off '+
+      'if you like. This app holds no install permission and never installs for you.');
+  });
+  var micBtn=el('fmMicBtn');
+  if(micBtn)micBtn.addEventListener('click',function(){
+    if(window.AndroidPermissions&&AndroidPermissions.requestMic){
+      var st=AndroidPermissions.requestMic(fmTok());
+      fmPermSay(st==='granted'
+        ? 'Microphone already allowed. Voice typing and recording can use it. Change it any time in Settings, Apps, this app, Permissions, Microphone.'
+        : 'Android is asking for the microphone. It is asked only when you tap the mic or record; deny it and typing still works everywhere.');
+      return;
+    }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      fmPermSay('No microphone path in this view. The mic in the top dock uses the '+
+        'phone recognizer; typing works either way.');
+      return;
+    }
+    fmPermSay('Asking for the microphone. Nothing is recorded by this test.');
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      stream.getTracks().forEach(function(t){t.stop();});
+      fmPermSay('Microphone allowed. Voice typing and recording can use it. '+
+        'Change it any time in Settings, Apps, this app, Permissions, Microphone.');
+    }).catch(function(e){
+      fmPermSay('Microphone not allowed ('+e.message+'). Typing still works everywhere. '+
+        'Allow it later in Settings, Apps, this app, Permissions, Microphone.');
+    });
+  });
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'microphone'}).then(function(p){
+      fmPermSay('Microphone permission right now: '+p.state+
+        '. It is asked only when you tap the mic or record.');
+    }).catch(function(){});
+  }
+  idbAll().then(function(recs){
+    recs.forEach(function(r){
+      if(r&&r.blob)inbox.push({id:r.id,name:r.name,size:r.size,type:r.type,
+        lastModified:r.lastModified,blob:r.blob,stored:true});
+    });
+    renderInbox();
+  }).catch(function(){renderInbox();});
+  // 1.9 share-receive: Android copied shared files into app storage;
+  // pull each one in chunks and put it in this inbox like a picked file.
+  window.__receiveSharedFiles=function(list){
+    if(!list||!list.length)return;
+    var pending=list.length;
+    list.forEach(function(meta){
+      var parts=[],off=0,CH=262144;
+      function finish(){
+        var blob=new Blob(parts,{type:meta.type||''});
+        addFiles([new File([blob],meta.name,{type:meta.type||''})]);
+        if(window.AndroidInbox&&AndroidInbox.removeReceived)
+          AndroidInbox.removeReceived(fmTok(),meta.id);
+        if(--pending===0)
+          fmSay(list.length+(list.length===1?' shared file':' shared files')+
+            ' received into the Files inbox.');
+      }
+      function step(){
+        if(off>=meta.size){finish();return;}
+        var b64=(window.AndroidInbox&&AndroidInbox.readChunk)
+          ? AndroidInbox.readChunk(fmTok(),meta.id,off,CH) : '';
+        if(!b64){fmSay('A shared file could not be read fully: '+meta.name);if(--pending===0)renderInbox();return;}
+        var bin=atob(b64),bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        parts.push(bytes);off+=bytes.length;step();
+      }
+      if(meta.size===0)finish();else step();
+    });
+    var st=el('fileManagerStation')||el('tab-files');
+    if(st&&st.scrollIntoView)st.scrollIntoView({block:'start'});
+  };
+  window.__fileManager={inbox:function(){return inbox.length;},
+    addFiles:addFiles,receiveShared:window.__receiveSharedFiles,
+    version:'1.9-file-manager'};
+}
+})();
+</script>
 </body>
 </html>

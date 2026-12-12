@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="inbox" path="inbox_received/" />
+    <files-path name="share" path="share_out/" />
+    <cache-path name="cache_share" path="share_out/" />
+</paths>

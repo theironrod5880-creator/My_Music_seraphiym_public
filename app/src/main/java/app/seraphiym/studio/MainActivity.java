@@ -70,6 +70,7 @@ import java.util.Enumeration;
 import java.util.UUID;
 import android.database.Cursor;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -78,6 +79,7 @@ import java.io.OutputStream;
 import java.io.FileOutputStream;
 import java.io.FileInputStream;
 import java.io.File;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -113,6 +115,10 @@ public class MainActivity extends Activity {
     private volatile String ttsStatus = "not-started";
     private String ttsPending = null;
     private float ttsPendingRate = 1f, ttsPendingPitch = 1f;
+    // 1.9 share-receive: files copied into filesDir/inbox_received on
+    // ACTION_SEND / SEND_MULTIPLE, then handed to the Files inbox in the
+    // page (window.__receiveSharedFiles) in base64 chunks via AndroidInbox.
+    private volatile String pendingSharedJson = null;
 
     public class Saver {
         @JavascriptInterface
@@ -185,6 +191,218 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Share failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }
+    }
+
+    /** 1.9: share a real file out / hand an APK to the system installer.
+        The page stages the blob in base64 chunks into filesDir/share_out,
+        then finishShare/finishInstall fires a content:// intent through
+        ShareFileProvider with a read grant. No install permission is
+        requested: the system installer and its per-app allow-installs
+        switch stay in charge. */
+    public class FileShareBridge {
+        @JavascriptInterface public String beginStage(String token, String name) {
+            if (!bridgeAllowed(token)) return "";
+            try {
+                File dir = new File(getFilesDir(), "share_out");
+                if (!dir.exists()) dir.mkdirs();
+                String safeName = safeFileName(name);
+                File f = new File(dir, System.currentTimeMillis() + "-" + safeName);
+                new FileOutputStream(f).close();
+                return f.getName();
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public boolean appendStage(String token, String staged, String b64) {
+            if (!bridgeAllowed(token) || staged == null) return false;
+            try {
+                File f = stagedFile(staged);
+                if (f == null) return false;
+                try (FileOutputStream os = new FileOutputStream(f, true)) {
+                    os.write(Base64.decode(b64, Base64.DEFAULT));
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public String finishShare(String token, String staged, String name, String mime) {
+            if (!bridgeAllowed(token)) return "blocked";
+            final File f = stagedFile(staged);
+            if (f == null || !f.isFile()) return "error: staged file missing";
+            final String type = (mime != null && !mime.isEmpty()) ? mime : ShareFileProvider.mimeForName(f.getName());
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = providerUri("share", f.getName());
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType(type);
+                    i.putExtra(Intent.EXTRA_STREAM, uri);
+                    i.putExtra(Intent.EXTRA_SUBJECT, name == null ? f.getName() : name);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, "Share " + (name == null ? f.getName() : name)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Share failed: " + safe(e.getMessage()), Toast.LENGTH_LONG).show();
+                }
+            });
+            return "opened";
+        }
+        @JavascriptInterface public String finishInstall(String token, String staged) {
+            if (!bridgeAllowed(token)) return "blocked";
+            final File f = stagedFile(staged);
+            if (f == null || !f.isFile()) return "error: staged file missing";
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = providerUri("share", f.getName());
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(uri, "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open the system installer: " + safe(e.getMessage()), Toast.LENGTH_LONG).show();
+                }
+            });
+            return "opened";
+        }
+        private File stagedFile(String staged) {
+            try {
+                File dir = new File(getFilesDir(), "share_out");
+                File f = new File(dir, new File(staged).getName());
+                if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator)) return null;
+                return f;
+            } catch (Exception e) { return null; }
+        }
+    }
+
+    /** 1.9: page pulls received share files out of inbox_received in chunks. */
+    public class InboxBridge {
+        @JavascriptInterface public String readChunk(String token, String id, long offset, int length) {
+            if (!bridgeAllowed(token) || id == null) return "";
+            try {
+                File dir = new File(getFilesDir(), "inbox_received");
+                File f = new File(dir, new File(id).getName());
+                if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator) || !f.isFile()) return "";
+                int len = Math.max(0, Math.min(length, 262144));
+                byte[] buf = new byte[len];
+                int read;
+                try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+                    raf.seek(offset);
+                    read = raf.read(buf);
+                }
+                if (read <= 0) return "";
+                return Base64.encodeToString(buf, 0, read, Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public boolean removeReceived(String token, String id) {
+            if (!bridgeAllowed(token) || id == null) return false;
+            try {
+                File dir = new File(getFilesDir(), "inbox_received");
+                File f = new File(dir, new File(id).getName());
+                if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath() + File.separator)) return false;
+                return f.delete();
+            } catch (Exception e) { return false; }
+        }
+    }
+
+    private Uri providerUri(String root, String fileName) {
+        return new Uri.Builder().scheme("content")
+            .authority(getPackageName() + ".fileprovider")
+            .appendPath(root).appendPath(fileName).build();
+    }
+
+    private static String safeFileName(String name) {
+        String n = name == null ? "shared-file" : new File(name).getName().trim();
+        n = n.replaceAll("[^A-Za-z0-9._()\\- ]", "_");
+        if (n.isEmpty() || n.equals(".") || n.equals("..")) n = "shared-file";
+        if (n.length() > 120) n = n.substring(n.length() - 120);
+        return n;
+    }
+
+    /** Copy ACTION_SEND / SEND_MULTIPLE payloads into the Files inbox. */
+    private void handleShareIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
+        final ArrayList<Uri> uris = new ArrayList<>();
+        if (Intent.ACTION_SEND.equals(action)) {
+            Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) uris.add(u);
+        } else {
+            ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (list != null) uris.addAll(list);
+        }
+        final String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+        final String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        new Thread(() -> {
+            JSONArray arr = new JSONArray();
+            try {
+                File dir = new File(getFilesDir(), "inbox_received");
+                if (!dir.exists()) dir.mkdirs();
+                for (Uri uri : uris) {
+                    try {
+                        try { getContentResolver().takePersistableUriPermission(uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+                        String name = queryDisplayName(uri);
+                        String mime = null;
+                        try { mime = getContentResolver().getType(uri); } catch (Exception ignored) {}
+                        if (name == null || name.trim().isEmpty()) name = "shared-file";
+                        File out = new File(dir, System.currentTimeMillis() + "-" + safeFileName(name));
+                        long total = 0;
+                        try (InputStream in = getContentResolver().openInputStream(uri);
+                             FileOutputStream os = new FileOutputStream(out)) {
+                            if (in == null) throw new java.io.IOException("could not open shared file");
+                            byte[] buf = new byte[65536]; int n;
+                            while ((n = in.read(buf)) != -1) { os.write(buf, 0, n); total += n; }
+                        }
+                        JSONObject o = new JSONObject();
+                        o.put("id", out.getName());
+                        o.put("name", safeFileName(name));
+                        o.put("type", mime == null ? ShareFileProvider.mimeForName(name) : mime);
+                        o.put("size", total);
+                        arr.put(o);
+                    } catch (Exception e) {
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                            "A shared file could not be received: " + safe(e.getMessage()), Toast.LENGTH_LONG).show());
+                    }
+                }
+                if (arr.length() == 0 && sharedText != null && !sharedText.trim().isEmpty()) {
+                    String name = safeFileName((subject == null || subject.trim().isEmpty())
+                        ? "shared-note.txt" : subject.trim() + ".txt");
+                    File out = new File(dir, System.currentTimeMillis() + "-" + name);
+                    byte[] data = sharedText.getBytes(StandardCharsets.UTF_8);
+                    try (FileOutputStream os = new FileOutputStream(out)) { os.write(data); }
+                    JSONObject o = new JSONObject();
+                    o.put("id", out.getName()); o.put("name", name);
+                    o.put("type", "text/plain"); o.put("size", data.length);
+                    arr.put(o);
+                }
+            } catch (Exception ignored) {}
+            if (arr.length() > 0) {
+                pendingSharedJson = arr.toString();
+                final int count = arr.length();
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this,
+                        count + (count == 1 ? " file" : " files") + " received into the Files inbox.",
+                        Toast.LENGTH_LONG).show();
+                    deliverPendingShared();
+                });
+            }
+        }).start();
+    }
+
+    private String queryDisplayName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (i >= 0) return c.getString(i);
+            }
+        } catch (Exception ignored) {}
+        String seg = uri.getLastPathSegment();
+        return seg == null ? null : new File(seg).getName();
+    }
+
+    private void deliverPendingShared() {
+        if (!pageReady || pendingSharedJson == null || webView == null) return;
+        final String js = "window.__receiveSharedFiles && window.__receiveSharedFiles("
+            + pendingSharedJson + ");";
+        pendingSharedJson = null;
+        runOnUiThread(() -> { try { webView.evaluateJavascript(js, null); } catch (Exception ignored) {} });
     }
 
     public class RingtoneBridge {
@@ -407,6 +625,11 @@ public class MainActivity extends Activity {
         if (requestCode == 42) {
             if (fileCallback != null) {
                 Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                if (result != null) for (Uri u : result) {
+                    if (u == null) continue;
+                    try { getContentResolver().takePersistableUriPermission(u,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+                }
                 fileCallback.onReceiveValue(result);
                 fileCallback = null;
                 filePickPending = false;
@@ -1089,6 +1312,8 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new StorageBridge(), "AndroidStorage");
         webView.addJavascriptInterface(new LocalSourcesBridge(), "AndroidLocalSources");
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
+        webView.addJavascriptInterface(new FileShareBridge(), "AndroidFileShare");
+        webView.addJavascriptInterface(new InboxBridge(), "AndroidInbox");
         webView.addJavascriptInterface(new ExternalBridge(), "AndroidExternal");
         webView.addJavascriptInterface(new AiHttpBridge(), "AndroidAi");
         webView.addJavascriptInterface(new VoiceBridge(), "AndroidVoice");
@@ -1108,6 +1333,7 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 pageReady = true;
                 deliverPendingPickedMedia();
+                deliverPendingShared();
                 if (url != null && (url.startsWith("file:///android_asset/index.html") || url.startsWith("file:///android_asset/studio.html"))) {
                     view.evaluateJavascript("window.__seraphiymBridgeToken='" + bridgeToken + "';", null);
                 }
@@ -1137,19 +1363,28 @@ public class MainActivity extends Activity {
                 if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
                 fileCallback = callback;
                 filePickPending = true;
-                Intent intent = null;
-                try { intent = params.createIntent(); } catch (Exception ignored) {}
-                if (intent == null) {
-                    intent = new Intent(Intent.ACTION_GET_CONTENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    String[] types = params.getAcceptTypes();
-                    if (types != null && types.length == 1 && types[0] != null && !types[0].isEmpty()) intent.setType(types[0]);
-                    else {
-                        intent.setType("*/*");
-                        if (types != null && types.length > 1) intent.putExtra(Intent.EXTRA_MIME_TYPES, types);
-                    }
-                    if (params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                // SAF picker: ACTION_OPEN_DOCUMENT, user picks the file,
+                // no broad storage permission is ever requested.
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                String[] types = params.getAcceptTypes();
+                java.util.ArrayList<String> clean = new java.util.ArrayList<>();
+                if (types != null) for (String t : types) {
+                    if (t == null) continue;
+                    String v = t.trim();
+                    // accept lists may carry extensions (.apk); SAF wants mime types
+                    if (v.contains("/") && !v.startsWith(".")) clean.add(v);
                 }
+                if (clean.size() == 1) intent.setType(clean.get(0));
+                else {
+                    intent.setType("*/*");
+                    if (clean.size() > 1) intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                        clean.toArray(new String[0]));
+                }
+                if (params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                 try { startActivityForResult(Intent.createChooser(intent, "Choose a photo, video, or audio file"), 42); }
                 catch (Exception e) {
                     fileCallback = null;
@@ -1164,6 +1399,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
         webView.loadUrl("file:///android_asset/index.html?v=1");
+        handleShareIntent(getIntent());
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
@@ -1229,6 +1465,7 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        handleShareIntent(intent);
         // Public version: no OAuth / sign-in deep links.
     }
     @Override
